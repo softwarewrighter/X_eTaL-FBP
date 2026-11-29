@@ -1,0 +1,1 @@
+Move the X_eTaL pin (XETAL_COMMIT) from 04c4c84 to bcdd353 (X_eTaL main 2026-11-29), re-run every baseline and the gate; ask X2 (w_ithout, e_nlist) landed there: replace the two Packets workarounds in a separate commit and mark X2 landed.

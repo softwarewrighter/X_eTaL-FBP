@@ -12,6 +12,7 @@ of the pinned X_eTaL or X_eTaL-libraries.
 
 ## 2026-11-29
 
+- 10:37 `chore` Step 10 (xetal-bump-bcdd353) added and closed against d8e08f3 (pin move) and dd8ab73 (X2 workarounds removed); the cursor stays on step 7.
 - 10:37 `lib` Ask X2 landed at bcdd353: Packets uses the built-ins, `e_nlist` for the raze in `ip:a_udit` and its helper `h:w_here` (the reduce-based `h:r_aze` removed) and `w_ithout` in the lifecycle demo (was `(n_ot ids m_ember? back) r_eplicate ids`); every baseline unchanged, lint clean. docs/xetal-asks.md: X2 landed, the known-good commit now bcdd353.
 - 10:36 `vendor` X_eTaL pin moved from 04c4c84 to bcdd353 (X_eTaL main 2026-11-29: adds the built-ins w_ithout and e_nlist, ask X2, pads empty text with spaces under t_ake and r_eshape, a help line on error[empty]). Every baseline re-run unchanged (Connections 8, Networks 5, Packets 6, Scheduler 7, audit 13, types included); the gate passes.
 

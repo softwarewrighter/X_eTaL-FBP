@@ -1,0 +1,1 @@
+Pin moved 04c4c84 -> bcdd353 (d8e08f3), every baseline unchanged; X2 landed: Packets uses e_nlist and w_ithout, h:r_aze removed (dd8ab73); gate passes.
