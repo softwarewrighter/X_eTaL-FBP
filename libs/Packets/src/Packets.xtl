@@ -117,11 +117,8 @@ l:d_escribe := { id t ->
 
 ### Checking ownership against the connections
 
-## A box of boxed texts joined into one.
-h:r_aze := { b -> d_isclose '{ e_nclose (d_isclose _l) c_at d_isclose _r } r_/ b }
-
 ## Each queued IP's connection, alongside the IPs themselves.
-h:w_here := { qs -> h:r_aze (e_nclose h:none) c_at '{ c -> (t_ally d_isclose c s_elect qs) r_eshape c } m_ap r_ange t_ally qs }
+h:w_here := { qs -> e_nlist '{ c -> (t_ally d_isclose c s_elect qs) r_eshape c } m_ap r_ange t_ally qs }
 
 ## qs ip:a_udit t: what is wrong, a text per problem (none when all is
 ## well), given qs, the contents of each connection, boxed, connection
@@ -129,7 +126,7 @@ h:w_here := { qs -> h:r_aze (e_nclose h:none) c_at '{ c -> (t_ally d_isclose c s
 ## owned by its connection, an IP its connection owns but does not
 ## hold (lost).
 l:a_udit := { qs (_, _, o, _) ->
-  all := h:r_aze (e_nclose h:none) c_at qs
+  all := e_nlist qs
   at := h:w_here qs
   twice := u_nique ((all i_ndexOf all) != r_ange t_ally all) r_eplicate all
   m1 := '{ i -> @ f_ormat< "IP {i} is queued in more than one place" } m_ap twice
