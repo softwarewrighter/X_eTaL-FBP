@@ -10,6 +10,10 @@ documentation, `plan` saga planning and reordering, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a move
 of the pinned X_eTaL or X_eTaL-libraries.
 
+## 2026-11-29
+
+- 10:36 `vendor` X_eTaL pin moved from 04c4c84 to bcdd353 (X_eTaL main 2026-11-29: adds the built-ins w_ithout and e_nlist, ask X2, pads empty text with spaces under t_ake and r_eshape, a help line on error[empty]). Every baseline re-run unchanged (Connections 8, Networks 5, Packets 6, Scheduler 7, audit 13, types included); the gate passes.
+
 ## 2026-11-28
 
 - 17:30 `lib` Scheduler (step 6): a deterministic scheduler; components are pure step functions `(state, ins, closed, room) -> (state, used, outs, finished)`, boxed, one per process, with their parameters in the initial state. Each tick every process has a turn in order: deliver what it holds, then run if it has input or its inputs are closed; consumed IPs discarded, outputs made new IPs; what a blocking connection cannot take is held and the process blocked (backpressure); dropped and refused IPs discarded; a process finishes when its inputs close and drain. `sc:s_tart`, `sc:s_tep`, `sc:r_un` (until finished or stuck), status, report (blocked, taking none, no room, waiting), trace and `sc:e_vents`, occupancy per tick, states, held, queues, packets, `sc:a_udit`. Tests: pipeline, backpressure (Block and DropOldest, audited), stuck (a sourceless loop; a consumer that never takes), merge, refusals; test components in tests/lib/Parts.xtl. Demo: a greedy producer held to its consumer's pace.
