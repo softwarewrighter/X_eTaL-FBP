@@ -1,0 +1,1 @@
+libs/Scheduler: deterministic tick scheduler over Networks/Connections/Packets with backpressure holding, closing/termination, stuck detection and report, trace/events/occupancy/audit; 5 tests + demo

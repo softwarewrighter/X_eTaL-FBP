@@ -1,8 +1,9 @@
 number = 6
 slug = "scheduler"
-status = "in-progress"
+status = "completed"
 description = "Create libs/Scheduler (alias sc:): components as boxed pure step functions of..."
 role = "production"
 context_files = []
 created_at = "2026-11-25T16:20:49"
-commits = []
+completed_at = "2026-11-28T17:30:40"
+commits = ["4c5359ffe963b3698edf0810ad42cb141f6647da"]
