@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+# Scheduler: a three-process pipeline, generate -> double -> collect,
+# run to the end. Run with "just run Scheduler pipeline".
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"ip:" u_se< "Packets"
+"sc:" u_se< "Scheduler"
+"ch:" u_se< "Check"
+"tp:" u_se< "lib/Parts.xtl"
+n0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+n1 := ("double", "IN", "OUT") nw:p_rocess n0
+n2 := ("collect", "IN", "") nw:p_rocess n1
+n3 := ("gen.OUT", "double.IN", 2, cn:Block) nw:c_onnect n2
+n := ("double.OUT", "collect.IN", 3, cn:Block) nw:c_onnect n3
+fs := (e_nclose 'tp:g_en) c_at (e_nclose 'tp:d_ouble) c_at e_nclose 'tp:c_ollect
+ss := (e_nclose 1.0 5.0 2.0) c_at (e_nclose 0 r_eshape 0.0) c_at e_nclose 0 r_eshape 0.0
+r0 := sc:s_tart (n, fs, ss)
+"nothing has run at tick 0" ch:t_est 0 ch:i_s sc:t_ick r0
+r1 := sc:s_tep r0
+"one tick: two collected" ch:t_est 2.0 4.0 ch:i_s d_isclose 3 s_elect sc:s_tates r1
+r := 20 sc:r_un r0
+sc:s_tatus r
+"collected, doubled, in order" ch:t_est 2.0 4.0 6.0 8.0 10.0 ch:i_s d_isclose 3 s_elect sc:s_tates r
+"every process finished" ch:t_est 1 1 1 ch:i_s sc:d_one r
+"five IPs made by gen, five by double" ch:t_est 10 ch:i_s ip:c_ount sc:p_ackets r
+"all consumed: none alive" ch:t_est 0 ch:i_s t_ally ip:a_live sc:p_ackets r
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit r
+"tick, process, event, count:"
+sc:t_race r
+_ := '{ b -> p_rint! d_isclose b } m_ap sc:e_vents r

@@ -1,0 +1,341 @@
+## Scheduler: a deterministic FBP scheduler -- components as pure step
+## functions, run over a network tick by tick, every IP accounted for
+## and every event traced.
+## Import it with an alias of your choice: "sc:" u_se< "Scheduler".
+## Put libs/Scheduler/src on XETAL_PATH ("just eval" does); the reference is libs/Scheduler/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## A component is a step function of one type for every process:
+##   (state, ins, closed, room) -> (state, used, outs, finished)
+## state is the process's own Float vector (its parameters to begin
+## with); ins the payloads waiting on each input port (boxed, a box per
+## port, in the order the ports were declared); closed, per input
+## port, 1 when nothing more will arrive on it; room, per output port,
+## how many IPs it can take without blocking. It answers its new state,
+## how many IPs it took from the front of each input port, the payloads
+## to send on each output port (boxed), and 1 when it has finished.
+##
+## Each tick every process has one turn, in process order: it first
+## delivers any IPs it was blocked on; if none remain held, and it has
+## input waiting, or all its inputs are closed (a source has none), it
+## runs. IPs it takes are discarded; payloads it sends become new IPs,
+## sent into the connection its output port feeds. What a blocking
+## connection cannot take stays with the process, which is blocked
+## until it is delivered. A process whose inputs are all closed and
+## drained finishes. A run is finished when every process has; it is
+## stuck when a tick moves nothing while it is not finished.
+##
+## A run is the tuple (network, steps, states, finished, held, queues,
+## packets, tick, trace, occupancy): the trace a row per event (tick,
+## process, event, count), the occupancy a row per tick (each
+## connection's occupancy at its end).
+
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"ip:" u_se< "Packets"
+
+### Events
+
+## A process ran; the count is how many IPs it took.
+l:Ran := 1
+
+## A process sent IPs into its connections; the count is how many.
+l:Sent := 2
+
+## A process is blocked holding IPs a connection could not take; the
+## count is how many it holds.
+l:Blocked := 3
+
+## A process finished.
+l:Finished := 4
+
+## No ids; room enough for anything.
+h:none := 0 r_eshape 0
+h:noPays := 0 r_eshape 0.0
+h:big := 1000000000
+
+## A box of boxed vectors joined into one vector, after a first box.
+h:j_oin := { b -> d_isclose '{ e_nclose (d_isclose _l) c_at d_isclose _r } r_/ b }
+
+### Starting
+
+## sc:s_tart (network, steps, states): a run at tick 0, a step function
+## (boxed) and an initial state per process, in process order; every
+## connection empty. The wrong number of either is
+## error[bad-components].
+l:s_tart := { (n, fs, ss) ->
+  k := t_ally nw:p_rocesses n
+  (t_ally fs) != k ? "bad-components" []S_IGNAL @ f_ormat< "{k} processes need {k} step functions, not {t_ally fs}"
+  (t_ally ss) != k ? "bad-components" []S_IGNAL @ f_ormat< "{k} processes need {k} initial states, not {t_ally ss}"
+  cm := nw:c_onnections n
+  qs := '{ r -> cn:n_ew ((5 s_elect r s_elect cm), 6 s_elect r s_elect cm) } m_ap r_ange t_ally cm
+  hd := '{ _u -> (h:none, h:none) } m_ap r_ange k
+  (n, fs, ss, k r_eshape 0, hd, qs, ip:e_mpty @, 0, 0 4 r_eshape 0, (0 c_at t_ally cm) r_eshape 0)
+}
+
+### Ports
+
+## (p, d) h:p_orts n: process p's ports of direction d, in order.
+h:p_orts := { (p, d) n -> w_here (p = nw:p_ortProcesses n) & d = nw:d_irections n }
+
+## The connections feeding input port i, in the order they were made.
+h:f_eeding := { i cm -> w_here i = 4 s_elect_2 cm }
+
+## The connection output port o feeds, none or one.
+h:f_ed := { o cm -> w_here o = 2 s_elect_2 cm }
+
+## Whether process q will send nothing more: finished, holding nothing.
+h:q_uiet := { q (_, _, _, dn, hd, _, _, _, _, _) ->
+  (hids, _) := d_isclose q s_elect hd
+  (q s_elect dn) & 0 = t_ally hids
+}
+
+## p h:i_nputs run: (payloads, closed, waiting), per input port of p.
+h:i_nputs := { p sim ->
+  (n, _, _, _, _, qs, pk, _, _, _) := sim
+  cm := nw:c_onnections n
+  ins := (p, nw:In) h:p_orts n
+  pays := '{ i -> h:j_oin (e_nclose h:noPays) c_at '{ r -> (cn:c_ontents d_isclose r s_elect qs) ip:p_ayloads pk } m_ap i h:f_eeding cm } m_ap ins
+  closed := '{ i -> '& r_/ 1 c_at '{ r -> (1 s_elect r s_elect cm) h:q_uiet sim } e_ach i h:f_eeding cm } e_ach ins
+  (pays, closed, '{ b -> t_ally d_isclose b } e_ach pays)
+}
+
+## p h:r_ooms run: how many IPs each output port of p can take without
+## blocking (unconnected: 0; a connection that does not block: plenty).
+h:r_ooms := { p (n, _, _, _, _, qs, _, _, _, _) ->
+  cm := nw:c_onnections n
+  '{ o -> k := o h:f_ed cm; 0 = t_ally k ? 0; c := d_isclose (f_irst k) s_elect qs; cn:Block = cn:p_olicy c ? cn:r_oom c; h:big } e_ach (p, nw:Out) h:p_orts n
+}
+
+### Moving IPs
+
+## (r, k) h:t_ake run: k IPs taken from connection r and discarded.
+h:t_ake := { (r, k) (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
+  (c, ids) := k cn:r_eceive d_isclose r s_elect qs
+  (n, fs, ss, dn, hd, qs a_mend (r, e_nclose c), (ids, ip:a_tConnection r, 0) ip:m_ove pk, t, tr, oc)
+}
+
+## (p, used) h:c_onsume run: from each input port of p, used IPs taken,
+## from its connections in the order they were made.
+h:c_onsume := { (p, used) sim ->
+  (n, _, _, _, _, qs, _, _, _, _) := sim
+  cm := nw:c_onnections n
+  ins := (p, nw:In) h:p_orts n
+  rs := h:j_oin (e_nclose h:none) c_at '{ i -> i h:f_eeding cm } m_ap ins
+  ks := h:j_oin (e_nclose h:none) c_at '{ j -> occ := '{ r -> cn:o_ccupancy d_isclose r s_elect qs } e_ach (j s_elect ins) h:f_eeding cm; 0 m_ax occ m_in (j s_elect used) - ('+ s_\ occ) - occ } m_ap r_ange t_ally ins
+  (s2, _) := (t_ally rs) '{ (s, i) -> ((i s_elect rs, i s_elect ks) h:t_ake s, i + 1) } p_ower (sim, 1)
+  s2
+}
+
+## (p, port, ids) h:d_eliver run: process p's IPs ids sent on its
+## output port; what a blocking connection gives back is held, what is
+## refused or dropped is discarded, and the IPs a connection dropped to
+## make room too.
+h:d_eliver := { (p, port, ids) (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
+  k := port h:f_ed nw:c_onnections n
+  0 = t_ally k ? (n, fs, ss, dn, hd, qs, (ids, p) ip:d_iscard pk, t, tr, oc)
+  r := f_irst k
+  c := d_isclose r s_elect qs
+  (c2, back) := c cn:s_end ids
+  after := cn:c_ontents c2
+  inq := (ids m_ember? after) r_eplicate ids
+  keep := (cn:Block = cn:p_olicy c) * t_ally back
+  lost := (n_ot ids m_ember? after c_at keep t_ake back) r_eplicate ids
+  old := (n_ot (cn:c_ontents c) m_ember? after) r_eplicate cn:c_ontents c
+  pk2 := (old, ip:a_tConnection r, 0) ip:m_ove (lost, p) ip:d_iscard (inq, p, ip:a_tConnection r) ip:m_ove pk
+  (hp, hi) := d_isclose p s_elect hd
+  hd2 := hd a_mend (p, e_nclose (hp c_at keep r_eshape port, hi c_at keep t_ake back))
+  tr2 := tr c_at ((0 < t_ally inq) c_at 4) r_eshape t c_at p c_at l:Sent c_at t_ally inq
+  (n, fs, ss, dn, hd2, qs a_mend (r, e_nclose c2), pk2, t, tr2, oc)
+}
+
+## (p, outs) h:e_mit run: process p's payloads, a box per output port,
+## made into IPs it owns (this tick) and delivered.
+h:e_mit := { (p, outs) sim ->
+  (n, _, _, _, _, _, _, _, _, _) := sim
+  ports := (p, nw:Out) h:p_orts n
+  (s2, _) := (t_ally ports) '{ (s, j) -> ((p, j s_elect ports, d_isclose j s_elect outs) h:s_endNew s, j + 1) } p_ower (sim, 1)
+  s2
+}
+
+## (p, port, payloads) h:s_endNew run: the payloads made into IPs and
+## delivered on port.
+h:s_endNew := { (p, port, v) (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
+  0 = t_ally v ? (n, fs, ss, dn, hd, qs, pk, t, tr, oc)
+  (pk2, ids) := (ip:Data, v, p, t) ip:c_reate pk
+  (p, port, ids) h:d_eliver (n, fs, ss, dn, hd, qs, pk2, t, tr, oc)
+}
+
+## p h:f_lush run: the IPs p holds delivered again, port by port.
+h:f_lush := { p (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
+  (hp, hi) := d_isclose p s_elect hd
+  0 = t_ally hi ? (n, fs, ss, dn, hd, qs, pk, t, tr, oc)
+  s0 := (n, fs, ss, dn, hd a_mend (p, e_nclose (h:none, h:none)), qs, pk, t, tr, oc)
+  ports := u_nique hp
+  (s2, _) := (t_ally ports) '{ (s, j) -> ((p, j s_elect ports, ((j s_elect ports) = hp) r_eplicate hi) h:d_eliver s, j + 1) } p_ower (s0, 1)
+  s2
+}
+
+### Running
+
+## p h:a_ctivate run: process p run once when it is eligible: input
+## waiting, or all its inputs closed (always, for a source).
+h:a_ctivate := { p sim ->
+  (n, fs, ss, dn, hd, qs, pk, t, tr, oc) := sim
+  (pays, closed, avail) := p h:i_nputs sim
+  n_ot (0 < '+ r_/ avail) | '& r_/ 1 c_at closed ? sim
+  f := d_isclose p s_elect fs
+  (st, used, outs, fin) := (f)_ (d_isclose p s_elect ss, pays, closed, p h:r_ooms sim)
+  (t_ally used) != t_ally avail ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {t_ally used} counts for {t_ally avail} input ports"
+  (t_ally outs) != t_ally (p, nw:Out) h:p_orts n ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {t_ally outs} outputs for {t_ally (p, nw:Out) h:p_orts n} output ports"
+  0 < '+ r_/ (used < 0) | used > avail ? "bad-step" []S_IGNAL @ f_ormat< "process {p} took {used} IPs where {avail} were waiting"
+  ran := tr c_at 1 4 r_eshape t c_at p c_at l:Ran c_at '+ r_/ used
+  s1 := (p, used) h:c_onsume (n, fs, ss a_mend (p, e_nclose st), dn, hd, qs, pk, t, ran, oc)
+  s2 := (p, outs) h:e_mit s1
+  ends := fin | (0 < t_ally avail) & ('& r_/ 1 c_at closed) & avail m_atch used
+  ends ? p h:f_inish s2
+  s2
+}
+
+## p h:f_inish run: process p marked finished, and the event traced.
+h:f_inish := { p (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
+  (n, fs, ss, dn a_mend (p, 1), hd, qs, pk, t, tr c_at 1 4 r_eshape t c_at p c_at l:Finished c_at 0, oc)
+}
+
+## p h:r_unIfFree run: process p run unless it has finished or still
+## holds IPs.
+h:r_unIfFree := { p sim ->
+  (_, _, _, dn, hd, _, _, _, _, _) := sim
+  (_, hi) := d_isclose p s_elect hd
+  (p s_elect dn) | 0 < t_ally hi ? sim
+  p h:a_ctivate sim
+}
+
+## p h:n_oteBlocked run: the run with process p traced blocked when it
+## holds IPs.
+h:n_oteBlocked := { p (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
+  (_, hi) := d_isclose p s_elect hd
+  (n, fs, ss, dn, hd, qs, pk, t, tr c_at ((0 < t_ally hi) c_at 4) r_eshape t c_at p c_at l:Blocked c_at t_ally hi, oc)
+}
+
+## p h:t_urn run: process p's turn: deliver what it holds; unless it is
+## finished or still blocked, run it; traced blocked if it holds IPs.
+h:t_urn := { p sim -> p h:n_oteBlocked p h:r_unIfFree p h:f_lush sim }
+
+## The tick advanced, and each connection's occupancy at its end
+## recorded.
+h:b_egin := { (n, fs, ss, dn, hd, qs, pk, t, tr, oc) -> (n, fs, ss, dn, hd, qs, pk, t + 1, tr, oc) }
+h:r_ecord := { (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
+  row := '{ c -> cn:o_ccupancy d_isclose c } e_ach qs
+  (n, fs, ss, dn, hd, qs, pk, t, tr, oc c_at (1 c_at t_ally qs) r_eshape row)
+}
+
+## sc:s_tep run: one tick: every process's turn, in process order.
+l:s_tep := { sim ->
+  (_, _, _, dn, _, _, _, _, _, _) := sim
+  (s2, _) := (t_ally dn) '{ (s, p) -> (p h:t_urn s, p + 1) } p_ower (h:b_egin sim, 1)
+  h:r_ecord s2
+}
+
+## sc:f_inished? run: whether every process has finished, holding
+## nothing.
+l:f_inished? := { sim ->
+  (_, _, _, dn, _, _, _, _, _, _) := sim
+  '& r_/ 1 c_at '{ p -> p h:q_uiet sim } e_ach r_ange t_ally dn
+}
+
+## sc:s_tuck? run: whether the last tick moved nothing (no IP taken or
+## sent, no process finished) though the run is not finished.
+l:s_tuck? := { sim ->
+  (_, _, _, _, _, _, _, t, tr, _) := sim
+  t = 0 ? 0
+  now := (t = 1 s_elect_2 tr) r_eplicate tr
+  moved := ((3 s_elect_2 now) != l:Blocked) & ((3 s_elect_2 now) != l:Ran) | 0 < 4 s_elect_2 now
+  (n_ot l:f_inished? sim) & 0 = '+ r_/ 0 c_at moved
+}
+
+## k sc:r_un run: ticks until the run is finished or stuck, at most k.
+l:r_un := { k sim ->
+  (k < 1) | (l:f_inished? sim) | l:s_tuck? sim ? sim
+  (k - 1) l:r_un l:s_tep sim
+}
+
+### Reading a run
+
+## sc:t_ick run: the last tick run (0 before the first).
+l:t_ick := { (_, _, _, _, _, _, _, t, _, _) -> t }
+
+## sc:t_race run: a row per event: tick, process, event, count.
+l:t_race := { (_, _, _, _, _, _, _, _, tr, _) -> tr }
+
+## sc:o_ccupancy run: a row per tick, each connection's occupancy at
+## its end.
+l:o_ccupancy := { (_, _, _, _, _, _, _, _, _, oc) -> oc }
+
+## sc:s_tates run: each process's state, boxed.
+l:s_tates := { (_, _, ss, _, _, _, _, _, _, _) -> ss }
+
+## sc:d_one run: whether each process has finished.
+l:d_one := { (_, _, _, dn, _, _, _, _, _, _) -> dn }
+
+## sc:q_ueues run: the connections, boxed, in network order.
+l:q_ueues := { (_, _, _, _, _, qs, _, _, _, _) -> qs }
+
+## sc:p_ackets run: the IP table (the Packets library's).
+l:p_ackets := { (_, _, _, _, _, _, pk, _, _, _) -> pk }
+
+## sc:h_eld run: how many IPs each process holds, blocked.
+l:h_eld := { (_, _, _, _, hd, _, _, _, _, _) -> '{ b -> (_, hi) := d_isclose b; t_ally hi } e_ach hd }
+
+## sc:s_tatus run: "finished", "stuck" or "running", and at which tick.
+l:s_tatus := { sim ->
+  l:f_inished? sim ? @ f_ormat< "finished at tick {l:t_ick sim}"
+  l:s_tuck? sim ? @ f_ormat< "stuck at tick {l:t_ick sim}"
+  @ f_ormat< "running at tick {l:t_ick sim}"
+}
+
+## p h:w_hy run: what unfinished process p waits for, as text.
+h:w_hy := { p sim ->
+  (n, _, _, _, _, _, _, _, _, _) := sim
+  nm := d_isclose p s_elect nw:p_rocesses n
+  held := p s_elect l:h_eld sim
+  0 < held ? @ f_ormat< "{nm} is blocked holding {held} IPs"
+  (_, _, avail) := p h:i_nputs sim
+  0 < '+ r_/ avail ? @ f_ormat< "{nm} takes none of the {'+ r_/ avail} IPs waiting for it"
+  0 < '+ r_/ 0 = p h:r_ooms sim ? @ f_ormat< "{nm} has no room to send"
+  @ f_ormat< "{nm} is waiting for input"
+}
+
+## sc:r_eport run: the status, then what each unfinished process waits
+## for (blocked holding IPs, taking none of those waiting, without room
+## to send, or waiting for input), then the full connections.
+l:r_eport := { sim ->
+  (n, _, _, dn, _, qs, _, _, _, _) := sim
+  ls := nw:l_isting n
+  why := '{ p -> p h:w_hy sim } m_ap (n_ot dn) r_eplicate r_ange t_ally dn
+  full := '{ c -> cn:f_ull? d_isclose c } e_ach qs
+  fulls := '{ r -> @ f_ormat< "full: {d_isclose r s_elect ls}" } m_ap full r_eplicate r_ange t_ally qs
+  (e_nclose l:s_tatus sim) c_at why c_at fulls
+}
+
+## sc:a_udit run: the Packets library's audit of the run's IP table
+## against its connections' contents: none when every IP is in exactly
+## one place.
+l:a_udit := { sim -> ('{ c -> cn:c_ontents d_isclose c } m_ap l:q_ueues sim) ip:a_udit l:p_ackets sim }
+
+## One trace row as text.
+h:e_vent := { row names ->
+  (t, p, e, k) := (1 s_elect row, 2 s_elect row, 3 s_elect row, 4 s_elect row)
+  nm := d_isclose p s_elect names
+  e = l:Ran ? @ f_ormat< "tick {t}: {nm} ran, taking {k}"
+  e = l:Sent ? @ f_ormat< "tick {t}: {nm} sent {k}"
+  e = l:Blocked ? @ f_ormat< "tick {t}: {nm} is blocked holding {k}"
+  @ f_ormat< "tick {t}: {nm} finished"
+}
+
+## sc:e_vents run: the trace as text, a line per event: "tick 3:
+## producer sent 8".
+l:e_vents := { sim ->
+  (n, _, _, _, _, _, _, _, tr, _) := sim
+  '{ i -> (i s_elect tr) h:e_vent nw:p_rocesses n } m_ap r_ange t_ally tr
+}

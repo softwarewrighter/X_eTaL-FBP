@@ -1,0 +1,10 @@
+occupancy at the end of each tick:
+4 8 8 8 8 8 8 8 8 8 8 8
+ok: never above the capacity
+ok: the consumer took 8 a tick
+ok: blocked events, tick by tick
+ok: every IP accounted for
+ok: the producer ends blocked, holding IPs
+ok: DropOldest: never blocked
+ok: DropOldest: the connection dropped IPs
+ok: DropOldest: still every IP accounted for

@@ -1,0 +1,118 @@
+# Scheduler
+
+A deterministic FBP scheduler: it runs the processes of a network
+(the Networks library), moving information packets (the Packets
+library) through bounded connections (the Connections library), tick
+by tick.
+
+```
+"sc:" u_se< "Scheduler"
+```
+
+Put each library's `src/` directory on `XETAL_PATH`, and
+X_eTaL-libraries' too (`scripts/xt` does both; see the
+[README](../../../README.md)); `sc:` is the recommended alias.
+
+## Components
+
+A component is a pure step function, of one type for every process:
+
+```
+(state, ins, closed, room) -> (state, used, outs, finished)
+```
+
+| Part | What |
+| ---- | ---- |
+| `state` | the process's own Float vector; its initial value holds the component's parameters (as initial information packets would) |
+| `ins` | the payloads waiting on each input port, a box per port, in the order the ports were declared (several connections into one port are merged, in the order they were made) |
+| `closed` | per input port, 1 when nothing more will arrive on it (every process feeding it has finished and holds nothing) |
+| `room` | per output port, how many IPs it can take without blocking (0 when unconnected; plenty when its connection does not block) |
+| answer `state` | the new state |
+| `used` | per input port, how many IPs it took from the front |
+| `outs` | the payloads to send on each output port, a box per port |
+| `finished` | 1 when the process has finished |
+
+## How a run goes
+
+- Each tick every process has one turn, in process order. It first
+  delivers any IPs it was left holding; if none remain held, and it
+  has input waiting or all its inputs are closed (always, for a
+  source), it runs.
+- The IPs it takes are discarded; the payloads it sends become new
+  IPs, owned by it, then sent into the connection its port feeds.
+  Sends are seen by the processes after it in the same tick.
+- What a blocking connection cannot take stays with the process,
+  which is blocked (does not run) until the connection takes it:
+  backpressure. What a dropping connection drops, or a rejecting one
+  refuses, is discarded.
+- A process whose inputs are all closed and drained finishes; a
+  source finishes when it says so.
+- A run is finished when every process has finished, holding nothing;
+  stuck when a tick moves nothing (no IP taken or sent, no process
+  finished) though it is not finished.
+
+A component that answers the wrong number of counts or outputs, or
+takes more IPs than are waiting, stops the run with
+`error[bad-step]`.
+
+## Functions
+
+| Function | What |
+| -------- | ---- |
+| `sc:s_tart (network, steps, states)` | a run at tick 0: a boxed step function and an initial state per process, in process order (`error[bad-components]` for the wrong number) |
+| `sc:s_tep r` | one tick |
+| `k sc:r_un r` | ticks until finished or stuck, at most k |
+| `sc:f_inished? r`, `sc:s_tuck? r` | whether it is finished; whether the last tick moved nothing |
+| `sc:s_tatus r` | `finished at tick 3`, `stuck at tick 1` or `running at tick 8` |
+| `sc:r_eport r` | the status, what each unfinished process waits for (blocked holding IPs, taking none of those waiting, without room to send, waiting for input), and the full connections |
+| `sc:t_ick r` | the last tick run |
+| `sc:t_race r` | a row per event: tick, process, event (`sc:Ran`, `sc:Sent`, `sc:Blocked`, `sc:Finished`), count |
+| `sc:e_vents r` | the trace as text, `tick 3: producer sent 8` |
+| `sc:o_ccupancy r` | a row per tick: each connection's occupancy at its end |
+| `sc:s_tates r` | each process's state, boxed |
+| `sc:d_one r` | whether each process has finished |
+| `sc:h_eld r` | how many IPs each process holds, blocked |
+| `sc:q_ueues r` | the connections (Connections values), boxed |
+| `sc:p_ackets r` | the IP table (a Packets table) |
+| `sc:a_udit r` | the Packets audit of the run: none when every IP is in exactly one place |
+
+The inferred types are pinned in `../tests/types.out`; where they show
+`Never` that is an X_eTaL inference bug (docs/xetal-asks.md, X3).
+
+## Examples
+
+From `../tests/pipeline.xtl`, generate -> double -> collect, five IPs
+in twos:
+
+```
+      r := 20 sc:r_un sc:s_tart (n, fs, ss)
+      sc:s_tatus r
+finished at tick 3
+      d_isclose 3 s_elect sc:s_tates r
+2.0 4.0 6.0 8.0 10.0
+```
+
+From `../tests/stuck.xtl`, two relays feeding each other, with no
+source:
+
+```
+      _ := 'u:p_rint! m_ap sc:r_eport r
+stuck at tick 1
+ping is waiting for input
+pong is waiting for input
+```
+
+## Demos
+
+- [`demos/blocked.xtl`](../demos/blocked.xtl): a producer offering 12
+  IPs a tick into a blocking connection of capacity 16, drained 8 a
+  tick: its events tick by tick, blocked and released, the occupancy
+  drawn, every IP accounted for.
+
+## Provenance
+
+Written for X_eTaL-FBP, after J. Paul Morrison's *Flow-Based
+Programming* (1994 and 2010): processes that run when they have input,
+bounded connections that suspend a sender, termination when inputs
+close. The scheduler is a deterministic simulation (docs/plan.md, F3):
+a run is repeatable, so a run is a test.

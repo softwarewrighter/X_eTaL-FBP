@@ -1,0 +1,26 @@
+#!/usr/bin/env xetal
+# Scheduler: runs that cannot go on. A feedback loop with no source:
+# each process waits for the other. A consumer that never takes: its
+# connection fills and its producer can send no more. Each is reported
+# stuck, with what every unfinished process waits for.
+# Run with "just run Scheduler stuck".
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"sc:" u_se< "Scheduler"
+"ch:" u_se< "Check"
+"tp:" u_se< "lib/Parts.xtl"
+u:p_rint! := { b -> p_rint! d_isclose b }
+none := e_nclose 0 r_eshape 0.0
+lp := ("ping", "IN", "OUT") nw:p_rocess nw:e_mpty @
+l0 := ("pong", "IN", "OUT") nw:p_rocess lp
+l1 := ("ping.OUT", "pong.IN", 4, cn:Block) nw:c_onnect l0
+loop := ("pong.OUT", "ping.IN", 4, cn:Block) nw:c_onnect l1
+r := 10 sc:r_un sc:s_tart (loop, (e_nclose 'tp:r_elay) c_at e_nclose 'tp:r_elay, none c_at none)
+"a loop with no source is stuck at once" ch:t_est 1 1 ch:i_s (sc:s_tuck? r) c_at sc:t_ick r
+_ := 'u:p_rint! m_ap sc:r_eport r
+s0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+s1 := ("lazy", "IN", "") nw:p_rocess s0
+st := ("gen.OUT", "lazy.IN", 3, cn:Block) nw:c_onnect s1
+q := 10 sc:r_un sc:s_tart (st, (e_nclose 'tp:g_en) c_at e_nclose 'tp:s_talled, (e_nclose 1.0 100.0 2.0) c_at none)
+"a consumer that never takes: stuck once full" ch:t_est 1 3 ch:i_s (sc:s_tuck? q) c_at sc:t_ick q
+_ := 'u:p_rint! m_ap sc:r_eport q

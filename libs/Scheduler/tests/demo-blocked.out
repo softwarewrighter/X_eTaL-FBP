@@ -1,0 +1,33 @@
+tick 1: producer ran, taking 0
+tick 1: producer sent 12
+tick 1: consumer ran, taking 8
+tick 2: producer ran, taking 0
+tick 2: producer sent 12
+tick 2: consumer ran, taking 8
+tick 3: producer ran, taking 0
+tick 3: producer sent 8
+tick 3: producer is blocked holding 4
+tick 3: consumer ran, taking 8
+tick 4: producer sent 4
+tick 4: producer ran, taking 0
+tick 4: producer sent 4
+tick 4: producer is blocked holding 8
+tick 4: consumer ran, taking 8
+tick 5: producer sent 8
+tick 5: producer ran, taking 0
+tick 5: producer is blocked holding 12
+tick 5: consumer ran, taking 8
+tick 6: producer sent 8
+tick 6: producer is blocked holding 4
+tick 6: consumer ran, taking 8
+tick 7: producer sent 4
+tick 7: producer ran, taking 0
+tick 7: producer sent 4
+tick 7: producer is blocked holding 8
+tick 7: consumer ran, taking 8
+tick 8: producer sent 8
+tick 8: producer ran, taking 0
+tick 8: producer is blocked holding 12
+tick 8: consumer ran, taking 8
+running at tick 8; the consumer has taken 64, the producer holds 12
+IPs accounted for: 1

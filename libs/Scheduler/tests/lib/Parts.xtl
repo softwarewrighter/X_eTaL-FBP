@@ -1,0 +1,58 @@
+## Parts: small components for the Scheduler's tests, each a step
+## function (state, ins, closed, room) -> (state, used, outs, finished).
+## Import it from a test: "tp:" u_se< "lib/Parts.xtl".
+## Names with l: are exported; those under h: are private to this file.
+
+## No payloads, no outputs, no inputs taken.
+h:noPays := 0 r_eshape 0.0
+
+## A source, state (next, left, rate): sends what its rate and the
+## room allow, finishing when none are left.
+l:g_en := { (s, ins, closed, room) ->
+  (next, left, rate) := (1 s_elect s, 2 s_elect s, 3 s_elect s)
+  k := (f_irst room) m_in f_loor rate m_in left
+  x := f_loat k
+  ((next + x) c_at (left - x) c_at rate, 0 r_eshape 0, e_nclose next + f_loat o_ffsets k, x = left)
+}
+
+## A greedy source, state (next, left, rate): sends its rate whatever
+## the room, so a full connection blocks it.
+l:g_reedy := { (s, ins, closed, room) ->
+  (next, left, rate) := (1 s_elect s, 2 s_elect s, 3 s_elect s)
+  k := f_loor rate m_in left
+  x := f_loat k
+  ((next + x) c_at (left - x) c_at rate, 0 r_eshape 0, e_nclose next + f_loat o_ffsets k, x = left)
+}
+
+## A transform: doubles what is waiting, as much as fits downstream.
+l:d_ouble := { (s, ins, closed, room) ->
+  v := d_isclose f_irst ins
+  k := (t_ally v) m_in f_irst room
+  (s, 1 r_eshape k, e_nclose 2.0 * k t_ake v, 0)
+}
+
+## A relay: passes on what is waiting, as much as fits downstream.
+l:r_elay := { (s, ins, closed, room) ->
+  v := d_isclose f_irst ins
+  k := (t_ally v) m_in f_irst room
+  (s, 1 r_eshape k, e_nclose k t_ake v, 0)
+}
+
+## A sink: keeps every payload in its state.
+l:c_ollect := { (s, ins, closed, room) ->
+  v := d_isclose f_irst ins
+  (s c_at v, 1 r_eshape t_ally v, 0 r_eshape e_nclose h:noPays, 0)
+}
+
+## A slow sink, state (rate, kept...): takes at most rate a tick.
+l:s_low := { (s, ins, closed, room) ->
+  v := d_isclose f_irst ins
+  k := (t_ally v) m_in f_loor f_irst s
+  (s c_at k t_ake v, 1 r_eshape k, 0 r_eshape e_nclose h:noPays, 0)
+}
+
+## A stalled sink: never takes anything.
+l:s_talled := { (s, ins, closed, room) -> (s, 1 r_eshape 0, 0 r_eshape e_nclose h:noPays, 0) }
+
+## A broken sink: claims more than is waiting.
+l:g_lutton := { (s, ins, closed, room) -> (s, 1 r_eshape 1 + t_ally d_isclose f_irst ins, 0 r_eshape e_nclose h:noPays, 0) }

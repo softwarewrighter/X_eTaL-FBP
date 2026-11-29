@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run stuck.xtl"
+exit_code = 0

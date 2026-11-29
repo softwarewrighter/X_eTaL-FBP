@@ -1,0 +1,32 @@
+#!/usr/bin/env xetal
+# Scheduler: backpressure. A greedy producer offering 12 IPs a tick
+# into a blocking connection of capacity 16, drained 8 a tick: it is
+# blocked holding the IPs that do not fit, and runs again only when
+# they are delivered. The same producer into a DropOldest connection
+# is never blocked; the connection drops queued IPs instead, and every
+# one is still accounted for. Run with "just run Scheduler backpressure".
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"ip:" u_se< "Packets"
+"sc:" u_se< "Scheduler"
+"ch:" u_se< "Check"
+"tp:" u_se< "lib/Parts.xtl"
+u:n_et := { pol ->
+  n0 := ("producer", "", "OUT") nw:p_rocess nw:e_mpty @
+  n1 := ("consumer", "IN", "") nw:p_rocess n0
+  ("producer.OUT", "consumer.IN", 16, pol) nw:c_onnect n1
+}
+fs := (e_nclose 'tp:g_reedy) c_at e_nclose 'tp:s_low
+ss := (e_nclose 1.0 1000.0 12.0) c_at e_nclose 1 r_eshape 8.0
+r := 12 sc:r_un sc:s_tart (u:n_et cn:Block, fs, ss)
+"occupancy at the end of each tick:"
+r_avel sc:o_ccupancy r
+"never above the capacity" ch:t_est 1 ch:i_s 16 >= 'm_ax r_/ r_avel sc:o_ccupancy r
+"the consumer took 8 a tick" ch:t_est 96 ch:i_s t_ally 1 d_rop d_isclose 2 s_elect sc:s_tates r
+"blocked events, tick by tick" ch:t_est 1 ch:i_s 0 < '+ r_/ sc:Blocked = 3 s_elect_2 sc:t_race r
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit r
+"the producer ends blocked, holding IPs" ch:t_est 1 ch:i_s 0 < f_irst sc:h_eld r
+d := 12 sc:r_un sc:s_tart (u:n_et cn:DropOldest, fs, ss)
+"DropOldest: never blocked" ch:t_est 0 ch:i_s '+ r_/ sc:Blocked = 3 s_elect_2 sc:t_race d
+"DropOldest: the connection dropped IPs" ch:t_est 1 ch:i_s 0 < 4 s_elect cn:c_ounts d_isclose f_irst sc:q_ueues d
+"DropOldest: still every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit d

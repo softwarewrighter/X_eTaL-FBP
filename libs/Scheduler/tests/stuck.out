@@ -1,0 +1,9 @@
+ok: a loop with no source is stuck at once
+stuck at tick 1
+ping is waiting for input
+pong is waiting for input
+ok: a consumer that never takes: stuck once full
+stuck at tick 3
+gen has no room to send
+lazy takes none of the 3 IPs waiting for it
+full: gen.OUT -> lazy.IN [3]

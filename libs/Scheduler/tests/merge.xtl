@@ -1,0 +1,20 @@
+#!/usr/bin/env xetal
+# Scheduler: two producers feeding one input port (a merge): the sink
+# sees both streams, and finishes only when both producers have.
+# Run with "just run Scheduler merge".
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"sc:" u_se< "Scheduler"
+"ch:" u_se< "Check"
+"tp:" u_se< "lib/Parts.xtl"
+na := ("a", "", "OUT") nw:p_rocess nw:e_mpty @
+n0 := ("b", "", "OUT") nw:p_rocess na
+n1 := ("sink", "IN", "") nw:p_rocess n0
+n2 := ("a.OUT", "sink.IN", 4, cn:Block) nw:c_onnect n1
+n := ("b.OUT", "sink.IN", 4, cn:Block) nw:c_onnect n2
+fs := (e_nclose 'tp:g_en) c_at (e_nclose 'tp:g_en) c_at e_nclose 'tp:c_ollect
+ss := (e_nclose 1.0 2.0 1.0) c_at (e_nclose 100.0 4.0 1.0) c_at e_nclose 0 r_eshape 0.0
+r := 20 sc:r_un sc:s_tart (n, fs, ss)
+sc:s_tatus r
+"both streams, interleaved tick by tick" ch:t_est 1.0 100.0 2.0 101.0 102.0 103.0 ch:i_s d_isclose 3 s_elect sc:s_tates r
+"the sink finished after the slower producer" ch:t_est 4 ch:i_s f_irst ((3 = 2 s_elect_2 sc:t_race r) & sc:Finished = 3 s_elect_2 sc:t_race r) r_eplicate 1 s_elect_2 sc:t_race r

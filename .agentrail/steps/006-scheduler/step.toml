@@ -1,6 +1,6 @@
 number = 6
 slug = "scheduler"
-status = "pending"
+status = "in-progress"
 description = "Create libs/Scheduler (alias sc:): components as boxed pure step functions of..."
 role = "production"
 context_files = []
