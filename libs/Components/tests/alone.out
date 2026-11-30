@@ -1,0 +1,36 @@
+ok: generate sends its rate
+ok: generate takes nothing
+ok: generate sends no more than there is room for
+ok: generate sends what is left, and finishes
+ok: generate sends what is left, and finishes (2)
+ok: generate is not finished before
+ok: a rate of 0.5 sends every other tick
+ok: transform takes what fits
+ok: transform applies its function
+ok: transform finishes when its input is closed and taken
+ok: transform finishes when its input is closed and taken (2)
+ok: filter passes what it keeps
+ok: filter takes the dropped ones up to the next kept one
+ok: collect keeps what it takes
+ok: collect keeps what it takes (2)
+ok: collect keeps what it takes (3)
+ok: copy sends the same on every port, as much as all have room for
+ok: copy sends the same on every port, as much as all have room for (2)
+ok: copy sends the same on every port, as much as all have room for (3)
+ok: copy sends the same on every port, as much as all have room for (4)
+ok: merge takes from each port in turn
+ok: merge reports what it took from each port
+ok: router sends each to its port
+ok: router sends each to its port (2)
+ok: router stops at the first that does not fit
+ok: batch sends whole batches, holds the rest
+ok: batch sends whole batches, holds the rest (2)
+ok: batch sends whole batches, holds the rest (3)
+ok: at the end the last batch may be short
+ok: at the end the last batch may be short (2)
+ok: at the end the last batch may be short (3)
+ok: with room for one batch the last IP waits
+ok: with room for one batch the last IP waits (2)
+ok: with room for one batch the last IP waits (3)
+ok: a throttle of 1.5 passes 1, then 2
+ok: fresh states

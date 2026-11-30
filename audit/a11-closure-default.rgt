@@ -1,0 +1,2 @@
+command = "../scripts/xt run a11-closure-default.xtl"
+exit_code = 1

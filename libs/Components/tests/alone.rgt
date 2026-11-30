@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run alone.xtl"
+exit_code = 0

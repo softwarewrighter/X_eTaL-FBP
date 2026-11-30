@@ -1,0 +1,81 @@
+#!/usr/bin/env xetal
+# Components: the standard components inside networks run by the
+# Scheduler: a pipeline, a copy fanning out, a fair merge, a router,
+# batches, and a throttle holding a source back through a chain.
+# Run with "just run Components networks".
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"ch:" u_se< "Check"
+u:k_ept := { p r -> d_isclose p s_elect sc:s_tates r }
+u:g_o := { (n, fs) -> 100 sc:r_un sc:s_tart (n, fs, co:f_resh fs) }
+# generate -> transform -> filter -> collect
+p0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+p1 := ("triple", "IN", "OUT") nw:p_rocess p0
+p2 := ("odd", "IN", "OUT") nw:p_rocess p1
+p3 := ("sink", "IN", "") nw:p_rocess p2
+p4 := ("gen.OUT", "triple.IN", 2, cn:Block) nw:c_onnect p3
+p5 := ("triple.OUT", "odd.IN", 2, cn:Block) nw:c_onnect p4
+pn := ("odd.OUT", "sink.IN", 2, cn:Block) nw:c_onnect p5
+pf := (e_nclose co:g_enerate (1.0, 1.0, 10, 3.0)) c_at (e_nclose co:t_ransform '{ v -> 3.0 * v }) c_at (e_nclose co:f_ilter '{ v -> 1 = (f_loor 0.0 + v) m_od 2 }) c_at e_nclose co:c_ollect @
+pr := u:g_o (pn, pf)
+sc:s_tatus pr
+"the pipeline keeps the odd triples, in order" ch:t_est 3.0 9.0 15.0 21.0 27.0 ch:i_s 4 u:k_ept pr
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit pr
+# a copy onto two sinks
+c0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+c1 := ("copy", "IN", "A B") nw:p_rocess c0
+c2 := ("left", "IN", "") nw:p_rocess c1
+c3 := ("right", "IN", "") nw:p_rocess c2
+c4 := ("gen.OUT", "copy.IN", 3, cn:Block) nw:c_onnect c3
+c5 := ("copy.A", "left.IN", 3, cn:Block) nw:c_onnect c4
+cn := ("copy.B", "right.IN", 3, cn:Block) nw:c_onnect c5
+cr := u:g_o (cn, (e_nclose co:g_enerate (1.0, 1.0, 5, 2.0)) c_at (e_nclose co:c_opy @) c_at (e_nclose co:c_ollect @) c_at e_nclose co:c_ollect @)
+sc:s_tatus cr
+"both sides of a copy get every payload" ch:t_est 1.0 2.0 3.0 4.0 5.0 1.0 2.0 3.0 4.0 5.0 ch:i_s (3 u:k_ept cr) c_at 4 u:k_ept cr
+# two sources merged fairly into one
+m0 := ("a", "", "OUT") nw:p_rocess nw:e_mpty @
+m1 := ("b", "", "OUT") nw:p_rocess m0
+m2 := ("merge", "A B", "OUT") nw:p_rocess m1
+m3 := ("sink", "IN", "") nw:p_rocess m2
+m4 := ("a.OUT", "merge.A", 4, cn:Block) nw:c_onnect m3
+m5 := ("b.OUT", "merge.B", 4, cn:Block) nw:c_onnect m4
+m6 := ("merge.OUT", "sink.IN", 4, cn:Block) nw:c_onnect m5
+mr := u:g_o (m6, (e_nclose co:g_enerate (1.0, 1.0, 3, 3.0)) c_at (e_nclose co:g_enerate (100.0, 1.0, 3, 3.0)) c_at (e_nclose co:m_erge @) c_at e_nclose co:c_ollect @)
+sc:s_tatus mr
+"a merge alternates its ports" ch:t_est 1.0 100.0 2.0 101.0 3.0 102.0 ch:i_s 4 u:k_ept mr
+# a router: small to one sink, large to the other
+r0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+r1 := ("route", "IN", "SMALL LARGE") nw:p_rocess r0
+r2 := ("small", "IN", "") nw:p_rocess r1
+r3 := ("large", "IN", "") nw:p_rocess r2
+r4 := ("gen.OUT", "route.IN", 2, cn:Block) nw:c_onnect r3
+r5 := ("route.SMALL", "small.IN", 2, cn:Block) nw:c_onnect r4
+rn := ("route.LARGE", "large.IN", 2, cn:Block) nw:c_onnect r5
+rr := u:g_o (rn, (e_nclose co:g_enerate (1.0, 1.0, 8, 2.0)) c_at (e_nclose co:r_outer '{ v -> 1 + v > 4.0 }) c_at (e_nclose co:c_ollect @) c_at e_nclose co:c_ollect @)
+sc:s_tatus rr
+"the router sends 1 to 4 one way" ch:t_est 1.0 2.0 3.0 4.0 ch:i_s 3 u:k_ept rr
+"and 5 to 8 the other" ch:t_est 5.0 6.0 7.0 8.0 ch:i_s 4 u:k_ept rr
+# batches of 4 summed, the last one short
+b0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+b1 := ("sum4", "IN", "OUT") nw:p_rocess b0
+b2 := ("sink", "IN", "") nw:p_rocess b1
+b3 := ("gen.OUT", "sum4.IN", 3, cn:Block) nw:c_onnect b2
+bn := ("sum4.OUT", "sink.IN", 1, cn:Block) nw:c_onnect b3
+br := u:g_o (bn, (e_nclose co:g_enerate (1.0, 1.0, 10, 3.0)) c_at (e_nclose co:b_atch (4, '{ v -> '+ r_/ v })) c_at e_nclose co:c_ollect @)
+sc:s_tatus br
+"batches of 4, then the 2 left" ch:t_est 10.0 26.0 19.0 ch:i_s 3 u:k_ept br
+"every IP accounted for in batches" ch:t_est 0 ch:i_s t_ally sc:a_udit br
+# a throttle of 1 a tick holds back a source of 4 a tick, through a full connection
+t0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+t1 := ("slow", "IN", "OUT") nw:p_rocess t0
+t2 := ("sink", "IN", "") nw:p_rocess t1
+t3 := ("gen.OUT", "slow.IN", 2, cn:Block) nw:c_onnect t2
+tn := ("slow.OUT", "sink.IN", 2, cn:Block) nw:c_onnect t3
+tr := u:g_o (tn, (e_nclose co:g_enerate (1.0, 1.0, 6, 4.0)) c_at (e_nclose co:t_hrottle 1.0) c_at e_nclose co:c_ollect @)
+sc:s_tatus tr
+"the throttle passes all six, in order" ch:t_est 1.0 2.0 3.0 4.0 5.0 6.0 ch:i_s 3 u:k_ept tr
+"the source sends only what there is room for: it is never blocked" ch:t_est 0 ch:i_s '+ r_/ 0 c_at sc:Blocked = 3 s_elect_2 sc:t_race tr
+"held to the throttle's pace, the source finishes at tick 5" ch:t_est 5 ch:i_s f_irst ((1 = 2 s_elect_2 sc:t_race tr) & sc:Finished = 3 s_elect_2 sc:t_race tr) r_eplicate 1 s_elect_2 sc:t_race tr
+"one a tick: the sink finishes at tick 6" ch:t_est 6 ch:i_s sc:t_ick tr

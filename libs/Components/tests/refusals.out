@@ -1,0 +1,7 @@
+ok: a negative count
+ok: a rate of 0
+ok: a throttle of 0
+ok: a batch of 0
+ok: a transform answering one payload for two
+ok: a filter answering once for two
+ok: a route to port 3 of 2

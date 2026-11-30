@@ -1,0 +1,69 @@
+generate.OUT -> throttle.IN [6]
+throttle.OUT -> square.IN [4]
+square.OUT -> even.IN [4]
+even.OUT -> collect.IN [4]
+tick 1: generate ran, taking 0
+tick 1: generate sent 4
+tick 1: throttle ran, taking 2
+tick 1: throttle sent 2
+tick 1: square ran, taking 2
+tick 1: square sent 2
+tick 1: even ran, taking 2
+tick 1: even sent 1
+tick 1: collect ran, taking 1
+tick 2: generate ran, taking 0
+tick 2: generate sent 4
+tick 2: throttle ran, taking 2
+tick 2: throttle sent 2
+tick 2: square ran, taking 2
+tick 2: square sent 2
+tick 2: even ran, taking 2
+tick 2: even sent 1
+tick 2: collect ran, taking 1
+tick 3: generate ran, taking 0
+tick 3: generate sent 2
+tick 3: throttle ran, taking 2
+tick 3: throttle sent 2
+tick 3: square ran, taking 2
+tick 3: square sent 2
+tick 3: even ran, taking 2
+tick 3: even sent 1
+tick 3: collect ran, taking 1
+tick 4: generate ran, taking 0
+tick 4: generate sent 2
+tick 4: generate finished
+tick 4: throttle ran, taking 2
+tick 4: throttle sent 2
+tick 4: square ran, taking 2
+tick 4: square sent 2
+tick 4: even ran, taking 2
+tick 4: even sent 1
+tick 4: collect ran, taking 1
+tick 5: throttle ran, taking 2
+tick 5: throttle sent 2
+tick 5: square ran, taking 2
+tick 5: square sent 2
+tick 5: even ran, taking 2
+tick 5: even sent 1
+tick 5: collect ran, taking 1
+tick 6: throttle ran, taking 2
+tick 6: throttle sent 2
+tick 6: throttle finished
+tick 6: square ran, taking 2
+tick 6: square sent 2
+tick 6: square finished
+tick 6: even ran, taking 2
+tick 6: even sent 1
+tick 6: even finished
+tick 6: collect ran, taking 1
+tick 6: collect finished
+finished at tick 6
+collected: 4.0 16.0 36.0 64.0 100.0 144.0
+IPs accounted for: 1
+occupancy of generate.OUT -> throttle.IN at the end of each tick:
+tick 1 |#################### 2                    
+tick 2 |######################################## 4
+tick 3 |######################################## 4
+tick 4 |######################################## 4
+tick 5 |#################### 2                    
+tick 6 | 0                                        

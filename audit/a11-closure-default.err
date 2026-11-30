@@ -1,0 +1,7 @@
+error[type-mismatch]: expected Int, found Float
+  --> a11-closure-default.xtl:13:9
+   |
+13 | p_rint! (q)_ 1.5 2.5
+   |         ^^^^^^^^^^^^
+   |              ------- this is a Float
+   = help: Int and Float do not mix: `f_loat n` makes a Float of an Int, `f_loor x` or `c_eiling x` an Int of a Float

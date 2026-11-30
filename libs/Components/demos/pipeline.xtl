@@ -1,0 +1,32 @@
+#!/usr/bin/env xetal
+# Standard components in a network: Generate -> Transform -> Filter ->
+# Collect, no step function written by hand. The source offers 4 a
+# tick; a throttle lets 2 a tick through, so the connection in front
+# of it fills, and the source, which sends only what there is room
+# for, is held to the throttle's pace.
+# Run with "just demo Components pipeline".
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"p:" u_se< "Plot"
+n0 := ("generate", "", "OUT") nw:p_rocess nw:e_mpty @
+n1 := ("throttle", "IN", "OUT") nw:p_rocess n0
+n2 := ("square", "IN", "OUT") nw:p_rocess n1
+n3 := ("even", "IN", "OUT") nw:p_rocess n2
+n4 := ("collect", "IN", "") nw:p_rocess n3
+n5 := ("generate.OUT", "throttle.IN", 6, cn:Block) nw:c_onnect n4
+n6 := ("throttle.OUT", "square.IN", 4, cn:Block) nw:c_onnect n5
+n7 := ("square.OUT", "even.IN", 4, cn:Block) nw:c_onnect n6
+n := ("even.OUT", "collect.IN", 4, cn:Block) nw:c_onnect n7
+_ := '{ b -> p_rint! d_isclose b } m_ap nw:l_isting n
+fs := (e_nclose co:g_enerate (1.0, 1.0, 12, 4.0)) c_at (e_nclose co:t_hrottle 2.0) c_at (e_nclose co:t_ransform '{ v -> v * v }) c_at (e_nclose co:f_ilter '{ v -> 0 = (f_loor 0.0 + v) m_od 2 }) c_at e_nclose co:c_ollect @
+r := 20 sc:r_un sc:s_tart (n, fs, co:f_resh fs)
+_ := '{ b -> p_rint! d_isclose b } m_ap sc:e_vents r
+_ := p_rint! sc:s_tatus r
+_ := p_rint! @ f_ormat< "collected: {d_isclose 5 s_elect sc:s_tates r}"
+_ := p_rint! @ f_ormat< "IPs accounted for: {0 = t_ally sc:a_udit r}"
+_ := p_rint! "occupancy of generate.OUT -> throttle.IN at the end of each tick:"
+occ := 1 s_elect_2 sc:o_ccupancy r
+_ := p_rint! ('{ t -> "tick " c_at f_ormat t } m_ap r_ange t_ally occ) p:b_ars occ
+_ := ("generate.OUT -> throttle.IN occupancy" "tick" "IPs") p:c_hart! e_nclose f_loat occ

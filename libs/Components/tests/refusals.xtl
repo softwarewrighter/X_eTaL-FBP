@@ -1,0 +1,21 @@
+#!/usr/bin/env xetal
+# Components: what is refused: bad parameters when a component is
+# made, and functions answering the wrong thing when it runs.
+# Run with "just run Components refusals".
+"co:" u_se< "Components"
+"ch:" u_se< "Check"
+u:c_ode := { ~t -> '{ @ -> _ := t; "none" } []T_RAP '{ e -> []R_ECOVER []E_CODE e } }
+u:u_sed := { (_, u, _, _) -> u }
+none := 0 r_eshape 0.0
+open := 1 r_eshape 0
+"a negative count" ch:t_est "bad-count" ch:i_s u:c_ode t_ally co:f_resh e_nclose co:g_enerate (1.0, 1.0, -1, 1.0)
+"a rate of 0" ch:t_est "bad-rate" ch:i_s u:c_ode t_ally co:f_resh e_nclose co:g_enerate (1.0, 1.0, 5, 0.0)
+"a throttle of 0" ch:t_est "bad-rate" ch:i_s u:c_ode t_ally co:f_resh e_nclose co:t_hrottle 0.0
+"a batch of 0" ch:t_est "bad-size" ch:i_s u:c_ode t_ally co:f_resh e_nclose co:b_atch (0, '{ v -> '+ r_/ v })
+t := co:t_ransform '{ v -> 1 t_ake 0.0 c_at v }
+"a transform answering one payload for two" ch:t_est "bad-function" ch:i_s u:c_ode t_ally u:u_sed (t)_ (none, e_nclose 1.0 2.0, open, 1 r_eshape 9)
+f := co:f_ilter '{ v -> 1 r_eshape 1 }
+"a filter answering once for two" ch:t_est "bad-function" ch:i_s u:c_ode t_ally u:u_sed (f)_ (none, e_nclose 1.0 2.0, open, 1 r_eshape 9)
+r := co:r_outer '{ v -> 3 + 0 * f_loor 0.0 + v }
+"a route to port 3 of 2" ch:t_est "bad-route" ch:i_s u:c_ode t_ally u:u_sed (r)_ (none, e_nclose 1.0 2.0, open, 9 9)
+(r)_ (none, e_nclose 1.0 2.0, open, 9 9)

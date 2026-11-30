@@ -1,0 +1,18 @@
+finished at tick 5
+ok: the pipeline keeps the odd triples, in order
+ok: every IP accounted for
+finished at tick 3
+ok: both sides of a copy get every payload
+finished at tick 2
+ok: a merge alternates its ports
+finished at tick 4
+ok: the router sends 1 to 4 one way
+ok: and 5 to 8 the other
+finished at tick 4
+ok: batches of 4, then the 2 left
+ok: every IP accounted for in batches
+finished at tick 6
+ok: the throttle passes all six, in order
+ok: the source sends only what there is room for: it is never blocked
+ok: held to the throttle's pace, the source finishes at tick 5
+ok: one a tick: the sink finishes at tick 6

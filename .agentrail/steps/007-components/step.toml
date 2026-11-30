@@ -1,6 +1,6 @@
 number = 7
 slug = "components"
-status = "pending"
+status = "in-progress"
 description = "Create libs/Components (alias co:): the first standard components (generate, ..."
 role = "production"
 context_files = []

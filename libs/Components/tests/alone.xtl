@@ -1,0 +1,81 @@
+#!/usr/bin/env xetal
+# Components: each component's step function called by hand, as the
+# Scheduler would call it: (state, ins, closed, room) -> (state, used,
+# outs, finished). Run with "just run Components alone".
+"co:" u_se< "Components"
+"ch:" u_se< "Check"
+none := 0 r_eshape 0.0
+open := 1 r_eshape 0
+shut := 1 r_eshape 1
+# a source: 5 payloads from 10, step 2, 2 a tick, room for 3
+g := co:g_enerate (10.0, 2.0, 5, 2.0)
+(s1, u1, o1, f1) := (g)_ (none, 0 r_eshape e_nclose none, 0 r_eshape 0, 1 r_eshape 3)
+"generate sends its rate" ch:t_est 10.0 12.0 ch:i_s d_isclose f_irst o1
+"generate takes nothing" ch:t_est 0 ch:i_s t_ally u1
+(s2, u2, o2, f2) := (g)_ (s1, 0 r_eshape e_nclose none, 0 r_eshape 0, 1 r_eshape 1)
+"generate sends no more than there is room for" ch:t_est (1 r_eshape 14.0) ch:i_s d_isclose f_irst o2
+(s3, u3, o3, f3) := (g)_ (s2, 0 r_eshape e_nclose none, 0 r_eshape 0, 1 r_eshape 9)
+"generate sends what is left, and finishes" ch:t_est 16.0 18.0 ch:i_s d_isclose f_irst o3
+"generate sends what is left, and finishes (2)" ch:t_est 1 ch:i_s t_ally f3 r_eplicate 1
+"generate is not finished before" ch:t_est 0 ch:i_s t_ally f2 r_eplicate 1
+h := co:g_enerate (1.0, 1.0, 3, 0.5)
+(h1, _, ho1, _) := (h)_ (none, 0 r_eshape e_nclose none, 0 r_eshape 0, 1 r_eshape 9)
+(h2, _, ho2, _) := (h)_ (h1, 0 r_eshape e_nclose none, 0 r_eshape 0, 1 r_eshape 9)
+"a rate of 0.5 sends every other tick" ch:t_est 0 1 ch:i_s (t_ally d_isclose f_irst ho1) c_at t_ally d_isclose f_irst ho2
+# a transform, room for 2 of the 3 waiting
+t := co:t_ransform '{ v -> 10.0 * v }
+(_, tu, to, tf) := (t)_ (none, e_nclose 1.0 2.0 3.0, open, 1 r_eshape 2)
+"transform takes what fits" ch:t_est 2 ch:i_s f_irst tu
+"transform applies its function" ch:t_est 10.0 20.0 ch:i_s d_isclose f_irst to
+(_, _, _, tf2) := (t)_ (none, e_nclose 1.0 2.0 3.0, shut, 1 r_eshape 9)
+"transform finishes when its input is closed and taken" ch:t_est 0 ch:i_s t_ally tf r_eplicate 1
+"transform finishes when its input is closed and taken (2)" ch:t_est 1 ch:i_s t_ally tf2 r_eplicate 1
+# a filter keeping the even ones, room for 2
+f := co:f_ilter '{ v -> 0 = (f_loor 0.0 + v) m_od 2 }
+(_, fu, fo, _) := (f)_ (none, e_nclose 1.0 2.0 3.0 4.0 5.0 6.0, open, 1 r_eshape 2)
+"filter passes what it keeps" ch:t_est 2.0 4.0 ch:i_s d_isclose f_irst fo
+"filter takes the dropped ones up to the next kept one" ch:t_est 5 ch:i_s f_irst fu
+# collect
+c := co:c_ollect @
+(cs, cu, co, cf) := (c)_ (1.0 2.0, e_nclose 3.0 4.0, open, 0 r_eshape 0)
+"collect keeps what it takes" ch:t_est 1.0 2.0 3.0 4.0 ch:i_s cs
+"collect keeps what it takes (2)" ch:t_est 2 ch:i_s f_irst cu
+"collect keeps what it takes (3)" ch:t_est 0 ch:i_s t_ally co
+# copy onto 3 ports, the fullest with room for 1
+k := co:c_opy @
+(_, ku, ko, _) := (k)_ (none, e_nclose 7.0 8.0, open, 5 1 4)
+"copy sends the same on every port, as much as all have room for" ch:t_est 1 ch:i_s f_irst ku
+"copy sends the same on every port, as much as all have room for (2)" ch:t_est 3 ch:i_s t_ally ko
+"copy sends the same on every port, as much as all have room for (3)" ch:t_est 7.0 ch:i_s f_irst d_isclose 1 s_elect ko
+"copy sends the same on every port, as much as all have room for (4)" ch:t_est 7.0 ch:i_s f_irst d_isclose 3 s_elect ko
+# merge three ports fairly, room for 5
+m := co:m_erge @
+(_, mu, mo, _) := (m)_ (none, (e_nclose 1.0 2.0 3.0) c_at (e_nclose 0 r_eshape 0.0) c_at e_nclose 10.0 20.0 30.0, open c_at open c_at open, 1 r_eshape 5)
+"merge takes from each port in turn" ch:t_est 1.0 10.0 2.0 20.0 3.0 ch:i_s d_isclose f_irst mo
+"merge reports what it took from each port" ch:t_est 3 0 2 ch:i_s mu
+# a router: odd to port 1, even to port 2; port 2 has room for 1
+r := co:r_outer '{ v -> 2 - (f_loor 0.0 + v) m_od 2 }
+(_, ru, ro, _) := (r)_ (none, e_nclose 1.0 2.0 3.0 4.0 5.0, open, 9 1)
+"router sends each to its port" ch:t_est 1.0 3.0 ch:i_s d_isclose 1 s_elect ro
+"router sends each to its port (2)" ch:t_est (1 r_eshape 2.0) ch:i_s d_isclose 2 s_elect ro
+"router stops at the first that does not fit" ch:t_est 3 ch:i_s f_irst ru
+# a batch of 3, summed; room for 1 batch
+b := co:b_atch (3, '{ v -> '+ r_/ v })
+(bs, bu, bo, bf) := (b)_ (none, e_nclose 1.0 2.0 3.0 4.0 5.0 6.0 7.0, open, 1 r_eshape 1)
+"batch sends whole batches, holds the rest" ch:t_est (1 r_eshape 6.0) ch:i_s d_isclose f_irst bo
+"batch sends whole batches, holds the rest (2)" ch:t_est 4.0 5.0 ch:i_s bs
+"batch sends whole batches, holds the rest (3)" ch:t_est 5 ch:i_s f_irst bu
+(bs2, bu2, bo2, bf2) := (b)_ (bs, e_nclose 6.0 7.0, shut, 1 r_eshape 9)
+"at the end the last batch may be short" ch:t_est 15.0 7.0 ch:i_s d_isclose f_irst bo2
+"at the end the last batch may be short (2)" ch:t_est 1 ch:i_s t_ally bf2 r_eplicate 1
+"at the end the last batch may be short (3)" ch:t_est 0 ch:i_s t_ally bs2
+(_, bu3, bo3, bf3) := (b)_ (4.0 5.0, e_nclose 6.0 7.0, shut, 1 r_eshape 1)
+"with room for one batch the last IP waits" ch:t_est 1 ch:i_s f_irst bu3
+"with room for one batch the last IP waits (2)" ch:t_est (1 r_eshape 15.0) ch:i_s d_isclose f_irst bo3
+"with room for one batch the last IP waits (3)" ch:t_est 0 ch:i_s t_ally bf3 r_eplicate 1
+# a throttle of 1.5 a tick
+th := co:t_hrottle 1.5
+(t1, tu1, _, _) := (th)_ (none, e_nclose 1.0 2.0 3.0 4.0 5.0, open, 1 r_eshape 9)
+(t2, tu2, _, _) := (th)_ (t1, e_nclose 2.0 3.0 4.0 5.0, open, 1 r_eshape 9)
+"a throttle of 1.5 passes 1, then 2" ch:t_est 1 2 ch:i_s (f_irst tu1) c_at f_irst tu2
+"fresh states" ch:t_est 0 0 ch:i_s '{ b -> t_ally d_isclose b } e_ach co:f_resh (e_nclose c) c_at e_nclose k

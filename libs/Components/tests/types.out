@@ -1,0 +1,10 @@
+l:f_resh : a -> Box Float
+l:g_enerate : (Any a, Any b, Truthy c) => (Float, Float, Int, Float) -> (Float, a, b, Int) -> (Float, Int, Box Float, c)
+l:c_ollect : (Num b, Truthy b, Any c, Truthy d) => Unit -> (a, Box a, b, c) -> (a, Int, Box Float, d)
+l:t_ransform : (Num c, Truthy c, Truthy d) => (a -> b) -> (Never, Box a, c, Int) -> (Never, Int, Box b, d)
+l:f_ilter : (Num b, Truthy b, Num c, Truthy c, Truthy d) => (a -> b) -> (Never, Box a, c, b) -> (Never, Int, Box a, d)
+l:t_hrottle : (Num b, Truthy b, Truthy c) => Float -> (Float, Box a, b, Int) -> (Float, Int, Box a, c)
+l:b_atch : (Num b, Truthy b, Truthy c) => (Int, a -> Float) -> (a, Box a, b, Int) -> (a, Int, Box Float, c)
+l:c_opy : (Any a, Num c, Truthy c, Truthy d) => Unit -> (a, Box b, c, Int) -> (a, Int, Box b, d)
+l:m_erge : (Any a, Num b, Truthy b, Truthy c) => Unit -> (a, Box Float, b, Int) -> (a, Int, Box Float, c)
+l:r_outer : (Num b, Truthy b, Num c, Truthy c, Truthy d) => (a -> Int) -> (Never, Box a, b, c) -> (Never, Int, Box a, d)

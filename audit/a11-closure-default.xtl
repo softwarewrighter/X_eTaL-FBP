@@ -1,0 +1,13 @@
+#!/usr/bin/env xetal
+# A11 (ask X4, a bug): a lambda given to a function that answers a
+# closure loses its polymorphism: in '{ v -> f_loor v }, f_loor is
+# Num a => a -> Int, and v is fixed to Int as the closure is made, so
+# applying the closure to Floats is refused. The same lambda applied
+# directly, or the closure made with 0.0 + v (the workaround), works.
+u:m_k := { p -> '{ v -> (p)_ v } }
+u:a_p := { (p, v) -> (p)_ v }
+p_rint! u:a_p ('{ v -> f_loor v }, 1.5 2.5)
+w := u:m_k '{ v -> f_loor 0.0 + v }
+p_rint! (w)_ 1.5 2.5
+q := u:m_k '{ v -> f_loor v }
+p_rint! (q)_ 1.5 2.5

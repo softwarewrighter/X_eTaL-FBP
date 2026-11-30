@@ -27,6 +27,7 @@ repeatable, so a run is a test and its trace can be replayed.
 | [Packets](libs/Packets/README.md) | `ip:` | information packets with identity: a table of kind, payload, owner and creation tick; ownership checked on every move; an audit against the connections; bracket IPs for substreams |
 | [Networks](libs/Networks/README.md) | `nw:` | networks as data: processes with named ports and bounded connections as tables, checked while built, validated, and analyzed (adjacency, feedback loops, sources, sinks, reachability) |
 | [Scheduler](libs/Scheduler/README.md) | `sc:` | runs a network: components as pure step functions, tick by tick, every IP accounted for, every event traced; finished, or stuck with a report |
+| [Components](libs/Components/README.md) | `co:` | the standard components: generate, transform, filter, collect, copy, merge, router, batch, throttle, made from their parameters |
 
 ```
 "cn:" u_se< "Connections"
@@ -36,9 +37,10 @@ cn:d_escribe c                     # 3 of 5 slots occupied
 
 ## Status
 
-Early. Bounded connections, packets, networks and the scheduler are
-done: a network runs. Standard components, a network notation and the first
-explorer follow in order. [`docs/plan.md`](docs/plan.md) has the architecture
+Early. Bounded connections, packets, networks, the scheduler and the
+standard components are done: a network of standard components runs,
+with backpressure passing upstream through it. A network notation and
+the first explorer follow in order. [`docs/plan.md`](docs/plan.md) has the architecture
 decisions and the roadmap, [`docs/xetal-asks.md`](docs/xetal-asks.md)
 what this repository needs from X_eTaL.
 

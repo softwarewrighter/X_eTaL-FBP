@@ -1,0 +1,196 @@
+## Components: the standard FBP components -- generate, transform,
+## filter, collect, copy, merge, router, batch and throttle -- as step
+## functions the Scheduler runs.
+## Import it with an alias of your choice: "co:" u_se< "Components".
+## Put libs/Components/src on XETAL_PATH ("just eval" does); the reference is libs/Components/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## Each export makes a component: given its parameters (a number, a
+## function), it answers a step function of the Scheduler's one type,
+##   (state, ins, closed, room) -> (state, used, outs, finished)
+## with the parameters held in it, so every process starts from an
+## empty state (co:f_resh). A component never names its neighbors: how
+## many output ports it has, and so where its IPs go, is the network's
+## business (copy and router send on as many ports as the process
+## has). Every component takes only what it can send now, so
+## backpressure passes upstream through it, and finishes when its
+## inputs are closed and it has passed on everything.
+
+### Nothing
+
+## No payloads; no ids; no outputs (a process without output ports).
+h:noPays := 0 r_eshape 0.0
+h:none := 0 r_eshape 0
+h:noOuts := 0 r_eshape e_nclose 0 r_eshape 0.0
+
+## More than any room.
+h:big := 1000000000
+
+## A box of boxed vectors joined into one vector, after a first box.
+h:j_oin := { b -> d_isclose '{ e_nclose (d_isclose _l) c_at d_isclose _r } r_/ b }
+
+## h:e_nded (closed, used, waiting): whether a process with input ports
+## is done: every input closed, and all that waited taken.
+h:e_nded := { (closed, used, avail) -> (0 < t_ally closed) & ('& r_/ 1 c_at closed) & used m_atch avail }
+
+## co:f_resh steps: an empty initial state for each step function, in
+## the order given, for the Scheduler's sc:s_tart.
+l:f_resh := { fs -> '{ _u -> h:noPays } m_ap r_ange t_ally fs }
+
+### Sources and sinks
+
+## (start, step, count, rate) co:g_enerate: a source sending count
+## payloads, start, start + step, ..., at most rate a tick (a Float: 0.5
+## sends one every other tick) and no more than there is room for, then
+## finishing. A count below 0 is error[bad-count], a rate not above 0
+## error[bad-rate].
+l:g_enerate := { (start, step, count, rate) ->
+  count < 0 ? "bad-count" []S_IGNAL @ f_ormat< "a source sends 0 or more payloads, not {count}"
+  rate <= 0.0 ? "bad-rate" []S_IGNAL @ f_ormat< "a rate is above 0, not {rate}"
+  '{ (s, ins, closed, room) ->
+    sent := f_loor '+ r_/ 0.0 c_at (1 m_in t_ally s) t_ake s
+    credit := rate + '+ r_/ 0.0 c_at 1 d_rop s
+    k := (f_irst room) m_in (f_loor credit) m_in count - sent
+    out := start + step * f_loat sent + o_ffsets k
+    ((f_loat sent + k) c_at credit - f_loat f_loor credit, h:none, e_nclose out, count = sent + k)
+  }
+}
+
+## co:c_ollect @: a sink keeping every payload it takes, in its state,
+## in the order taken.
+l:c_ollect := { @ ->
+  '{ (s, ins, closed, room) ->
+    v := d_isclose f_irst ins
+    (s c_at v, 1 r_eshape t_ally v, h:noOuts, h:e_nded (closed, 1 r_eshape t_ally v, 1 r_eshape t_ally v))
+  }
+}
+
+### One in, one out
+
+## co:t_ransform f: each payload replaced by f's answer for it; f takes
+## a vector of payloads and answers one payload for each (a function
+## answering another number is error[bad-function]).
+l:t_ransform := { f ->
+  '{ (s, ins, closed, room) ->
+    v := d_isclose f_irst ins
+    k := (t_ally v) m_in f_irst room
+    w := (f)_ k t_ake v
+    k != t_ally w ? "bad-function" []S_IGNAL @ f_ormat< "a transform answers one payload for each, not {t_ally w} for {k}"
+    (s, 1 r_eshape k, e_nclose w, h:e_nded (closed, 1 r_eshape k, 1 r_eshape t_ally v))
+  }
+}
+
+## co:f_ilter p: only the payloads p keeps passed on, the rest
+## discarded; p takes a vector of payloads and answers 1 (keep) or 0
+## for each (another number of answers is error[bad-function]).
+l:f_ilter := { p ->
+  '{ (s, ins, closed, room) ->
+    v := d_isclose f_irst ins
+    keep := (p)_ v
+    (t_ally v) != t_ally keep ? "bad-function" []S_IGNAL @ f_ormat< "a filter answers 1 or 0 for each payload, not {t_ally keep} answers for {t_ally v}"
+    k := '+ r_/ 0 c_at (f_irst room) >= '+ s_\ keep
+    (s, 1 r_eshape k, e_nclose (k t_ake keep) r_eplicate k t_ake v, h:e_nded (closed, 1 r_eshape k, 1 r_eshape t_ally v))
+  }
+}
+
+## co:t_hrottle rate: payloads passed on unchanged, at most rate a tick
+## (a Float: 0.5 passes one every other tick it has input). A rate not
+## above 0 is error[bad-rate].
+l:t_hrottle := { rate ->
+  rate <= 0.0 ? "bad-rate" []S_IGNAL @ f_ormat< "a rate is above 0, not {rate}"
+  '{ (s, ins, closed, room) ->
+    v := d_isclose f_irst ins
+    credit := rate + '+ r_/ 0.0 c_at s
+    k := (t_ally v) m_in (f_irst room) m_in f_loor credit
+    (1 r_eshape credit - f_loat f_loor credit, 1 r_eshape k, e_nclose k t_ake v, h:e_nded (closed, 1 r_eshape k, 1 r_eshape t_ally v))
+  }
+}
+
+### Batches
+
+## h:b_atches (s, v, k, size): the held payloads s and the first k of
+## v, as (all, whole batches, the rest).
+h:b_atches := { (s, v, k, size) ->
+  all := s c_at k t_ake v
+  nb := (t_ally all) d_iv size
+  (all, nb, (nb * size) d_rop all)
+}
+
+## The partial batch rest made into one payload by f, when flush is 1.
+h:p_artial := { (f, rest, flush) ->
+  flush ? 1 r_eshape (f)_ rest
+  h:noPays
+}
+
+## (size, f) co:b_atch: every size payloads made into one, f's answer
+## for them (f takes a vector, answers one payload: '{ v -> '+ r_/ v }
+## sums); the payloads of an unfinished batch are held in the state
+## until it is whole or the input closes, when what is left makes a
+## last, shorter batch. A size below 1 is error[bad-size].
+l:b_atch := { (size, f) ->
+  size < 1 ? "bad-size" []S_IGNAL @ f_ormat< "a batch holds 1 or more payloads, not {size}"
+  '{ (s, ins, closed, room) ->
+    v := d_isclose f_irst ins
+    r := f_irst room
+    k0 := 0 m_ax (t_ally v) m_in ((r + 1) * size) - 1 + t_ally s
+    (_, nb0, rest0) := h:b_atches (s, v, k0, size)
+    last := '& r_/ 1 c_at closed
+    k := k0 - last & (k0 = t_ally v) & (0 < k0) & (0 < t_ally rest0) & nb0 >= r
+    (all, nb, rest) := h:b_atches (s, v, k, size)
+    ended := h:e_nded (closed, 1 r_eshape k, 1 r_eshape t_ally v)
+    flush := ended & (0 < t_ally rest) & nb < r
+    whole := '{ b -> (f)_ size t_ake (size * b) d_rop all } e_ach o_ffsets nb
+    out := whole c_at h:p_artial (f, rest, flush)
+    (((t_ally rest) * n_ot flush) t_ake rest, 1 r_eshape k, e_nclose out, ended & flush | 0 = t_ally rest)
+  }
+}
+
+### Many ports
+
+## co:c_opy @: every payload sent on every output port of the process,
+## as many at once as the fullest of them has room for.
+l:c_opy := { @ ->
+  '{ (s, ins, closed, room) ->
+    v := d_isclose f_irst ins
+    k := (t_ally v) m_in 'm_in r_/ h:big c_at room
+    (s, 1 r_eshape k, (t_ally room) r_eshape e_nclose k t_ake v, h:e_nded (closed, 1 r_eshape k, 1 r_eshape t_ally v))
+  }
+}
+
+## co:m_erge @: the payloads waiting on every input port of the process
+## sent on one output, fairly: one from each port in turn (the first
+## from each, then the second, ...), as many as there is room for.
+## Several connections into one input port are merged by the
+## Scheduler; m_erge merges several ports.
+l:m_erge := { @ ->
+  '{ (s, ins, closed, room) ->
+    np := t_ally ins
+    avail := '{ b -> t_ally d_isclose b } e_ach ins
+    port := h:j_oin (e_nclose h:none) c_at '{ j -> (j s_elect avail) r_eshape j } m_ap r_ange np
+    turn := h:j_oin (e_nclose h:none) c_at '{ j -> r_ange j s_elect avail } m_ap r_ange np
+    pays := h:j_oin (e_nclose h:noPays) c_at ins
+    chosen := ((f_irst room) m_in t_ally pays) t_ake g_rade port + turn * np + 1
+    used := '{ j -> '+ r_/ 0 c_at j = chosen s_elect port } e_ach r_ange np
+    (s, used, e_nclose chosen s_elect pays, h:e_nded (closed, used, avail))
+  }
+}
+
+## co:r_outer f: each payload sent on the output port f numbers for it
+## (1 for the process's first output port, 2 its second, ...); f takes
+## a vector of payloads and answers a port number for each. Payloads
+## are taken in order while their ports have room. A port number out
+## of range is error[bad-route]; another number of answers
+## error[bad-function].
+l:r_outer := { f ->
+  '{ (s, ins, closed, room) ->
+    v := d_isclose f_irst ins
+    to := (f)_ v
+    (t_ally v) != t_ally to ? "bad-function" []S_IGNAL @ f_ormat< "a router answers a port for each payload, not {t_ally to} answers for {t_ally v}"
+    0 < '+ r_/ 0 c_at (to < 1) | to > t_ally room ? "bad-route" []S_IGNAL @ f_ormat< "a router's ports are 1 to {t_ally room}, not {to}"
+    nth := '{ i -> '+ r_/ (i s_elect to) = i t_ake to } e_ach r_ange t_ally to
+    fits := nth <= to s_elect room
+    k := ('+ r_/ '& s_\ 1 c_at fits) - 1
+    outs := '{ j -> ((k t_ake to) = j) r_eplicate k t_ake v } m_ap r_ange t_ally room
+    (s, 1 r_eshape k, outs, h:e_nded (closed, 1 r_eshape k, 1 r_eshape t_ally v))
+  }
+}

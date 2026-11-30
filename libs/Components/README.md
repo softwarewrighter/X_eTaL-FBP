@@ -1,0 +1,23 @@
+# Components
+
+The standard FBP components: generate, transform, filter, collect,
+copy, merge, router, batch and throttle, each a step function the
+Scheduler runs, made from its parameters, so a network needs no
+hand-written step functions.
+
+```
+"co:" u_se< "Components"
+```
+
+| Directory | What |
+| --------- | ---- |
+| [`src/`](src/) | the library, `Components.xtl` |
+| [`docs/`](docs/README.md) | the reference: every component, its parameters, examples |
+| [`demos/`](demos/) | Generate -> Throttle -> Transform -> Filter -> Collect, run and drawn |
+| [`tests/`](tests/) | reg-rs baselines: each component called alone, each in a network, the refusals, the pinned export types and the demo |
+
+```bash
+just demo Components pipeline   # run the demo
+just run Components             # run its test programs
+just test-lib Components        # check every baseline
+```
