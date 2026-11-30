@@ -69,7 +69,7 @@ pre.err { color: var(--err); }
 .docs code { background: var(--code); padding: 1px 4px; border-radius: 4px; }
 .docs pre code { background: none; padding: 0; }
 .docs a { color: var(--accent); }
-footer { padding: 14px 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+footer { color: var(--muted); font-size: 13px; padding: 16px 24px 28px; margin-top: 20px; border-top: 1px solid var(--line); }
 footer a { color: var(--accent); }
 @media (max-width: 760px) {
   main { grid-template-columns: 1fr; }
@@ -128,11 +128,6 @@ table.layers th, table.layers td { border: 1px solid var(--line); padding: 6px 1
 nav li.start { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; margin-bottom: 6px; }
 .landing .more { margin-top: 22px; color: var(--muted); }
 .landing a, .more a { color: var(--accent); }
-.expansion { margin: 8px 0; }
-.expansion .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
 button:disabled { opacity: 0.45; cursor: default; }
-pre.xtl .changed { display: inline-block; width: 100%; background: rgba(212, 160, 23, 0.18); border-left: 3px solid var(--gold); padding-left: 6px; margin-left: -9px; }
-.expansion pre.xtl { white-space: pre-wrap; word-break: break-all; }
-/* A symbol Equations' e:t_exSymbols< marks (\htmlClass{sym sym-NAME}): lit on hover. */
 footer .sep { margin: 0 8px; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 14px; }

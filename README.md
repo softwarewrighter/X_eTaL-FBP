@@ -1,7 +1,7 @@
 # X_eTaL-FBP
 
 <p align="center">
-  <img src="images/xetal-logo.png" alt="X_eTaL: eXperimental Extensible Typed Array Language" width="144">
+  <img src="images/xetal-logo-violet.png" alt="X_eTaL: eXperimental Extensible Typed Array Language" width="144">
 </p>
 
 <p align="center">

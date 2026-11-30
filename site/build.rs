@@ -43,8 +43,10 @@ fn main() {
     println!("cargo:rustc-env=BUILD_HOST={}", run("hostname", &["-s"]));
     println!("cargo:rustc-env=BUILD_TIMESTAMP={}", run("date", &["-u", "+%Y%m%dT%H%M%S"]));
     println!("cargo:rustc-env=XETAL_SHA={}", pin(&root, "XETAL_COMMIT"));
-    println!("cargo:rustc-env=LIBRARIES_SHA={}", pin(&root, "LIBRARIES_COMMIT"));
     println!("cargo:rerun-if-changed={}", root.join(".git/HEAD").display());
+    // HEAD names the branch, so it does not change on a commit; the
+    // reflog does, so the footer always shows the commit built.
+    println!("cargo:rerun-if-changed={}", root.join(".git/logs/HEAD").display());
 
     let libs = root.join("libs");
     println!("cargo:rerun-if-changed={}", libs.display());

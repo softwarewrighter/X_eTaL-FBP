@@ -91,24 +91,17 @@ fn sep() -> Html {
     html! { <span class="sep">{ "\u{00b7}" }</span> }
 }
 
-/// The footer, as the other X_eTaL live demos show it: copyright,
-/// license, the repository, the pinned X_eTaL and X_eTaL-libraries, and
-/// where and when this build was made (build.rs).
+/// The footer, as the X_eTaL live demo and its siblings show it: the
+/// copyright, the license, the repository, the X_eTaL commit and the
+/// build (build.rs).
 fn footer() -> Html {
     html! {
         <footer>
             <span>{ "Copyright (c) 2026 Michael A Wright" }</span>{ sep() }
             <span>{ "MIT License" }</span>{ sep() }
             <a href={REPOSITORY} target="_blank">{ "Repository" }</a>{ sep() }
-            <a href="https://softwarewrighter.github.io/X_eTaL/" target="_blank">{ "X_eTaL live demo" }</a>{ sep() }
             <span>{ format!("X_eTaL {}", env!("XETAL_SHA")) }</span>{ sep() }
-            <span>{ format!("X_eTaL-libraries {}", env!("LIBRARIES_SHA")) }</span>{ sep() }
-            <span title="Built on this host, from this commit, at this time">{ format!(
-                "build (host {}, sha {}, {})",
-                env!("BUILD_HOST"),
-                env!("BUILD_SHA"),
-                env!("BUILD_TIMESTAMP")
-            ) }</span>
+            <span>{ format!("build (host {}, sha {}, {})", env!("BUILD_HOST"), env!("BUILD_SHA"), env!("BUILD_TIMESTAMP")) }</span>
         </footer>
     }
 }
@@ -326,7 +319,7 @@ pub fn app() -> Html {
     html! {
         <>
         <header>
-            <img src="xetal-logo.png" alt="X_eTaL" />
+            <img src="xetal-logo-violet.png" alt="X_eTaL" />
             <div>
                 <h1>{ "X_eTaL-FBP" }</h1>
                 <p>{ "Flow-Based Programming written in X_eTaL, the eXperimental Extensible Typed Array Language: run the demos, edit them, read the references." }</p>
