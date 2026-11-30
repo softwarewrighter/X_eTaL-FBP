@@ -1,0 +1,1 @@
+libs/Components (co:): generate, collect, transform, filter, throttle, batch, copy, merge, router as closures made from parameters; tests alone, in networks, refusals; pipeline demo; ask X4 with probe A11. Gate ok.
