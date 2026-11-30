@@ -1,0 +1,1 @@
+Live demo: site/ (Rust/WASM, Yew, trunk) embedding all libraries and X_eTaL-libraries sources; demos runnable/editable in browser, reference/source/types; footer like the other live demos; just serve/pages/serve-pages/publish/test-site; gate builds it; README link. Published gh-pages (a5cd3d3) from 074aa5b; Pages must be set to deploy from gh-pages root.

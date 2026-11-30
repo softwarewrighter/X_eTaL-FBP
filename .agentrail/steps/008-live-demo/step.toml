@@ -1,8 +1,9 @@
 number = 8
 slug = "live-demo"
-status = "in-progress"
+status = "completed"
 description = "The live demo (asked for: a link in the README): a Rust/WebAssembly site (sit..."
 role = "production"
 context_files = []
 created_at = "2026-11-25T16:20:49"
-commits = []
+completed_at = "2026-11-29T17:45:19"
+commits = ["074aa5b9f2d42b26c499bad71a01f2066135bdc8"]
