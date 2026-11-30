@@ -12,6 +12,7 @@ of the pinned X_eTaL or X_eTaL-libraries.
 
 ## 2026-11-29
 
+- 17:29 `plan` The live demo moved ahead as step 8 (renamed from network-dsl); the network DSL re-added as step 11, after the explorer.
 - 17:25 `lib` Components (step 7): the standard components as closures made from their parameters, each a Scheduler step function: `co:g_enerate (start, step, count, rate)` (fractional rates), `co:c_ollect`, `co:t_ransform f`, `co:f_ilter p`, `co:t_hrottle rate`, `co:b_atch (size, f)` (the last batch short), `co:c_opy` (onto every output port), `co:m_erge` (fair, port by port), `co:r_outer f`, and `co:f_resh` for the empty initial states. Each takes only what it can send, so backpressure passes upstream, and finishes when its inputs close and drain. Tests: each component alone, each in a network (pipeline, copy, merge, router, batch, throttle), refusals. Demo: Generate -> Throttle -> Transform -> Filter -> Collect. Ask X4 (a bug): a `Num a => a -> Int` function in a lambda given to a closure-making function fixes its argument to Int; probe A11 pins it; workaround `f_loor 0.0 + v`.
 - 17:25 `chore` Complete step 6 (scheduler).
 - 10:37 `chore` Step 10 (xetal-bump-bcdd353) added and closed against d8e08f3 (pin move) and dd8ab73 (X2 workarounds removed); the cursor stays on step 7.
