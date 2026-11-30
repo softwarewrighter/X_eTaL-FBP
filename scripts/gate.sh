@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The pre-commit gate: the known-good X_eTaL and X_eTaL-libraries,
 # every library's tests (scripts/test-libs.sh, reg-rs), every macro
-# library type-checked, American spellings, then ASCII-only markdown
+# library type-checked, the live demo (site/: its tests, its wasm32
+# build, pages/ built), American spellings, then ASCII-only markdown
 # for the docs we own.
 #   scripts/gate.sh
 set -euo pipefail
@@ -17,6 +18,13 @@ for m in libs/*/src/*.xtlm; do
   "$root/scripts/xt" type "$m" >/dev/null || { "$root/scripts/xt" type "$m"; echo "FAIL: $m"; exit 1; }
 done
 echo "ok: macro libraries"
+# The live demo (site/): every demo through xetal-play as recorded, natively; the wasm32 build checks.
+(cd "$root/site" && cargo test -q >/dev/null 2>&1 && cargo check -q --target wasm32-unknown-unknown 2>/dev/null) \
+  || { (cd "$root/site" && cargo test -q); echo "FAIL: site"; exit 1; }
+echo "ok: site"
+# The site built fresh into pages/ (not tracked; just publish publishes it).
+"$root/scripts/build-pages.sh" >/dev/null 2>&1 || { "$root/scripts/build-pages.sh"; exit 1; }
+echo "ok: pages"
 "$root/scripts/check-spelling.py" --self-test
 "$root/scripts/check-spelling.py"
 md=(README.md CHANGES.md)

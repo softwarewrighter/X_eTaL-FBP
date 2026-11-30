@@ -1,6 +1,6 @@
 number = 8
 slug = "live-demo"
-status = "pending"
+status = "in-progress"
 description = "The live demo (asked for: a link in the README): a Rust/WebAssembly site (sit..."
 role = "production"
 context_files = []

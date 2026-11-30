@@ -57,6 +57,26 @@ bless name:
 spelling:
     @scripts/check-spelling.py
 
+# The live demo's tests: every demo through the browser's engine as recorded, natively
+test-site:
+    cd site && cargo test -q
+
+# Serve the live demo, rebuilt on change: http://127.0.0.1:8487/
+serve port="8487":
+    cd site && trunk serve --port {{port}} --address 127.0.0.1
+
+# Build the live demo into pages/ (not tracked; the gate builds it too)
+pages:
+    scripts/build-pages.sh
+
+# Serve the built pages/ as GitHub Pages will: http://127.0.0.1:8487/X_eTaL-FBP/
+serve-pages port="8487":
+    scripts/serve-pages.sh "$1"
+
+# Publish pages/ as the gh-pages branch's only commit (the live site); needs a clean work tree
+publish:
+    scripts/publish-pages.sh
+
 # The full pre-commit gate
 gate:
     scripts/gate.sh

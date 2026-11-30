@@ -1,5 +1,14 @@
 # X_eTaL-FBP
 
+<p align="center">
+  <img src="images/xetal-logo.png" alt="X_eTaL: eXperimental Extensible Typed Array Language" width="144">
+</p>
+
+<p align="center">
+  <b><a href="https://softwarewrighter.github.io/X_eTaL-FBP/">The live demo</a></b>
+  -- every library's demos, editable and runnable in your browser (WebAssembly)
+</p>
+
 Flow-Based Programming for [X_eTaL](https://github.com/softwarewrighter/X_eTaL),
 the eXperimental Extensible Typed Array Language: J. Paul Morrison's
 classical FBP written in X_eTaL itself. An application is a network
@@ -40,7 +49,9 @@ cn:d_escribe c                     # 3 of 5 slots occupied
 Early. Bounded connections, packets, networks, the scheduler and the
 standard components are done: a network of standard components runs,
 with backpressure passing upstream through it. A network notation and
-the first explorer follow in order. [`docs/plan.md`](docs/plan.md) has the architecture
+the first explorer follow in order; the
+[live demo](https://softwarewrighter.github.io/X_eTaL-FBP/) runs every
+library's demos in the browser. [`docs/plan.md`](docs/plan.md) has the architecture
 decisions and the roadmap, [`docs/xetal-asks.md`](docs/xetal-asks.md)
 what this repository needs from X_eTaL.
 
@@ -71,6 +82,32 @@ and put X_eTaL-libraries' `libs/<Name>/src` (at this repository's
 `LIBRARIES_COMMIT`) on the path as well, after X_eTaL-FBP's: the
 libraries here may import them.
 
+## The live demo
+
+<https://softwarewrighter.github.io/X_eTaL-FBP/>: pick a library, press
+Run, then Edit the program (change a rate or a capacity and run it
+again). Every library here, and every X_eTaL-libraries library, can
+be imported there with `u_se<`. Each library's reference, source and
+exported types are beside its demos.
+
+```bash
+just serve            # the site, rebuilt on change: http://127.0.0.1:8487/
+just pages            # build it into pages/ (not tracked)
+just serve-pages      # preview pages/ at http://127.0.0.1:8487/X_eTaL-FBP/
+just publish          # publish pages/ as the gh-pages branch (the live site)
+just test-site        # every demo through the browser's engine, as recorded
+```
+
+The site (`site/`, a Rust app in WebAssembly built with
+[trunk](https://trunkrs.dev), after X_eTaL-libraries' site) embeds the
+libraries at build time and runs programs on the bundled X_eTaL at
+`XETAL_COMMIT`. `pages/` is built locally and not tracked (the gate
+builds it too): `just publish` pushes it as the only commit of the
+`gh-pages` branch, replaced on every publish, which GitHub Pages
+serves (Settings, Pages: deploy from the `gh-pages` branch, root). It
+refuses uncommitted changes or a stale build, so the site always
+matches a commit of `main`.
+
 ## Layout
 
 | Path | What |
@@ -79,6 +116,8 @@ libraries here may import them.
 | `docs/` | the plan, the asks for X_eTaL, the archival research (`research.pdf`) |
 | `scripts/` | the tasks behind `just` |
 | `templates/Library/` | the skeleton `just new-lib` copies |
+| `site/` | the live demo (Rust, WebAssembly) |
+| `images/` | the logo and favicon |
 
 ## Build and test
 
@@ -97,7 +136,9 @@ just gate            # the pre-commit gate: tests, spelling, markdown
 
 Needs: Rust (cargo), [just](https://github.com/casey/just),
 [uv](https://github.com/astral-sh/uv), reg-rs and
-sw-markdown-checker.
+sw-markdown-checker; for the live demo,
+`rustup target add wasm32-unknown-unknown` and
+[trunk](https://trunkrs.dev).
 
 ## Copyright
 
