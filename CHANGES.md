@@ -10,6 +10,10 @@ documentation, `plan` saga planning and reordering, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a move
 of the pinned X_eTaL or X_eTaL-libraries.
 
+## 2026-12-01
+
+- 08:17 `test` audit/a6-mutable-trace.xtl: the trace global is h:trace! (X_eTaL M6: a function changes a global only through a prefixed name; X_eTaL's lint global-assigned-in-function found it and its --fix wrote this). Same output, at this pin and after X_eTaL step 237, which makes a plain name bound in a function the function's own.
+
 ## 2026-11-30
 
 - 17:52 `chore` Complete step 9 (explorer-cli).
