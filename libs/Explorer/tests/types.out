@@ -1,0 +1,12 @@
+l:Names : Box Char
+l:n_etwork : Int -> (Box Char, (Int, Box Char, Int, Int), Int)
+l:c_omponents : Truthy a => (Int, Float) -> Box ((Float, Box Float, Int, Int) -> (Float, Int, Box Float, a))
+l:e_xplore : Truthy a => (Int, Float, Int) -> ((Box Char, (Int, Box Char, Int, Int), Int), Box ((Float, Box Float, Int, Int) -> (Float, Int, Box Float, a)), Box Float, Int, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int)
+l:c_ollected : (Any a, Any b, Any d, Any e, Any f, Any g, Any h, Any i, Any j) => (a, b, Box c, d, e, f, g, h, i, j) -> c
+l:c_apacities : (Any a, Any b, Any c, Any d, Any e, Any g, Any h, Any i, Any j, Any k, Any l, Any m) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, m) -> f
+l:f_ull : (Any a, Any b, Any c, Any d, Any e, Eq f, Any g, Any h, Any i, Any j, Any k, Any l) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, f) -> Int
+l:p_eak : (Any a, Any b, Any c, Any d, Any e, Any g, Any h, Any i, Any j, Any k, Any l, Num m) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, m) -> m
+l:f_inishedAt : (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h, Any i) => (a, b, c, d, e, f, g, h, Int, i) -> Int
+l:t_able : (Any a, Any b, Any c, Any d, Any e, Any g, Any h, Any i, Any j, Any k, Any l) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, m) -> Char
+l:s_ummary : (Any a, Any b, Truthy d, Any f, Num g, Any h, Any i, Any j, Any k) => (a, b, Box c, d, Box (e, f), Box (g, h, i, j), k, Int, Int, g) -> Box Char
+l:d_raw! : (Any a, Any b, Any c, Any d, Any e, Any g, Any h, Any i, Any j, Any k, Any l, Num m) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, m) -> Char

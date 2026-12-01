@@ -47,9 +47,14 @@ A component is a pure step function, of one type for every process:
   refuses, is discarded.
 - A process whose inputs are all closed and drained finishes; a
   source finishes when it says so.
+- A process that runs, takes and sends nothing, but changes its state
+  is waiting, pacing itself (a rate below one a tick builds up
+  credit): `sc:Waited` is traced, `tick 1: collect waited, pacing
+  itself`.
 - A run is finished when every process has finished, holding nothing;
   stuck when a tick moves nothing (no IP taken or sent, no process
-  finished) though it is not finished.
+  finished, none waiting while it paces itself) though it is not
+  finished.
 
 A component that answers the wrong number of counts or outputs, or
 takes more IPs than are waiting, stops the run with
@@ -66,7 +71,7 @@ takes more IPs than are waiting, stops the run with
 | `sc:s_tatus r` | `finished at tick 3`, `stuck at tick 1` or `running at tick 8` |
 | `sc:r_eport r` | the status, what each unfinished process waits for (blocked holding IPs, taking none of those waiting, without room to send, waiting for input), and the full connections |
 | `sc:t_ick r` | the last tick run |
-| `sc:t_race r` | a row per event: tick, process, event (`sc:Ran`, `sc:Sent`, `sc:Blocked`, `sc:Finished`), count |
+| `sc:t_race r` | a row per event: tick, process, event (`sc:Ran`, `sc:Sent`, `sc:Blocked`, `sc:Finished`, `sc:Waited`), count |
 | `sc:e_vents r` | the trace as text, `tick 3: producer sent 8` |
 | `sc:o_ccupancy r` | a row per tick: each connection's occupancy at its end |
 | `sc:s_tates r` | each process's state, boxed |

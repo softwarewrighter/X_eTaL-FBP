@@ -1,6 +1,6 @@
 number = 9
 slug = "explorer-cli"
-status = "pending"
+status = "in-progress"
 description = "The Classical FBP Explorer on the command line (docs/research.pdf p. 71): Gen..."
 role = "production"
 context_files = []

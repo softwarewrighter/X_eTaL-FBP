@@ -1,0 +1,5 @@
+ok: three rates
+ok: two capacities
+ok: a rate of 0
+ok: a count below 0
+ok: a capacity of 0, refused by the Networks library

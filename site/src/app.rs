@@ -16,7 +16,7 @@ use xetal_fbp_site::{library, ordered, Library};
 const REPOSITORY: &str = "https://github.com/softwarewrighter/X_eTaL-FBP";
 
 /// The demo the landing page leads with.
-const FEATURED: (&str, &str) = ("Components", "pipeline");
+const FEATURED: (&str, &str) = ("Explorer", "explorer");
 
 /// A program in its rendered form, as a block.
 fn rendered(src: &str) -> Html {
@@ -244,7 +244,7 @@ pub fn app() -> Html {
         let featured = library(FEATURED.0).and_then(|l| l.demos.iter().position(|d| d.name == FEATURED.1).map(|i| (l, i)));
         let try_it = featured.map(|(l, i)| {
             let choose = choose.clone();
-            html! { <p><button class="run" onclick={Callback::from(move |_| choose(l, i))}>{ "Try it: Generate -> Throttle -> Transform -> Filter -> Collect" }</button></p> }
+            html! { <p><button class="run" onclick={Callback::from(move |_| choose(l, i))}>{ "Try it: the Classical FBP Explorer, Generate -> Transform -> Filter -> Collect" }</button></p> }
         });
         html! {
             <div class="landing">

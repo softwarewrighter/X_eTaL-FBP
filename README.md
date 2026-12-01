@@ -37,6 +37,7 @@ repeatable, so a run is a test and its trace can be replayed.
 | [Networks](libs/Networks/README.md) | `nw:` | networks as data: processes with named ports and bounded connections as tables, checked while built, validated, and analyzed (adjacency, feedback loops, sources, sinks, reachability) |
 | [Scheduler](libs/Scheduler/README.md) | `sc:` | runs a network: components as pure step functions, tick by tick, every IP accounted for, every event traced; finished, or stuck with a report |
 | [Components](libs/Components/README.md) | `co:` | the standard components: generate, transform, filter, collect, copy, merge, router, batch, throttle, made from their parameters |
+| [Explorer](libs/Explorer/README.md) | `ex:` | the Classical FBP Explorer: Generate -> Transform -> Filter -> Collect with rates and capacities to vary, its occupancy per tick as a table and a chart, its trace |
 
 ```
 "cn:" u_se< "Connections"
@@ -46,14 +47,47 @@ cn:d_escribe c                     # 3 of 5 slots occupied
 
 ## Status
 
-Early. Bounded connections, packets, networks, the scheduler and the
-standard components are done: a network of standard components runs,
-with backpressure passing upstream through it. A network notation and
-the first explorer follow in order; the
+Early. Bounded connections, packets, networks, the scheduler, the
+standard components and the first explorer are done: a network of
+standard components runs, with backpressure passing upstream through
+it, and the explorer shows where IPs wait as rates and capacities
+change. A network notation follows; the
 [live demo](https://softwarewrighter.github.io/X_eTaL-FBP/) runs every
 library's demos in the browser. [`docs/plan.md`](docs/plan.md) has the architecture
 decisions and the roadmap, [`docs/xetal-asks.md`](docs/xetal-asks.md)
 what this repository needs from X_eTaL.
+
+## The Classical FBP Explorer
+
+Generate -> Transform -> Filter -> Collect, each process at its own
+rate (IPs a tick), each connection with its own capacity, every
+connection blocking when full. Collect taking one every other tick
+fills the connections back to generate:
+
+```
+"ex:" u_se< "Explorer"
+r := ex:e_xplore (16, 4.0 4.0 4.0 0.5, 3 3 3)   # count, rates, capacities
+ex:t_able r
+```
+
+```
+tick  generate -> transform [3]  transform -> filter [3]  filter -> collect [3]
+----  -------------------------  -----------------------  ---------------------
+   1                          0                        0                      1
+   2                          0                        0                      2
+   3                          0                        0                      3
+   4                          0                        3                      2
+   5                          3                        1                      3
+   ...
+```
+
+`ex:s_ummary r` says when each process finished and how long each
+connection was full, `sc:e_vents r` gives the scheduling trace, and
+`ex:d_raw! r` draws the occupancy. A capacity of 12 in front of
+collect lets everything upstream finish by tick 6, but the run still
+takes 16 ticks; collect at 2 a tick finishes by tick 6. Run it with
+`just demo Explorer explorer`, or on the live demo, where it is the
+first thing offered: change a rate or a capacity and run it again.
 
 ## How this fits
 

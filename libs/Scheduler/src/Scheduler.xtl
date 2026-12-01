@@ -49,6 +49,11 @@ l:Blocked := 3
 ## A process finished.
 l:Finished := 4
 
+## A process ran, took and sent nothing, but its state changed: it is
+## pacing itself (a rate below one a tick builds up credit), so the run
+## is not stuck.
+l:Waited := 5
+
 ## No ids; room enough for anything.
 h:none := 0 r_eshape 0
 h:noPays := 0 r_eshape 0.0
@@ -189,7 +194,9 @@ h:a_ctivate := { p sim ->
   (t_ally used) != t_ally avail ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {t_ally used} counts for {t_ally avail} input ports"
   (t_ally outs) != t_ally (p, nw:Out) h:p_orts n ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {t_ally outs} outputs for {t_ally (p, nw:Out) h:p_orts n} output ports"
   0 < '+ r_/ (used < 0) | used > avail ? "bad-step" []S_IGNAL @ f_ormat< "process {p} took {used} IPs where {avail} were waiting"
-  ran := tr c_at 1 4 r_eshape t c_at p c_at l:Ran c_at '+ r_/ used
+  sent := '+ r_/ 0 c_at '{ b -> t_ally d_isclose b } e_ach outs
+  paced := (0 = '+ r_/ 0 c_at used) & (0 = sent) & n_ot st m_atch d_isclose p s_elect ss
+  ran := tr c_at (1 4 r_eshape t c_at p c_at l:Ran c_at '+ r_/ used) c_at (paced c_at 4) r_eshape t c_at p c_at l:Waited c_at 0
   s1 := (p, used) h:c_onsume (n, fs, ss a_mend (p, e_nclose st), dn, hd, qs, pk, t, ran, oc)
   s2 := (p, outs) h:e_mit s1
   ends := fin | (0 < t_ally avail) & ('& r_/ 1 c_at closed) & avail m_atch used
@@ -245,7 +252,8 @@ l:f_inished? := { sim ->
 }
 
 ## sc:s_tuck? run: whether the last tick moved nothing (no IP taken or
-## sent, no process finished) though the run is not finished.
+## sent, no process finished, none waited pacing itself) though the run
+## is not finished.
 l:s_tuck? := { sim ->
   (_, _, _, _, _, _, _, t, tr, _) := sim
   t = 0 ? 0
@@ -330,6 +338,7 @@ h:e_vent := { row names ->
   e = l:Ran ? @ f_ormat< "tick {t}: {nm} ran, taking {k}"
   e = l:Sent ? @ f_ormat< "tick {t}: {nm} sent {k}"
   e = l:Blocked ? @ f_ormat< "tick {t}: {nm} is blocked holding {k}"
+  e = l:Waited ? @ f_ormat< "tick {t}: {nm} waited, pacing itself"
   @ f_ormat< "tick {t}: {nm} finished"
 }
 

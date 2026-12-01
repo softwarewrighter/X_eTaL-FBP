@@ -1,0 +1,11 @@
+#!/usr/bin/env xetal
+# Explorer: parameters it refuses. Run with "just run Explorer refusals".
+"ex:" u_se< "Explorer"
+"sc:" u_se< "Scheduler"
+"ch:" u_se< "Check"
+u:c_ode := { ~t -> '{ @ -> _ := t; "none" } []T_RAP '{ e -> []R_ECOVER []E_CODE e } }
+"three rates" ch:t_est "bad-rate" ch:i_s u:c_ode sc:t_ick ex:e_xplore (4, 1.0 1.0 1.0, 3 3 3)
+"two capacities" ch:t_est "bad-capacity" ch:i_s u:c_ode sc:t_ick ex:e_xplore (4, 1.0 1.0 1.0 1.0, 3 3)
+"a rate of 0" ch:t_est "bad-rate" ch:i_s u:c_ode sc:t_ick ex:e_xplore (4, 1.0 0.0 1.0 1.0, 3 3 3)
+"a count below 0" ch:t_est "bad-count" ch:i_s u:c_ode sc:t_ick ex:e_xplore (-1, 1.0 1.0 1.0 1.0, 3 3 3)
+"a capacity of 0, refused by the Networks library" ch:t_est "bad-capacity" ch:i_s u:c_ode sc:t_ick ex:e_xplore (4, 1.0 1.0 1.0 1.0, 3 0 3)

@@ -1,0 +1,18 @@
+finished at tick 16
+ok: every IP accounted for
+ok: the even squares of 1 to 16, in order
+ok: deterministic: the same parameters, the same trace
+ok: deterministic: the same occupancy
+ok: collect, one every other tick, takes 16 ticks for 8
+ok: each process finishes in turn
+ok: backpressure: every connection fills, back to generate
+ok: the connections nearest collect are full longest
+ok: a bigger last connection: upstream finishes at tick 6
+ok: but the run takes as long: capacity does not remove the mismatch
+ok: no connection is full
+ok: the backlog peaks at 5, in front of collect
+ok: collect at 2 a tick: done by tick 6
+ok: nothing waits at the end of a tick
+ok: the same payloads, whatever the parameters
+ok: transform at 0.5: 32 ticks for 16
+ok: its input fills; its outputs never do

@@ -1,6 +1,6 @@
 # What X_eTaL can do for FBP
 
-An audit of the known-good X_eTaL (`XETAL_COMMIT` 04c4c84) and
+An audit of the known-good X_eTaL (`XETAL_COMMIT` bcdd353) and
 X_eTaL-libraries (`LIBRARIES_COMMIT` c7e812e) against what the FBP
 libraries need (docs/plan.md). Each finding has a probe in `audit/`,
 pinned with reg-rs (`scripts/test-audit.sh`, in the gate), so a move

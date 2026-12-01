@@ -16,3 +16,6 @@ ok: the throttle passes all six, in order
 ok: the source sends only what there is room for: it is never blocked
 ok: held to the throttle's pace, the source finishes at tick 5
 ok: one a tick: the sink finishes at tick 6
+finished at tick 6
+ok: half a tick: all three arrive
+ok: the source waits on ticks 1, 3 and 5

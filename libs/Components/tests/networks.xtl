@@ -79,3 +79,12 @@ sc:s_tatus tr
 "the source sends only what there is room for: it is never blocked" ch:t_est 0 ch:i_s '+ r_/ 0 c_at sc:Blocked = 3 s_elect_2 sc:t_race tr
 "held to the throttle's pace, the source finishes at tick 5" ch:t_est 5 ch:i_s f_irst ((1 = 2 s_elect_2 sc:t_race tr) & sc:Finished = 3 s_elect_2 sc:t_race tr) r_eplicate 1 s_elect_2 sc:t_race tr
 "one a tick: the sink finishes at tick 6" ch:t_est 6 ch:i_s sc:t_ick tr
+# a source of one every other tick: on the ticks between, it waits,
+# pacing itself, and the run is not stuck
+h0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+h1 := ("sink", "IN", "") nw:p_rocess h0
+hn := ("gen.OUT", "sink.IN", 2, cn:Block) nw:c_onnect h1
+hr := u:g_o (hn, (e_nclose co:g_enerate (1.0, 1.0, 3, 0.5)) c_at e_nclose co:c_ollect @)
+sc:s_tatus hr
+"half a tick: all three arrive" ch:t_est 1.0 2.0 3.0 ch:i_s 2 u:k_ept hr
+"the source waits on ticks 1, 3 and 5" ch:t_est 1 3 5 ch:i_s (sc:Waited = 3 s_elect_2 sc:t_race hr) r_eplicate 1 s_elect_2 sc:t_race hr

@@ -92,18 +92,29 @@ step ends with the gate passing, docs updated, a detailed commit to
 | 6 | scheduler (done) | `libs/Scheduler`: components as boxed step functions, IIPs, end of stream, a deterministic tick (each eligible process runs once, in a fixed order), the run's trace as a table (tick, process, event, IP), termination and a deadlock report (no process can run while IPs wait). |
 | 7 | components (done) | `libs/Components`: the first standard components (generate, map as `co:t_ransform`, filter, collect, copy, merge, router, batch, throttle), each tested alone and in a network. Components are closures made from their parameters (docs/audit.md A11), so every process starts from an empty state. |
 | 8 | live-demo (done) | The live demo, moved ahead (asked for: a link in the README): a Rust/WebAssembly site (`site/`, after X_eTaL-libraries' site) with every library's demos runnable and editable in the browser on the bundled X_eTaL, its reference, source and types; the footer as the other live demos'; `just pages`, `serve` (port 8487), `publish` (the `gh-pages` branch). |
-| 9 | explorer-cli | The Classical FBP Explorer on the command line: the p. 71 network, occupancy per tick printed and drawn (`[]S_HOW`), the scheduling trace, parameters to vary. |
+| 9 | explorer-cli (done) | `libs/Explorer`: the Classical FBP Explorer (p. 71), Generate -> Transform -> Filter -> Collect with four rates and three capacities as parameters (`ex:e_xplore`), the occupancy per tick as a table and a chart (`[]S_HOW`), the scheduling trace, a summary; the acceptance as tests (deterministic, a rate or a capacity changing the trace as expected); the live demo leads with it. Found and fixed: the Scheduler called a run stuck on a tick where a component with a rate below one idled building credit; such a tick is now traced `sc:Waited` and is not stuck. |
 | 10 | xetal-bump-bcdd353 (done) | The X_eTaL pin moved to bcdd353 (ask X2 landed); done in another session. |
 | 11 | network-dsl | `n_etwork<` in a `.xtlm`: the port-level text of p. 52 (`gateway.OUT -> validate.IN [64]`) becomes the tables when the program is compiled, a misspelled process or port refused there. | Moved after the explorer (steps cannot be inserted ahead of the completed step 10). |
 
 ### Saga 2 -- structure (planned)
 
-Substreams and bracket IPs in components (group, ungroup, collate),
-composite components (subnetworks with exported ports), cyclic
-networks and feedback, selective receipt (a process choosing which port
-to read), control IPs, deadlock analysis (wait-for graph from the
-trace, static risk from the tables), array ports.
+Starts after step 11 (the network notation) closes Saga 1. Each step
+is a library change or a new library with its tests, a demo and its
+page on the live demo; the gate, docs, commit, push and report as in
+Saga 1.
 
+| # | Step | What |
+| - | ---- | ---- |
+| 1 | substreams | Bracket IPs through components: `co:g_roup` (every n payloads, or by a key, between an open and a close bracket), `co:u_ngroup`, `co:c_ollate` (merge sorted streams on a key, brackets at each change of key, Morrison's Collate); brackets pass through transform, filter and copy untouched; the Packets audit covers them. Needs payload kinds through the Scheduler (an IP's kind, not only its payload, reaching a component). |
+| 2 | composites | Composite components: a subnetwork with exported ports (`nw:c_omposite`), flattened into the enclosing network before it runs (names qualified, `outer.inner`); a composite inside a composite; the flattened tables validated as any network. |
+| 3 | feedback | Cyclic networks run: a loop whose IPs go round until a condition holds (a counter, a retry), the p. 52 network with its feedback paths run end to end; how a loop ends (end of stream through a cycle) decided and documented. |
+| 4 | selective-receipt | A process choosing which input port to read this tick (the step function says which ports it will take from, the others wait), and control IPs on a `CTRL` port (p. 40) taking effect before data. |
+| 5 | deadlock | Deadlock analysis: from a stuck run, the wait-for graph (who waits for whom, through which full or empty connection) and its cycle; from the tables alone, the static risks (a loop of bounded connections, a merge feeding back), as a report and a drawing. |
+| 6 | array-ports | Array ports (`OUT[0..n]`): indexed ports in the notation and the tables; copy and router over an array port; load balancing across n workers as a demo. |
+
+Open for this saga: whether substreams need ask X1 (algebraic data)
+for a readable kind, or Int kinds will do; whether composites are
+flattened by a function or by the network notation's macro.
 ### Saga 3 -- the explorer in the browser (planned)
 
 The live site exists from step 8 (every library's demos run in the
@@ -126,8 +137,8 @@ Each library is usable from the commit that adds it (README, "Using
 these libraries from another repository"): Connections now. What a
 service layer needs to build on is a network it can run: Networks
 (step 5), the Scheduler (step 6) and the standard Components (step 7)
-make the first usable foundation, the network notation (step 8) the
-convenient one, and the end of Saga 1 (step 9) the point where the
+make the first usable foundation, the network notation (step 11) the
+convenient one, and the end of Saga 1 (after step 11) the point where the
 interface (components, IPs, ports, connections, networks, a run and
 its trace) is documented as the one X_eTaL-microservices should
 target. Interface changes after that are recorded in CHANGES.md and

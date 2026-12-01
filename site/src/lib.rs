@@ -31,7 +31,7 @@ include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 
 /// The libraries in the order they build on each other, as the README
 /// lists them (a test requires every library to be here once).
-pub const ORDER: &[&str] = &["Connections", "Packets", "Networks", "Scheduler", "Components"];
+pub const ORDER: &[&str] = &["Connections", "Packets", "Networks", "Scheduler", "Components", "Explorer"];
 
 /// The library named `name`.
 pub fn library(name: &str) -> Option<&'static Library> {

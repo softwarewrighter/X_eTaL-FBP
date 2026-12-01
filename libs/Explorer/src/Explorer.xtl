@@ -1,0 +1,156 @@
+## Explorer: the Classical FBP Explorer: Generate -> Transform ->
+## Filter -> Collect, each process at its own rate, each connection
+## with its own capacity, run by the Scheduler tick by tick; its
+## occupancy per tick as a table and a chart, its trace and a summary.
+## Import it with an alias of your choice: "ex:" u_se< "Explorer".
+## Put libs/Explorer/src on XETAL_PATH ("just eval" does); the reference is libs/Explorer/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## The network is fixed; its parameters vary. generate sends the
+## payloads 1.0, 2.0, ..., count of them; transform squares each;
+## filter keeps the even squares; collect keeps what reaches it. A rate
+## is how many payloads a process may take (or, for generate, send) in
+## a tick, a Float (0.5: one every other tick); a capacity is how many
+## IPs a connection holds. Every connection blocks when full
+## (backpressure), so a slow process holds back everything upstream.
+
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"p:" u_se< "Plot"
+"fm:" u_se< "Format"
+
+## The most ticks a run is given (a run finishes long before).
+h:limit := 1000
+
+## The process names, in network order.
+l:Names := "generate" "transform" "filter" "collect"
+
+## (rate, step) h:p_aced: a step function taking at most rate payloads
+## a tick from each input port (the fraction carried to the next tick),
+## the rest left waiting. Its state is the carried fraction, then the
+## inner step function's state. Finished only when the inner one is
+## and nothing was left behind.
+h:p_aced := { (rate, step) ->
+  '{ (s, ins, closed, room) ->
+    credit := rate + '+ r_/ 0.0 c_at (1 m_in t_ally s) t_ake s
+    k := f_loor credit
+    avail := '{ b -> t_ally d_isclose b } e_ach ins
+    cut := '{ b -> (k m_in t_ally d_isclose b) t_ake d_isclose b } m_ap ins
+    (inner, used, outs, fin) := (step)_ (1 d_rop s, cut, closed, room)
+    ((credit - f_loat k) c_at inner, used, outs, fin & '& r_/ 1 c_at k >= avail)
+  }
+}
+
+## ex:n_etwork caps: the explorer's network, its three connections'
+## capacities caps (three Ints, in order: generate to transform,
+## transform to filter, filter to collect), every one blocking when
+## full. A capacity below 1 is refused by the Networks library.
+l:n_etwork := { caps ->
+  n0 := ("generate", "", "OUT") nw:p_rocess nw:e_mpty @
+  n1 := ("transform", "IN", "OUT") nw:p_rocess n0
+  n2 := ("filter", "IN", "OUT") nw:p_rocess n1
+  n3 := ("collect", "IN", "") nw:p_rocess n2
+  n4 := ("generate.OUT", "transform.IN", 1 s_elect caps, cn:Block) nw:c_onnect n3
+  n5 := ("transform.OUT", "filter.IN", 2 s_elect caps, cn:Block) nw:c_onnect n4
+  ("filter.OUT", "collect.IN", 3 s_elect caps, cn:Block) nw:c_onnect n5
+}
+
+## ex:c_omponents (count, rates): the four step functions, boxed, in
+## network order: generate sending count payloads, transform, filter
+## and collect, each at its rate (rates: four Floats, in order).
+l:c_omponents := { (count, rates) ->
+  g := co:g_enerate (1.0, 1.0, count, 1 s_elect rates)
+  t := h:p_aced (2 s_elect rates, co:t_ransform '{ v -> v * v })
+  f := h:p_aced (3 s_elect rates, co:f_ilter '{ v -> 0 = (f_loor 0.0 + v) m_od 2 })
+  c := h:p_aced (4 s_elect rates, co:c_ollect @)
+  (e_nclose g) c_at (e_nclose t) c_at (e_nclose f) c_at e_nclose c
+}
+
+## ex:e_xplore (count, rates, caps): the explorer run until it finishes
+## (or is stuck): count payloads, the four processes' rates, the three
+## connections' capacities. A count below 0 is error[bad-count], a rate
+## not above 0 error[bad-rate], a capacity below 1 error[bad-capacity].
+l:e_xplore := { (count, rates, caps) ->
+  4 != t_ally rates ? "bad-rate" []S_IGNAL @ f_ormat< "the explorer has four rates, not {t_ally rates}"
+  0 < '+ r_/ 0 c_at rates <= 0.0 ? "bad-rate" []S_IGNAL @ f_ormat< "a rate is above 0, not {rates}"
+  3 != t_ally caps ? "bad-capacity" []S_IGNAL @ f_ormat< "the explorer has three capacities, not {t_ally caps}"
+  fs := l:c_omponents (count, rates)
+  h:limit sc:r_un sc:s_tart (l:n_etwork caps, fs, co:f_resh fs)
+}
+
+## ex:c_ollected run: the payloads collect kept, in order.
+l:c_ollected := { run -> 1 d_rop d_isclose 4 s_elect sc:s_tates run }
+
+## ex:c_apacities run: each connection's capacity, in order.
+l:c_apacities := { run ->
+  '{ c -> cn:c_apacity d_isclose c } e_ach sc:q_ueues run
+}
+
+## ex:f_ull run: how many ticks each connection ended full.
+l:f_ull := { run ->
+  oc := sc:o_ccupancy run
+  caps := l:c_apacities run
+  '{ j -> '+ r_/ 0 c_at (j s_elect caps) = j s_elect_2 oc } e_ach r_ange t_ally caps
+}
+
+## ex:p_eak run: each connection's highest occupancy at the end of a
+## tick.
+l:p_eak := { run ->
+  oc := sc:o_ccupancy run
+  '{ j -> 'm_ax r_/ 0 c_at j s_elect_2 oc } e_ach r_ange t_ally l:c_apacities run
+}
+
+## ex:f_inishedAt run: the tick each process finished at (0 for one
+## that did not).
+l:f_inishedAt := { run ->
+  tr := sc:t_race run
+  ev := 3 s_elect_2 tr
+  procs := 2 s_elect_2 tr
+  '{ p ->
+    m := (ev = sc:Finished) & procs = p
+    0 = '+ r_/ 0 c_at m ? 0
+    f_irst m r_eplicate 1 s_elect_2 tr
+  } e_ach r_ange 4
+}
+
+## The connections' names, short: "generate -> transform [4]".
+h:l_abels := { run ->
+  caps := l:c_apacities run
+  '{ j -> @ f_ormat< "{d_isclose j s_elect l:Names} -> {d_isclose (j + 1) s_elect l:Names} [{j s_elect caps}]" } m_ap r_ange 3
+}
+
+## ex:t_able run: the occupancy of each connection at the end of each
+## tick, a row per tick, as a character matrix.
+l:t_able := { run ->
+  oc := sc:o_ccupancy run
+  head := (e_nclose "tick") c_at h:l_abels run
+  rows := '{ t -> (e_nclose f_ormat t) c_at '{ x -> f_ormat x } m_ap t s_elect oc } m_ap r_ange t_ally oc
+  fm:t_able ((1 + t_ally rows) c_at 4) r_eshape head c_at h:j_oin rows
+}
+
+## A box of boxed vectors joined into one vector.
+h:j_oin := { b -> d_isclose '{ e_nclose (d_isclose _l) c_at d_isclose _r } r_/ (e_nclose 0 r_eshape e_nclose "") c_at b }
+
+## ex:s_ummary run: the run in a few lines: its status, what was
+## collected, when each process finished, and each connection's peak
+## occupancy and the ticks it ended full.
+l:s_ummary := { run ->
+  fin := l:f_inishedAt run
+  done := '{ p -> @ f_ormat< "{d_isclose p s_elect l:Names} finished at tick {p s_elect fin}" } m_ap r_ange 4
+  pk := l:p_eak run
+  fl := l:f_ull run
+  ls := h:l_abels run
+  conn := '{ j -> @ f_ormat< "{d_isclose j s_elect ls}: peak {j s_elect pk}, full for {j s_elect fl} of {sc:t_ick run} ticks" } m_ap r_ange 3
+  got := l:c_ollected run
+  (e_nclose sc:s_tatus run) c_at (e_nclose @ f_ormat< "collected {t_ally got}: {got}") c_at done c_at conn
+}
+
+## ex:d_raw! run: the occupancy of each connection per tick, a line
+## each, as a chart ([]S_HOW).
+l:d_raw! := { run ->
+  oc := sc:o_ccupancy run
+  series := '{ j -> f_loat j s_elect_2 oc } m_ap r_ange 3
+  (("connection occupancy per tick" "tick" "IPs") c_at h:l_abels run) p:c_hart! series
+}

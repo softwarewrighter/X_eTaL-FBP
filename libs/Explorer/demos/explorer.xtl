@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+# The Classical FBP Explorer: Generate -> Transform -> Filter ->
+# Collect, each process at its own rate, each connection with its own
+# capacity, every connection blocking when full. Change a rate or a
+# capacity below and run it again.
+# Run with "just demo Explorer explorer".
+"ex:" u_se< "Explorer"
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+u:s_how := { lines -> '{ b -> p_rint! d_isclose b } m_ap lines }
+# 16 payloads; rates (a tick): generate 4, transform 4, filter 4,
+# collect one every other tick; capacities 3, 3, 3
+count := 16
+rates := 4.0 4.0 4.0 0.5
+caps := 3 3 3
+_ := u:s_how nw:l_isting ex:n_etwork caps
+r := ex:e_xplore (count, rates, caps)
+_ := p_rint! "-- the scheduling trace"
+_ := u:s_how sc:e_vents r
+_ := p_rint! "-- the occupancy of each connection at the end of each tick"
+_ := p_rint! ex:t_able r
+_ := p_rint! "-- the run: collect is the slowest, so the connections fill back to generate"
+_ := u:s_how ex:s_ummary r
+_ := ex:d_raw! r
+_ := p_rint! "-- a capacity of 12 in front of collect: the backlog waits there, upstream finishes early, the run does not"
+r2 := ex:e_xplore (count, rates, 3 3 12)
+_ := u:s_how ex:s_ummary r2
+_ := p_rint! "-- collect at 2 a tick: no backlog, done by tick 6"
+r3 := ex:e_xplore (count, 4.0 4.0 4.0 2.0, caps)
+_ := u:s_how ex:s_ummary r3

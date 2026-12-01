@@ -1,0 +1,126 @@
+generate.OUT -> transform.IN [3]
+transform.OUT -> filter.IN [3]
+filter.OUT -> collect.IN [3]
+-- the scheduling trace
+tick 1: generate ran, taking 0
+tick 1: generate sent 3
+tick 1: transform ran, taking 3
+tick 1: transform sent 3
+tick 1: filter ran, taking 3
+tick 1: filter sent 1
+tick 1: collect ran, taking 0
+tick 1: collect waited, pacing itself
+tick 2: generate ran, taking 0
+tick 2: generate sent 3
+tick 2: transform ran, taking 3
+tick 2: transform sent 3
+tick 2: filter ran, taking 3
+tick 2: filter sent 2
+tick 2: collect ran, taking 1
+tick 3: generate ran, taking 0
+tick 3: generate sent 3
+tick 3: transform ran, taking 3
+tick 3: transform sent 3
+tick 3: filter ran, taking 3
+tick 3: filter sent 1
+tick 3: collect ran, taking 0
+tick 3: collect waited, pacing itself
+tick 4: generate ran, taking 0
+tick 4: generate sent 3
+tick 4: transform ran, taking 3
+tick 4: transform sent 3
+tick 4: filter ran, taking 0
+tick 4: collect ran, taking 1
+tick 5: generate ran, taking 0
+tick 5: generate sent 3
+tick 5: transform ran, taking 0
+tick 5: filter ran, taking 2
+tick 5: filter sent 1
+tick 5: collect ran, taking 0
+tick 5: collect waited, pacing itself
+tick 6: generate ran, taking 0
+tick 6: transform ran, taking 2
+tick 6: transform sent 2
+tick 6: filter ran, taking 0
+tick 6: collect ran, taking 1
+tick 7: generate ran, taking 0
+tick 7: generate sent 1
+tick 7: generate finished
+tick 7: transform ran, taking 0
+tick 7: filter ran, taking 2
+tick 7: filter sent 1
+tick 7: collect ran, taking 0
+tick 7: collect waited, pacing itself
+tick 8: transform ran, taking 2
+tick 8: transform sent 2
+tick 8: transform finished
+tick 8: filter ran, taking 0
+tick 8: collect ran, taking 1
+tick 9: filter ran, taking 2
+tick 9: filter sent 1
+tick 9: collect ran, taking 0
+tick 9: collect waited, pacing itself
+tick 10: filter ran, taking 0
+tick 10: collect ran, taking 1
+tick 11: filter ran, taking 1
+tick 11: filter sent 1
+tick 11: filter finished
+tick 11: collect ran, taking 0
+tick 11: collect waited, pacing itself
+tick 12: collect ran, taking 1
+tick 13: collect ran, taking 0
+tick 13: collect waited, pacing itself
+tick 14: collect ran, taking 1
+tick 15: collect ran, taking 0
+tick 15: collect waited, pacing itself
+tick 16: collect ran, taking 1
+tick 16: collect finished
+-- the occupancy of each connection at the end of each tick
+tick  generate -> transform [3]  transform -> filter [3]  filter -> collect [3]
+----  -------------------------  -----------------------  ---------------------
+   1                          0                        0                      1
+   2                          0                        0                      2
+   3                          0                        0                      3
+   4                          0                        3                      2
+   5                          3                        1                      3
+   6                          1                        3                      2
+   7                          2                        1                      3
+   8                          0                        3                      2
+   9                          0                        1                      3
+  10                          0                        1                      2
+  11                          0                        0                      3
+  12                          0                        0                      2
+  13                          0                        0                      2
+  14                          0                        0                      1
+  15                          0                        0                      1
+  16                          0                        0                      0
+-- the run: collect is the slowest, so the connections fill back to generate
+finished at tick 16
+collected 8: 4.0 16.0 36.0 64.0 100.0 144.0 196.0 256.0
+generate finished at tick 7
+transform finished at tick 8
+filter finished at tick 11
+collect finished at tick 16
+generate -> transform [3]: peak 3, full for 1 of 16 ticks
+transform -> filter [3]: peak 3, full for 3 of 16 ticks
+filter -> collect [3]: peak 3, full for 5 of 16 ticks
+-- a capacity of 12 in front of collect: the backlog waits there, upstream finishes early, the run does not
+finished at tick 16
+collected 8: 4.0 16.0 36.0 64.0 100.0 144.0 196.0 256.0
+generate finished at tick 6
+transform finished at tick 6
+filter finished at tick 6
+collect finished at tick 16
+generate -> transform [3]: peak 0, full for 0 of 16 ticks
+transform -> filter [3]: peak 0, full for 0 of 16 ticks
+filter -> collect [12]: peak 5, full for 0 of 16 ticks
+-- collect at 2 a tick: no backlog, done by tick 6
+finished at tick 6
+collected 8: 4.0 16.0 36.0 64.0 100.0 144.0 196.0 256.0
+generate finished at tick 6
+transform finished at tick 6
+filter finished at tick 6
+collect finished at tick 6
+generate -> transform [3]: peak 0, full for 0 of 6 ticks
+transform -> filter [3]: peak 0, full for 0 of 6 ticks
+filter -> collect [3]: peak 0, full for 0 of 6 ticks
