@@ -1,8 +1,9 @@
 number = 12
 slug = "interface"
-status = "in-progress"
+status = "completed"
 description = "Close Saga 1: document the interface X_eTaL-microservices should target (docs..."
 role = "legacy"
 context_files = []
 created_at = "2026-12-01T17:38:12"
-commits = []
+completed_at = "2026-12-01T18:59:00"
+commits = ["1a728f895037897e608cb9e2a525379bd565e287"]

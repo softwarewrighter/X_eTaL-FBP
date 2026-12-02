@@ -1,0 +1,1 @@
+docs/interface.md: the interface X_eTaL-microservices should target, stable/changing/internal per library, the component contract and run promises, how changes are announced, its asks answered (open ones placed in Saga 2 steps 7-8 and Saga 4). Saga 1 closed.
