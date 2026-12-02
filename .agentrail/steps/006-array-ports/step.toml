@@ -1,0 +1,8 @@
+number = 6
+slug = "array-ports"
+status = "pending"
+description = "Array ports (`OUT[0..n]`): indexed ports in the notation and the tables; copy..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T19:07:42"
+commits = []

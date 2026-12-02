@@ -1,0 +1,8 @@
+number = 1
+slug = "substreams"
+status = "pending"
+description = "Kinds declared with Tags per F13 (Packets' `ip:Data`, `ip:Open`, `ip:Close` f..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T19:07:42"
+commits = []

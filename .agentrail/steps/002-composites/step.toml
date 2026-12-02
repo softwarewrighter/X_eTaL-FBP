@@ -1,0 +1,8 @@
+number = 2
+slug = "composites"
+status = "pending"
+description = "Composite components: a subnetwork with exported ports (`nw:c_omposite`), fla..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T19:07:42"
+commits = []

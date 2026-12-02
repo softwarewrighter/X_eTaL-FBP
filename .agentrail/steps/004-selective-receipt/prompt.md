@@ -1,0 +1,1 @@
+A process choosing which input port to read this tick (the step function says which ports it will take from, the others wait), and control IPs on a `CTRL` port (p. 40) taking effect before data. Per docs/plan.md (F1-F13) and docs/interface.md (announce any interface change as it says). Tests, demo, docs (README, library pages, CHANGES.md, plan), gate, commit, push, report.

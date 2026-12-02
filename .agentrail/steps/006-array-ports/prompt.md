@@ -1,0 +1,1 @@
+Array ports (`OUT[0..n]`): indexed ports in the notation and the tables; copy and router over an array port; load balancing across n workers as a demo. Per docs/plan.md (F1-F13) and docs/interface.md (announce any interface change as it says). Tests, demo, docs (README, library pages, CHANGES.md, plan), gate, commit, push, report.

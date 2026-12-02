@@ -1,0 +1,8 @@
+number = 5
+slug = "deadlock"
+status = "pending"
+description = "Deadlock analysis: from a stuck run, the wait-for graph (who waits for whom, ..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T19:07:42"
+commits = []

@@ -1,0 +1,8 @@
+number = 8
+slug = "port-contracts"
+status = "pending"
+description = "X_eTaL-microservices' ask: a contract per port (a payload kind or a contract ..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T19:07:42"
+commits = []

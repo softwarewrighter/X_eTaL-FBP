@@ -1,0 +1,1 @@
+X_eTaL-microservices' ask: a contract per port (a payload kind or a contract name) as a column of the ports table, in the notation (`IN:order`), checked across each connection by validation. Per docs/plan.md (F1-F13) and docs/interface.md (announce any interface change as it says). Tests, demo, docs (README, library pages, CHANGES.md, plan), gate, commit, push, report.

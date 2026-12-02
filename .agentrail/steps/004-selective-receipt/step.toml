@@ -1,0 +1,8 @@
+number = 4
+slug = "selective-receipt"
+status = "pending"
+description = "A process choosing which input port to read this tick (the step function says..."
+role = "production"
+context_files = []
+created_at = "2026-12-01T19:07:42"
+commits = []
