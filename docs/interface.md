@@ -172,9 +172,13 @@ A change to anything marked stable or changing above is:
 
 1. made in a commit of its own whose `CHANGES.md` line starts
    **Interface change:** and says what to do;
-2. listed below, newest first, with that commit;
-3. told to X_eTaL-microservices, whose `docs/xetal-FBP-asks.md` records
-   what it asked of this repository and when an ask lands.
+2. listed below, newest first, with that commit.
+
+This list is the ledger: a repository building on this one reads it
+when it considers moving its pin. Nothing here edits that repository;
+its own asks file (X_eTaL-microservices' `docs/xetal-FBP-asks.md`)
+and its pin are its own, moved between its steps with its owner's
+agreement.
 
 ### Interface changes
 

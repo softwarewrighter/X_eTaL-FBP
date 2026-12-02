@@ -96,7 +96,7 @@ step ends with the gate passing, docs updated, a detailed commit to
 | 9 | explorer-cli (done) | `libs/Explorer`: the Classical FBP Explorer (p. 71), Generate -> Transform -> Filter -> Collect with four rates and three capacities as parameters (`ex:e_xplore`), the occupancy per tick as a table and a chart (`[]S_HOW`), the scheduling trace, a summary; the acceptance as tests (deterministic, a rate or a capacity changing the trace as expected); the live demo leads with it. Found and fixed: the Scheduler called a run stuck on a tick where a component with a rate below one idled building credit; such a tick is now traced `sc:Waited` and is not stuck. |
 | 10 | xetal-bump-bcdd353 (done) | The X_eTaL pin moved to bcdd353 (ask X2 landed); done in another session. |
 | 11 | network-dsl (done) | `nw:n_etwork<` in `libs/Networks/src/Networks.xtlm`: process lines (`name: INS -> OUTS`, `?` optional) and connection lines (`a.OUT -> b.IN [64]`, `[64 dropOldest]`) in a raw string, `;` or newlines between, `#` comments; the macro builds the network with `nw:p_rocess` and `nw:c_onnect` while the program is compiled and writes the tables, so their refusals (and its own: no capacity, a bad line, name or policy) stop the compiler at the text, naming the line. The p. 52 network in the notation matches the function-built one table for table; each refusal and every expansion pinned. |
-| 12 | interface (done) | `docs/interface.md`: what a repository building on this one may rely on (stable, changing, internal), library by library, the component contract and a run; how changes are announced (a CHANGES.md line starting "Interface change:", the list in that document, told to X_eTaL-microservices); X_eTaL-microservices' asks of this repository answered one by one, the open ones placed in Sagas 2 and 4. Saga 1 closed. |
+| 12 | interface (done) | `docs/interface.md`: what a repository building on this one may rely on (stable, changing, internal), library by library, the component contract and a run; how changes are announced (a CHANGES.md line starting "Interface change:", the list in that document, listed in docs/interface.md's ledger for X_eTaL-microservices to read); X_eTaL-microservices' asks of this repository answered one by one, the open ones placed in Sagas 2 and 4. Saga 1 closed. |
 
 ### Saga 2 -- structure (active)
 
@@ -107,7 +107,7 @@ Saga 1.
 
 | # | Step | What |
 | - | ---- | ---- |
-| 1 | substreams | Kinds declared with Tags per F13 (Packets' `ip:Data`, `ip:Open`, `ip:Close` from `@ tg:e_num< "Kind: data open close"`, its name table replacing `h:k_indName`; a breaking change to Packets' exports, recorded in CHANGES.md and told to X_eTaL-microservices). Bracket IPs through components: `co:g_roup` (every n payloads, or by a key, between an open and a close bracket), `co:u_ngroup`, `co:c_ollate` (merge sorted streams on a key, brackets at each change of key, Morrison's Collate); brackets pass through transform, filter and copy untouched; the Packets audit covers them. Needs payload kinds through the Scheduler (an IP's kind, not only its payload, reaching a component). |
+| 1 | substreams | Kinds declared with Tags per F13 (Packets' `ip:Data`, `ip:Open`, `ip:Close` from `@ tg:e_num< "Kind: data open close"`, its name table replacing `h:k_indName`; a breaking change to Packets' exports, recorded in CHANGES.md and listed in docs/interface.md's ledger for X_eTaL-microservices to read). Bracket IPs through components: `co:g_roup` (every n payloads, or by a key, between an open and a close bracket), `co:u_ngroup`, `co:c_ollate` (merge sorted streams on a key, brackets at each change of key, Morrison's Collate); brackets pass through transform, filter and copy untouched; the Packets audit covers them. Needs payload kinds through the Scheduler (an IP's kind, not only its payload, reaching a component). |
 | 2 | composites | Composite components: a subnetwork with exported ports (`nw:c_omposite`), flattened into the enclosing network before it runs (names qualified, `outer.inner`); a composite inside a composite; the flattened tables validated as any network. |
 | 3 | feedback | Cyclic networks run: a loop whose IPs go round until a condition holds (a counter, a retry), the p. 52 network with its feedback paths run end to end; how a loop ends (end of stream through a cycle) decided and documented. |
 | 4 | selective-receipt | A process choosing which input port to read this tick (the step function says which ports it will take from, the others wait), and control IPs on a `CTRL` port (p. 40) taking effect before data. |
@@ -143,7 +143,7 @@ to target (components, IPs, ports, connections, networks and their
 notation, a run and its trace), marked stable, changing or internal.
 Interface changes are announced as that document says. X_eTaL-
 microservices pins `e52c497` (2026-11-29), before Explorer, the
-notation and the interface document; moving its pin is its decision.
+notation and the interface document; it moves its pin only with its owner's agreement, between its steps, after reading the ledger in docs/interface.md. This repository never edits it.
 
 ## Open questions
 

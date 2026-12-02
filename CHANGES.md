@@ -12,6 +12,7 @@ of the pinned X_eTaL or X_eTaL-libraries.
 
 ## 2026-12-01
 
+- 19:11 `docs` docs/interface.md: interface changes are announced in its own list, the ledger, which X_eTaL-microservices reads; nothing here edits that repository, whose asks file and pin are its own (its pin moves only with its owner's agreement, between its steps). docs/plan.md says the same.
 - 19:07 `plan` Saga 1 archived (.agentrail-archive/fbp-foundations-20261201T190615); Saga 2 (fbp-structure) started in agentrail from docs/plan.md, eight steps: substreams, composites, feedback, selective-receipt, deadlock, array-ports, packet-metadata, port-contracts.
 - 19:06 `chore` Complete step 12 (interface); Saga 1 (fbp-foundations) complete.
 - 18:58 `docs` The interface (step 12), `docs/interface.md`: what a repository building on this one (X_eTaL-microservices first) may rely on, library by library, marked stable, changing (Packets' kind names, to Tags' `e_num<` in Saga 2, later `tg:s_um<`; the codes stay 1, 2, 3) or internal (a run's and a connection's inside, `h:` names, the Explorer); the component contract and what a run promises (deterministic, every IP accounted for); how changes are announced (a CHANGES.md line starting "Interface change:", the list in that document, told to X_eTaL-microservices), the first entry `sc:Waited` (2ec3ece); X_eTaL-microservices' asks answered one by one. docs/plan.md: Saga 1 done; Saga 2 gains packet-metadata and port-contracts (its asks), Saga 4 the delivery tap and a transport column. README points to it.
