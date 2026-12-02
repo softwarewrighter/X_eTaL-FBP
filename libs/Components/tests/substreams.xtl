@@ -1,0 +1,81 @@
+#!/usr/bin/env xetal
+# Components: substreams. Payloads grouped between brackets (every n,
+# or by a key), through plain components that leave the brackets
+# untouched, ungrouped again, and sorted streams collated on a key
+# with a substream per key; every IP, brackets too, accounted for.
+# Run with "just run Components substreams".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"ip:" u_se< "Packets"
+"ch:" u_se< "Check"
+u:g_o := { (n, fs) -> 100 sc:r_un sc:s_tartStreams (n, fs, co:f_resh fs) }
+u:k_ept := { p r -> co:k_ept d_isclose p s_elect sc:s_tates r }
+u:s_een := { p r -> ip:s_how p u:k_ept r }
+u:k_inds := { p r -> (ks, _) := p u:k_ept r; ks }
+# every 3 payloads a group; squared and the odd kept, by plain
+# components, the brackets passing around them
+g := @ nw:n_etwork< r"
+gen: -> OUT
+group: IN -> OUT
+square: IN -> OUT
+odd: IN -> OUT
+keep: IN ->
+gen.OUT -> group.IN [2]
+group.OUT -> square.IN [2]
+square.OUT -> odd.IN [2]
+odd.OUT -> keep.IN [2]
+"
+gf := (e_nclose sc:p_lain co:g_enerate (1.0, 1.0, 7, 2.0)) c_at (e_nclose co:g_roup 3) c_at (e_nclose sc:p_lain co:t_ransform '{ v -> v * v }) c_at (e_nclose sc:p_lain co:f_ilter '{ v -> 1 = (f_loor v) m_od 2 }) c_at e_nclose co:k_eep @
+gr := u:g_o (g, gf)
+sc:s_tatus gr
+"groups of three, numbered; squared, the odd kept" ch:t_est "(1.0: 1.0 9.0) (2.0: 25.0) (3.0: 49.0)" ch:i_s 5 u:s_een gr
+"balanced" ch:t_est 1 ch:i_s ip:b_alanced? 5 u:k_inds gr
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit gr
+# through connections of capacity 1: a close, an open and a payload
+# made at once are held, the group blocked, and still all arrive
+one := @ nw:n_etwork< r"gen: -> OUT; group: IN -> OUT; keep: IN ->; gen.OUT -> group.IN [1]; group.OUT -> keep.IN [1]"
+or := u:g_o (one, (e_nclose sc:p_lain co:g_enerate (1.0, 1.0, 5, 1.0)) c_at (e_nclose co:g_roup 2) c_at e_nclose co:k_eep @)
+sc:s_tatus or
+"capacity 1: all three groups" ch:t_est "(1.0: 1.0 2.0) (2.0: 3.0 4.0) (3.0: 5.0)" ch:i_s 3 u:s_een or
+"the group was blocked holding what did not fit" ch:t_est 1 ch:i_s 0 < '+ r_/ 0 c_at ((2 = 2 s_elect_2 sc:t_race or) & sc:Blocked = 3 s_elect_2 sc:t_race or)
+# grouped by a key (tens), then ungrouped: the same payloads, no brackets
+k := @ nw:n_etwork< r"
+gen: -> OUT
+tens: IN -> OUT
+copy: IN -> A B
+flat: IN -> OUT
+grouped: IN ->
+plain: IN ->
+gen.OUT -> tens.IN [4]
+tens.OUT -> copy.IN [4]
+copy.A -> grouped.IN [4]
+copy.B -> flat.IN [4]
+flat.OUT -> plain.IN [4]
+"
+kf := (e_nclose sc:p_lain co:g_enerate (8.0, 1.0, 6, 3.0)) c_at (e_nclose co:g_roupBy '{ v -> (f_loor v) d_iv 10 }) c_at (e_nclose sc:p_lain co:c_opy @) c_at (e_nclose co:u_ngroup @) c_at (e_nclose co:k_eep @) c_at e_nclose co:k_eep @
+kr := u:g_o (k, kf)
+sc:s_tatus kr
+"a group per key, the key on its brackets" ch:t_est "(0.0: 8.0 9.0) (1.0: 10.0 11.0 12.0 13.0)" ch:i_s 5 u:s_een kr
+"ungrouped, the payloads alone" ch:t_est "8.0 9.0 10.0 11.0 12.0 13.0" ch:i_s 6 u:s_een kr
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit kr
+# two sorted streams collated on their tens: a substream per key, the
+# first port's payloads first on a tie
+c := @ nw:n_etwork< r"
+a: -> OUT
+b: -> OUT
+collate: A B -> OUT
+keep: IN ->
+a.OUT -> collate.A [2]
+b.OUT -> collate.B [2]
+collate.OUT -> keep.IN [3]
+"
+cf := (e_nclose sc:p_lain co:g_enerate (10.0, 5.0, 6, 1.0)) c_at (e_nclose sc:p_lain co:g_enerate (12.0, 10.0, 4, 2.0)) c_at (e_nclose co:c_ollate '{ v -> (f_loor v) d_iv 10 }) c_at e_nclose co:k_eep @
+cr := u:g_o (c, cf)
+sc:s_tatus cr
+"collated: a substream per key" ch:t_est "(1.0: 10.0 15.0 12.0) (2.0: 20.0 25.0 22.0) (3.0: 30.0 35.0 32.0) (4.0: 42.0)" ch:i_s 4 u:s_een cr
+"balanced" ch:t_est 1 ch:i_s ip:b_alanced? 4 u:k_inds cr
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit cr
+# the same network with the plain start: the components unchanged
+pr := 100 sc:r_un sc:s_tart (g, (e_nclose co:g_enerate (1.0, 1.0, 4, 2.0)) c_at (e_nclose co:t_ransform '{ v -> v }) c_at (e_nclose co:t_ransform '{ v -> v * v }) c_at (e_nclose co:f_ilter '{ v -> 1 = (f_loor v) m_od 2 }) c_at e_nclose co:c_ollect @, co:f_resh 1 2 3 4 5)
+"sc:s_tart runs plain steps as before" ch:t_est 1.0 9.0 ch:i_s d_isclose 5 s_elect sc:s_tates pr

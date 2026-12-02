@@ -1,6 +1,6 @@
 number = 1
 slug = "substreams"
-status = "pending"
+status = "in-progress"
 description = "Kinds declared with Tags per F13 (Packets' `ip:Data`, `ip:Open`, `ip:Close` f..."
 role = "production"
 context_files = []

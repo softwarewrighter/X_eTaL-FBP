@@ -1,9 +1,9 @@
 error[bad-route]: a router's ports are 1 to 2, not 3 3
-   --> ../src/Components.xtl:189:53
+   --> ../src/Components.xtl:198:53
     |
-189 |     0 < '+ r_/ 0 c_at (to < 1) | to > t_ally room ? "bad-route" []S_IGNAL @ f_ormat< "a router's ports are 1 to {t_ally room}, not {to}"
+198 |     0 < '+ r_/ 0 c_at (to < 1) | to > t_ally room ? "bad-route" []S_IGNAL @ f_ormat< "a router's ports are 1 to {t_ally room}, not {to}"
     |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   ::: refusals.xtl:21:1
+   ::: refusals.xtl:27:1
     |
- 21 | (r)_ (none, e_nclose 1.0 2.0, open, 9 9)
+ 27 | (r)_ (none, e_nclose 1.0 2.0, open, 9 9)
     | ---------------------------------------- called from the program here

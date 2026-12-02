@@ -15,6 +15,16 @@
 ## how many IPs it took from the front of each input port, the payloads
 ## to send on each output port (boxed), and 1 when it has finished.
 ##
+## A stream step also sees the kind of each IP (Packets' ip:Data,
+## ip:Open, ip:Close), so it can read and write substreams:
+##   (state, ins, kinds, closed, room) -> (state, used, outs, kinds, finished)
+## kinds a box per input port beside ins, and a box per output port
+## beside outs, one kind per payload. sc:s_tart runs plain steps, each
+## made a stream step by sc:p_lain (the brackets pass around it, so a
+## transform, filter or copy leaves substreams as they are);
+## sc:s_tartStreams runs stream steps, plain ones among them wrapped
+## by sc:p_lain.
+##
 ## Each tick every process has one turn, in process order: it first
 ## delivers any IPs it was blocked on; if none remain held, and it has
 ## input waiting, or all its inputs are closed (a source has none), it
@@ -62,13 +72,59 @@ h:big := 1000000000
 ## A box of boxed vectors joined into one vector, after a first box.
 h:j_oin := { b -> d_isclose '{ e_nclose (d_isclose _l) c_at d_isclose _r } r_/ b }
 
+### Plain steps among stream steps
+
+## The number of IPs of a port, from the front, that are brackets
+## before any data; and that are data before any bracket.
+h:l_eading := { ks -> '+ r_/ 0 c_at '& s_\ ks != ip:Data }
+h:u_ntil := { ks -> '+ r_/ 0 c_at '& s_\ ks = ip:Data }
+
+## The brackets at the front of the input ports, taken in port order,
+## as many as every output port has room for, and sent on every one
+## (a process without output ports takes them all and sends nothing).
+h:p_assOn := { (s, ins, ks, lead, room) ->
+  r := 'm_in r_/ h:big c_at room
+  take := 0 m_ax lead m_in r - ('+ s_\ lead) - lead
+  bk := h:j_oin (e_nclose h:none) c_at '{ j -> (j s_elect take) t_ake d_isclose j s_elect ks } m_ap r_ange t_ally ks
+  bp := h:j_oin (e_nclose h:noPays) c_at '{ j -> (j s_elect take) t_ake d_isclose j s_elect ins } m_ap r_ange t_ally ins
+  (s, take, (t_ally room) r_eshape e_nclose bp, (t_ally room) r_eshape e_nclose bk, 0)
+}
+
+## sc:p_lain step: a plain step function as a stream step. Brackets
+## pass around it: when brackets lead an input port they are sent on
+## every output port (as many as there is room for) and the step does
+## not run that tick; otherwise it runs on the data before each port's
+## first bracket (a port is closed to it only when nothing follows),
+## and what it sends is data. It is finished when the step is and no
+## bracket is left. Its state is the step's own.
+l:p_lain := { f ->
+  '{ (s, ins, ks, closed, room) ->
+    lead := '{ k -> h:l_eading d_isclose k } e_ach ks
+    0 < '+ r_/ 0 c_at lead ? h:p_assOn (s, ins, ks, lead, room)
+    avail := '{ k -> t_ally d_isclose k } e_ach ks
+    cut := '{ k -> h:u_ntil d_isclose k } e_ach ks
+    ins2 := '{ j -> (j s_elect cut) t_ake d_isclose j s_elect ins } m_ap r_ange t_ally ins
+    (st, used, outs, fin) := (f)_ (s, ins2, closed & cut = avail, room)
+    oks := '{ b -> (t_ally d_isclose b) r_eshape ip:Data } m_ap outs
+    (st, used, outs, oks, fin & '& r_/ 1 c_at cut = avail)
+  }
+}
+
 ### Starting
 
 ## sc:s_tart (network, steps, states): a run at tick 0, a step function
 ## (boxed) and an initial state per process, in process order; every
-## connection empty. The wrong number of either is
-## error[bad-components].
-l:s_tart := { (n, fs, ss) ->
+## connection empty. Each step is a plain one, made a stream step by
+## sc:p_lain. The wrong number of either is error[bad-components].
+l:s_tart := { (n, fs, ss) -> h:s_tart (n, '{ f -> l:p_lain d_isclose f } m_ap fs, ss) }
+
+## sc:s_tartStreams (network, steps, states): as sc:s_tart, but each
+## step a stream step (it sees and sends kinds; wrap a plain one with
+## sc:p_lain).
+l:s_tartStreams := { (n, fs, ss) -> h:s_tart (n, fs, ss) }
+
+## The run at tick 0, the steps stream steps.
+h:s_tart := { (n, fs, ss) ->
   k := t_ally nw:p_rocesses n
   (t_ally fs) != k ? "bad-components" []S_IGNAL @ f_ormat< "{k} processes need {k} step functions, not {t_ally fs}"
   (t_ally ss) != k ? "bad-components" []S_IGNAL @ f_ormat< "{k} processes need {k} initial states, not {t_ally ss}"
@@ -95,14 +151,16 @@ h:q_uiet := { q (_, _, _, dn, hd, _, _, _, _, _) ->
   (q s_elect dn) & 0 = t_ally hids
 }
 
-## p h:i_nputs run: (payloads, closed, waiting), per input port of p.
+## p h:i_nputs run: (payloads, kinds, closed, waiting), per input port
+## of p.
 h:i_nputs := { p sim ->
   (n, _, _, _, _, qs, pk, _, _, _) := sim
   cm := nw:c_onnections n
   ins := (p, nw:In) h:p_orts n
   pays := '{ i -> h:j_oin (e_nclose h:noPays) c_at '{ r -> (cn:c_ontents d_isclose r s_elect qs) ip:p_ayloads pk } m_ap i h:f_eeding cm } m_ap ins
+  kinds := '{ i -> h:j_oin (e_nclose h:none) c_at '{ r -> (cn:c_ontents d_isclose r s_elect qs) ip:k_inds pk } m_ap i h:f_eeding cm } m_ap ins
   closed := '{ i -> '& r_/ 1 c_at '{ r -> (1 s_elect r s_elect cm) h:q_uiet sim } e_ach i h:f_eeding cm } e_ach ins
-  (pays, closed, '{ b -> t_ally d_isclose b } e_ach pays)
+  (pays, kinds, closed, '{ b -> t_ally d_isclose b } e_ach pays)
 }
 
 ## p h:r_ooms run: how many IPs each output port of p can take without
@@ -154,20 +212,22 @@ h:d_eliver := { (p, port, ids) (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
   (n, fs, ss, dn, hd2, qs a_mend (r, e_nclose c2), pk2, t, tr2, oc)
 }
 
-## (p, outs) h:e_mit run: process p's payloads, a box per output port,
-## made into IPs it owns (this tick) and delivered.
-h:e_mit := { (p, outs) sim ->
+## (p, outs, kinds) h:e_mit run: process p's payloads and their kinds,
+## a box per output port, made into IPs it owns (this tick) and
+## delivered.
+h:e_mit := { (p, outs, oks) sim ->
   (n, _, _, _, _, _, _, _, _, _) := sim
   ports := (p, nw:Out) h:p_orts n
-  (s2, _) := (t_ally ports) '{ (s, j) -> ((p, j s_elect ports, d_isclose j s_elect outs) h:s_endNew s, j + 1) } p_ower (sim, 1)
+  (s2, _) := (t_ally ports) '{ (s, j) -> ((p, j s_elect ports, d_isclose j s_elect outs, d_isclose j s_elect oks) h:s_endNew s, j + 1) } p_ower (sim, 1)
   s2
 }
 
-## (p, port, payloads) h:s_endNew run: the payloads made into IPs and
+## (p, port, payloads, kinds) h:s_endNew run: the payloads made into
+## IPs of their kinds (checked by Packets: error[bad-kind]) and
 ## delivered on port.
-h:s_endNew := { (p, port, v) (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
+h:s_endNew := { (p, port, v, ks) (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
   0 = t_ally v ? (n, fs, ss, dn, hd, qs, pk, t, tr, oc)
-  (pk2, ids) := (ip:Data, v, p, t) ip:c_reate pk
+  (pk2, ids) := (ks, v, p, t) ip:c_reate pk
   (p, port, ids) h:d_eliver (n, fs, ss, dn, hd, qs, pk2, t, tr, oc)
 }
 
@@ -187,18 +247,22 @@ h:f_lush := { p (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
 ## waiting, or all its inputs closed (always, for a source).
 h:a_ctivate := { p sim ->
   (n, fs, ss, dn, hd, qs, pk, t, tr, oc) := sim
-  (pays, closed, avail) := p h:i_nputs sim
+  (pays, kinds, closed, avail) := p h:i_nputs sim
   n_ot (0 < '+ r_/ avail) | '& r_/ 1 c_at closed ? sim
   f := d_isclose p s_elect fs
-  (st, used, outs, fin) := (f)_ (d_isclose p s_elect ss, pays, closed, p h:r_ooms sim)
+  (st, used, outs, oks, fin) := (f)_ (d_isclose p s_elect ss, pays, kinds, closed, p h:r_ooms sim)
   (t_ally used) != t_ally avail ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {t_ally used} counts for {t_ally avail} input ports"
   (t_ally outs) != t_ally (p, nw:Out) h:p_orts n ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {t_ally outs} outputs for {t_ally (p, nw:Out) h:p_orts n} output ports"
+  (t_ally oks) != t_ally outs ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered kinds for {t_ally oks} output ports, not {t_ally outs}"
+  nk := '{ b -> t_ally d_isclose b } e_ach oks
+  np := '{ b -> t_ally d_isclose b } e_ach outs
+  n_ot nk m_atch np ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {nk} kinds for {np} payloads"
   0 < '+ r_/ (used < 0) | used > avail ? "bad-step" []S_IGNAL @ f_ormat< "process {p} took {used} IPs where {avail} were waiting"
   sent := '+ r_/ 0 c_at '{ b -> t_ally d_isclose b } e_ach outs
   paced := (0 = '+ r_/ 0 c_at used) & (0 = sent) & n_ot st m_atch d_isclose p s_elect ss
   ran := tr c_at (1 4 r_eshape t c_at p c_at l:Ran c_at '+ r_/ used) c_at (paced c_at 4) r_eshape t c_at p c_at l:Waited c_at 0
   s1 := (p, used) h:c_onsume (n, fs, ss a_mend (p, e_nclose st), dn, hd, qs, pk, t, ran, oc)
-  s2 := (p, outs) h:e_mit s1
+  s2 := (p, outs, oks) h:e_mit s1
   ends := fin | (0 < t_ally avail) & ('& r_/ 1 c_at closed) & avail m_atch used
   ends ? p h:f_inish s2
   s2
@@ -308,7 +372,7 @@ h:w_hy := { p sim ->
   nm := d_isclose p s_elect nw:p_rocesses n
   held := p s_elect l:h_eld sim
   0 < held ? @ f_ormat< "{nm} is blocked holding {held} IPs"
-  (_, _, avail) := p h:i_nputs sim
+  (_, _, _, avail) := p h:i_nputs sim
   0 < '+ r_/ avail ? @ f_ormat< "{nm} takes none of the {'+ r_/ avail} IPs waiting for it"
   0 < '+ r_/ 0 = p h:r_ooms sim ? @ f_ormat< "{nm} has no room to send"
   @ f_ormat< "{nm} is waiting for input"

@@ -1,0 +1,16 @@
+finished at tick 9
+ok: groups of three, numbered; squared, the odd kept
+ok: balanced
+ok: every IP accounted for
+finished at tick 11
+ok: capacity 1: all three groups
+ok: the group was blocked holding what did not fit
+finished at tick 5
+ok: a group per key, the key on its brackets
+ok: ungrouped, the payloads alone
+ok: every IP accounted for
+finished at tick 9
+ok: collated: a substream per key
+ok: balanced
+ok: every IP accounted for
+ok: sc:s_tart runs plain steps as before

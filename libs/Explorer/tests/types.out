@@ -1,7 +1,7 @@
 l:Names : Box Char
 l:n_etwork : Int -> (Box Char, (Int, Box Char, Int, Int), Int)
 l:c_omponents : Truthy a => (Int, Float) -> Box ((Float, Box Float, Int, Int) -> (Float, Int, Box Float, a))
-l:e_xplore : Truthy a => (Int, Float, Int) -> ((Box Char, (Int, Box Char, Int, Int), Int), Box ((Float, Box Float, Int, Int) -> (Float, Int, Box Float, a)), Box Float, Int, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int)
+l:e_xplore : (Int, Float, Int) -> ((Box Char, (Int, Box Char, Int, Int), Int), Box ((Float, Box Float, Box Int, Int, Int) -> (Float, Int, Box Float, Box Int, Int)), Box Float, Int, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int)
 l:c_ollected : (Any a, Any b, Any d, Any e, Any f, Any g, Any h, Any i, Any j) => (a, b, Box c, d, e, f, g, h, i, j) -> c
 l:c_apacities : (Any a, Any b, Any c, Any d, Any e, Any g, Any h, Any i, Any j, Any k, Any l, Any m) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, m) -> f
 l:f_ull : (Any a, Any b, Any c, Any d, Any e, Eq f, Any g, Any h, Any i, Any j, Any k, Any l) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, f) -> Int

@@ -15,6 +15,15 @@
 ## has). Every component takes only what it can send now, so
 ## backpressure passes upstream through it, and finishes when its
 ## inputs are closed and it has passed on everything.
+##
+## Substreams: g_roup, g_roupBy, u_ngroup, c_ollate and k_eep are
+## stream steps (the Scheduler's sc:s_tartStreams): they see each IP's
+## kind (Packets' ip:Data, ip:Open, ip:Close) and send kinds, so they
+## make, read and remove the brackets around substreams. The others are
+## plain; in a run started with sc:s_tart, or wrapped with sc:p_lain,
+## brackets pass around them untouched.
+
+"ip:" u_se< "Packets"
 
 ### Nothing
 
@@ -193,4 +202,171 @@ l:r_outer := { f ->
     outs := '{ j -> ((k t_ake to) = j) r_eplicate k t_ake v } m_ap r_ange t_ally room
     (s, 1 r_eshape k, outs, h:e_nded (closed, 1 r_eshape k, 1 r_eshape t_ally v))
   }
+}
+
+### Substreams
+
+## Field i of a state, 0.0 while the state is shorter (a fresh one is
+## empty).
+h:f_ield := { (s, i) -> i <= t_ally s ? i s_elect s; 0.0 }
+
+## What one IP of kind k, payload p and key q makes a grouping
+## component send, given whether a group is open and its key y: data
+## of another key closes the open group, and data opens a group when
+## none is open, its brackets carrying the key; a bracket that arrives
+## closes the open group and passes on. Answers (kinds, payloads,
+## open after, key after).
+h:e_mitFor := { (k, p, q, o, y) ->
+  cl := o & (k != ip:Data) | q != y
+  op := (k = ip:Data) & cl | n_ot o
+  ek := ((0 + cl) r_eshape ip:Close) c_at ((0 + op) r_eshape ip:Open) c_at k
+  ep := ((0 + cl) r_eshape y) c_at ((0 + op) r_eshape q) c_at p
+  (ek, ep, k = ip:Data, y + (f_loat k = ip:Data) * q - y)
+}
+
+## The closing bracket of an open group, sent once the input ends
+## (whatever the room: what does not fit is held by the Scheduler).
+h:c_losing := { (done, o, y, ok, op) ->
+  last := done & o
+  (ok c_at (0 + last) r_eshape ip:Close, op c_at (0 + last) r_eshape y, o & n_ot last)
+}
+
+## Whether, with room r and ok already to send this tick, the IPs ek
+## must wait: no room at all, or not room for them after the first.
+## The first is taken whenever there is room, and what it makes beyond
+## the room (a close and an open bracket before its data) the Scheduler
+## holds, the process blocked, so a group can pass through a
+## connection of capacity 1.
+h:f_ull? := { (r, ok, ek) -> (r < 1) | (0 < t_ally ok) & r < (t_ally ok) + t_ally ek }
+
+## The IPs of one input port, kinds ks, payloads ps, data keys qs,
+## grouped by key from the state s (open, key, data seen), as many as
+## there is room r for: (state, used, out kinds, out payloads, done).
+h:g_rouping := { (ks, ps, qs, s, r, closed) ->
+  init := (0.0 < h:f_ield (s, 1), h:f_ield (s, 2), h:none, h:noPays, 0, 0)
+  (o, y, ok, op, n, _) := (t_ally ks) '{ (o, y, ok, op, n, stop) ->
+    stop ? (o, y, ok, op, n, stop)
+    i := n + 1
+    (ek, ep, o2, y2) := h:e_mitFor (i s_elect ks, i s_elect ps, i s_elect qs, o, y)
+    h:f_ull? (r, ok, ek) ? (o, y, ok, op, n, 1)
+    (o2, y2, ok c_at ek, op c_at ep, i, 0)
+  } p_ower init
+  done := ('& r_/ 1 c_at closed) & n = t_ally ks
+  (ok2, op2, o2) := h:c_losing (done, o, y, ok, op)
+  seen := (h:f_ield (s, 3)) + f_loat '+ r_/ 0 c_at (n t_ake ks) = ip:Data
+  ((f_loat o2) c_at y c_at seen, 1 r_eshape n, e_nclose op2, e_nclose ok2, done)
+}
+
+## Whether a function answered one key per payload.
+h:k_eys := { (f, v) ->
+  q := f_loat (f)_ v
+  (t_ally v) != t_ally q ? "bad-function" []S_IGNAL @ f_ormat< "a key function answers a key for each payload, not {t_ally q} for {t_ally v}"
+  q
+}
+
+## co:g_roup n: a stream step putting every n payloads between an open
+## and a close bracket, each bracket carrying its group's number (1, 2,
+## ...); the last group may be short. A group is closed when the next
+## one's first payload arrives or the input ends. A bracket arriving
+## closes the open group and passes on. A size below 1 is
+## error[bad-size].
+l:g_roup := { size ->
+  size < 1 ? "bad-size" []S_IGNAL @ f_ormat< "a group holds 1 or more payloads, not {size}"
+  '{ (s, ins, ks, closed, room) ->
+    k := d_isclose f_irst ks
+    rank := ('+ s_\ k = ip:Data) - 1
+    qs := f_loat 1 + ((f_loor h:f_ield (s, 3)) + rank) d_iv size
+    h:g_rouping (k, d_isclose f_irst ins, qs, s, f_irst room, closed)
+  }
+}
+
+## co:g_roupBy f: a stream step putting each run of payloads with one
+## key between an open and a close bracket carrying the key; f takes a
+## vector of payloads and answers a key for each (another number of
+## answers is error[bad-function]). Payloads already sorted on the key
+## make one group per key. A bracket arriving closes the open group and
+## passes on.
+l:g_roupBy := { f ->
+  '{ (s, ins, ks, closed, room) ->
+    v := d_isclose f_irst ins
+    h:g_rouping (d_isclose f_irst ks, v, h:k_eys (f, v), s, f_irst room, closed)
+  }
+}
+
+## co:u_ngroup @: a stream step passing the data on and dropping the
+## brackets, so substreams become one stream again.
+l:u_ngroup := { @ ->
+  '{ (s, ins, ks, closed, room) ->
+    k := d_isclose f_irst ks
+    v := d_isclose f_irst ins
+    isd := k = ip:Data
+    n := '+ r_/ 0 c_at ('+ s_\ isd) <= f_irst room
+    keep := n t_ake isd
+    (s, 1 r_eshape n, e_nclose keep r_eplicate n t_ake v, e_nclose ('+ r_/ 0 c_at keep) r_eshape ip:Data, h:e_nded (closed, 1 r_eshape n, 1 r_eshape t_ally v))
+  }
+}
+
+## The key of the next unsent payload of a port, given how many it has
+## sent: none (a key above any) when it has no more waiting.
+h:h_ead := { (g, q) -> g < t_ally q ? (g + 1) s_elect q; 1.0e300 }
+
+## How many IPs of a port are taken once g of its data are sent: those
+## before its next data IP (brackets included), or all when none is
+## left.
+h:t_aken := { (g, k) ->
+  pos := w_here k = ip:Data
+  g < t_ally pos ? ((g + 1) s_elect pos) - 1
+  t_ally k
+}
+
+## co:c_ollate f: a stream step merging the sorted streams on its input
+## ports into one, on the key f answers for each payload (f takes a
+## vector, answers a key for each), with an open and a close bracket
+## around each run of one key, the brackets carrying the key: Morrison's
+## Collate. It sends the payload with the lowest key next (the first
+## port's on a tie), so it waits until every input port that is not
+## finished has a payload waiting. Brackets arriving are dropped.
+l:c_ollate := { f ->
+  '{ (s, ins, ks, closed, room) ->
+    np := t_ally ins
+    dp := '{ j -> ((d_isclose j s_elect ks) = ip:Data) r_eplicate d_isclose j s_elect ins } m_ap r_ange np
+    dq := '{ b -> h:k_eys (f, d_isclose b) } m_ap dp
+    nd := '{ b -> t_ally d_isclose b } e_ach dp
+    r := f_irst room
+    init := (0.0 < h:f_ield (s, 1), h:f_ield (s, 2), np r_eshape 0, h:none, h:noPays, 0)
+    (o, y, got, ok, op, _) := (1 + '+ r_/ 0 c_at nd) '{ (o, y, got, ok, op, stop) ->
+      stop ? (o, y, got, ok, op, stop)
+      has := got < nd
+      0 = '+ r_/ 0 c_at has ? (o, y, got, ok, op, 1)
+      0 < '+ r_/ 0 c_at (n_ot has) & n_ot closed ? (o, y, got, ok, op, 1)
+      hq := '{ j -> h:h_ead (j s_elect got, d_isclose j s_elect dq) } e_ach r_ange np
+      j := f_irst w_here hq = 'm_in r_/ hq
+      p := (1 + j s_elect got) s_elect d_isclose j s_elect dp
+      (ek, ep, o2, y2) := h:e_mitFor (ip:Data, p, j s_elect hq, o, y)
+      h:f_ull? (r, ok, ek) ? (o, y, got, ok, op, 1)
+      (o2, y2, got a_mend (j, 1 + j s_elect got), ok c_at ek, op c_at ep, 0)
+    } p_ower init
+    used := '{ j -> h:t_aken (j s_elect got, d_isclose j s_elect ks) } e_ach r_ange np
+    done := '& r_/ 1 c_at closed & got = nd
+    (ok2, op2, o2) := h:c_losing (done, o, y, ok, op)
+    ((f_loat o2) c_at y, used, e_nclose op2, e_nclose ok2, done)
+  }
+}
+
+## co:k_eep @: a stream step keeping every IP it takes, kind and
+## payload, in its state (read it with co:k_ept), brackets included.
+l:k_eep := { @ ->
+  '{ (s, ins, ks, closed, room) ->
+    k := d_isclose f_irst ks
+    v := d_isclose f_irst ins
+    pairs := e_nlist '{ i -> (f_loat i s_elect k) c_at i s_elect v } m_ap r_ange t_ally v
+    (s c_at pairs, 1 r_eshape t_ally v, h:noOuts, 0 r_eshape e_nclose h:none, h:e_nded (closed, 1 r_eshape t_ally v, 1 r_eshape t_ally v))
+  }
+}
+
+## co:k_ept state: what a co:k_eep process kept, as (kinds, payloads),
+## in the order taken (Packets' ip:s_how prints them).
+l:k_ept := { s ->
+  odd := (t_ally s) r_eshape 1 0
+  (f_loor odd r_eplicate s, (n_ot odd) r_eplicate s)
 }

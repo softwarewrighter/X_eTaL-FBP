@@ -14,14 +14,25 @@
 
 ### Kinds
 
+"tg:" u_se< "Tags"
+
+## The kinds, declared with X_eTaL-libraries' Tags: a constant per kind
+## (DATA 1, OPEN 2, CLOSE 3) and their names by code (KIND). Private
+## here, the ones callers need are exported below (docs/plan.md F13).
+@ tg:e_num< "Kind: data open close"
+
 ## A data IP: it carries a payload.
-l:Data := 1
+l:Data := DATA
 
 ## An open bracket: the start of a substream.
-l:Open := 2
+l:Open := OPEN
 
 ## A close bracket: the end of a substream.
-l:Close := 3
+l:Close := CLOSE
+
+## ip:Kinds: the kinds' names by code, "data" "open" "close": a kind k
+## is named by d_isclose k s_elect ip:Kinds.
+l:Kinds := KIND
 
 ## No IPs: an empty vector of ids.
 h:none := 0 r_eshape 0
@@ -37,9 +48,6 @@ l:c_ount := { (k, _, _, _) -> t_ally k }
 ## ip:a_tConnection c: the owner code of connection c, c negated.
 l:a_tConnection := { c -> n_eg c }
 
-## The kind's name.
-h:k_indName := { k -> k = l:Open ? "open"; k = l:Close ? "close"; "data" }
-
 ## Who an owner code names, as text.
 h:w_ho := { w ->
   w > 0 ? @ f_ormat< "process {w}"
@@ -52,9 +60,12 @@ h:w_ho := { w ->
 ## (kinds, payloads, owner, tick) ip:c_reate t: (t, ids), one new IP
 ## per payload, owned by process owner, created at tick; kinds is one
 ## kind for all or one per payload. The owner must be a process
-## (error[not-a-process]).
+## (error[not-a-process]); a kind is checked here, where an IP enters,
+## and nowhere after: one not ip:Data, ip:Open or ip:Close is
+## error[bad-kind].
 l:c_reate := { (kinds, pays, owner, tick) (k, p, o, b) ->
   owner < 1 ? "not-a-process" []S_IGNAL @ f_ormat< "IPs are created by a process, not {h:w_ho owner}"
+  0 < '+ r_/ 0 c_at (kinds < 1) | kinds > t_ally KIND ? "bad-kind" []S_IGNAL @ f_ormat< "a kind is 1 to {t_ally KIND} (ip:Data, ip:Open, ip:Close), not {kinds}"
   n := t_ally pays
   ids := (t_ally k) + r_ange n
   ((k c_at n r_eshape kinds, p c_at f_loat pays, o c_at n r_eshape owner, b c_at n r_eshape tick), ids)
@@ -112,7 +123,7 @@ l:a_live := { (_, _, o, _) -> w_here o != 0 }
 ## at tick 0".
 l:d_escribe := { id t ->
   (id < 1) | id > l:c_ount t ? "no-packet" []S_IGNAL @ f_ormat< "there is no IP {id}"
-  @ f_ormat< "IP {id}: {h:k_indName f_irst id l:k_inds t} {f_irst id l:p_ayloads t}, owned by {h:w_ho f_irst id l:o_wners t}, created at tick {f_irst id l:b_orn t}"
+  @ f_ormat< "IP {id}: {d_isclose (f_irst id l:k_inds t) s_elect KIND} {f_irst id l:p_ayloads t}, owned by {h:w_ho f_irst id l:o_wners t}, created at tick {f_irst id l:b_orn t}"
 }
 
 ### Checking ownership against the connections
@@ -158,4 +169,21 @@ l:g_roups := { ks ->
   d := l:d_epths ks
   starts := (ks = l:Open) & d = 1
   ((d > 0) | ks = l:Close) * '+ s_\ starts
+}
+
+## The text before a payload, by kind: a blank before data, a blank
+## and an opening parenthesis before an open bracket's, and before a
+## close bracket's nothing (its payload is not shown).
+h:before := " " " (" ")"
+h:after := "" ":" ""
+
+## A payload as text, none for a close bracket.
+h:p_ayload := { (k, p) -> w := f_ormat p; ((k != CLOSE) * t_ally w) t_ake w }
+
+## (kinds, payloads) ip:s_how: a stream as text, each substream in
+## parentheses, its open bracket's payload first: "1.0 (2.0: 3.0 4.0) 5.0".
+l:s_how := { (ks, ps) ->
+  0 = t_ally ks ? ""
+  ws := '{ i -> k := i s_elect ks; (d_isclose k s_elect h:before) c_at (h:p_ayload (k, i s_elect ps)) c_at d_isclose k s_elect h:after } m_ap r_ange t_ally ks
+  1 d_rop d_isclose '{ e_nclose (d_isclose _l) c_at d_isclose _r } r_/ ws
 }

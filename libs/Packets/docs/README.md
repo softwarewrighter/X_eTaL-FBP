@@ -28,12 +28,26 @@ owners, born)`, a column each, IP i in row i:
 IPs are numbered from 1 in the order they are created; their ids are
 what a connection (the Connections library) queues.
 
+The kinds are declared with X_eTaL-libraries' Tags,
+`@ tg:e_num< "Kind: data open close"`, which writes a constant per kind
+and their names by code; this library exports the constants as
+`ip:Data`, `ip:Open`, `ip:Close` and the names as `ip:Kinds`, so a
+kind's name is `d_isclose k s_elect ip:Kinds` and behavior by kind is
+a table indexed by the code. A kind is checked once, where an IP is
+created (`ip:c_reate`); nothing after it checks again.
+
+A substream is the IPs between an open and a close bracket. A
+bracket's payload names the substream (the Components library puts a
+group's number or key there); substreams nest.
+
 ## Functions
 
 | Function | Type | What |
 | -------- | ---- | ---- |
+| `ip:Data`, `ip:Open`, `ip:Close` | `Int` | the kinds, 1, 2, 3 |
+| `ip:Kinds` | `Box Char` | their names by code: `"data" "open" "close"` |
 | `ip:e_mpty @` | `Unit -> table` | a table with no IPs |
-| `(kinds, payloads, owner, tick) ip:c_reate t` | `-> table -> (table, Int)` | one new IP per payload, owned by process owner, created at tick; one kind for all or one each; gives the table and the new ids. A non-process owner is `error[not-a-process]` |
+| `(kinds, payloads, owner, tick) ip:c_reate t` | `-> table -> (table, Int)` | one new IP per payload, owned by process owner, created at tick; one kind for all or one each; gives the table and the new ids. A non-process owner is `error[not-a-process]`, a kind other than the three `error[bad-kind]` |
 | `(ids, from, to) ip:m_ove t` | `-> table -> table` | the IPs passed from owner from to owner to; an IP that does not exist is `error[no-packet]`, a discarded one `error[dropped-packet]`, one from does not own `error[not-owner]` |
 | `(ids, owner) ip:d_iscard t` | `-> table -> table` | the IPs discarded (Morrison's drop): owner 0, for good |
 | `ip:c_ount t` | `table -> Int` | how many IPs have been created |
@@ -46,6 +60,7 @@ what a connection (the Connections library) queues.
 | `ip:d_epths kinds` | `Int -> Int` | the bracket depth after each IP of a stream |
 | `ip:b_alanced? kinds` | `Int -> Bool` | every open bracket closed, in order |
 | `ip:g_roups kinds` | `Int -> Int` | the outermost substream each IP is in (1, 2, ...; its brackets included), 0 outside any |
+| `ip:s_how (kinds, payloads)` | `(Int, a) -> Char` | a stream as text, each substream in parentheses after its open bracket's payload: `1.0 (7.0: 2.0 3.0) 5.0` |
 
 The exact inferred types are pinned in `../tests/types.out`.
 
@@ -92,6 +107,8 @@ close, close, data:
 
 Written for X_eTaL-FBP, after J. Paul Morrison's *Flow-Based
 Programming* (1994 and 2010): IPs with identity and ownership, and
-bracket IPs delimiting substreams. Kinds are Int codes and payloads
-numbers: X_eTaL's types are scalars, arrays and tuples, so a packet
-is a row of columns, not a record (docs/plan.md, F13).
+bracket IPs delimiting substreams. Kinds are Int codes declared with
+Tags' `e_num<`, and payloads numbers: X_eTaL's types are scalars,
+arrays and tuples (it has no sum types or records), so a packet is a
+row of columns (docs/plan.md, F13). When Tags' sum-type macro is
+pinned, the kinds may move to it.

@@ -32,6 +32,32 @@ A component is a pure step function, of one type for every process:
 | `outs` | the payloads to send on each output port, a box per port |
 | `finished` | 1 when the process has finished |
 
+### Stream steps: kinds and substreams
+
+A plain step sees only payloads. A stream step also sees each IP's
+kind (the Packets library's `ip:Data`, `ip:Open`, `ip:Close`), so it
+can make, read and remove the brackets around substreams:
+
+```
+(state, ins, kinds, closed, room) -> (state, used, outs, kinds, finished)
+```
+
+`kinds` is a box per input port beside `ins`, and in the answer a box
+per output port beside `outs`, one kind for each payload sent. A kind
+is checked where the IP is created: one that is not data, open or
+close stops the run with `error[bad-kind]`, and not a kind for each
+payload with `error[bad-step]`.
+
+`sc:s_tart` runs plain steps; `sc:s_tartStreams` runs stream steps.
+`sc:p_lain step` makes a plain step a stream step, so the two mix in
+one run: brackets pass around a plain step untouched. When brackets
+lead an input port they are sent on every output port (as many as
+there is room for) and the step does not run that tick; otherwise it
+runs on the data before each port's first bracket, and what it sends
+is data. A plain sink takes the brackets and keeps the data. Its
+state is the step's own. `sc:s_tart` wraps every step this way, so a
+plain network runs exactly as it did.
+
 ## How a run goes
 
 - Each tick every process has one turn, in process order. It first
@@ -65,6 +91,8 @@ takes more IPs than are waiting, stops the run with
 | Function | What |
 | -------- | ---- |
 | `sc:s_tart (network, steps, states)` | a run at tick 0: a boxed step function and an initial state per process, in process order (`error[bad-components]` for the wrong number) |
+| `sc:s_tartStreams (network, steps, states)` | the same, each step a stream step |
+| `sc:p_lain step` | a plain step as a stream step, brackets passing around it |
 | `sc:s_tep r` | one tick |
 | `k sc:r_un r` | ticks until finished or stuck, at most k |
 | `sc:f_inished? r`, `sc:s_tuck? r` | whether it is finished; whether the last tick moved nothing |
@@ -105,6 +133,15 @@ source:
 stuck at tick 1
 ping is waiting for input
 pong is waiting for input
+```
+
+From `../tests/streams.xtl`, a stream source sending two substreams
+through a plain step doubling the data:
+
+```
+      r := 50 sc:r_un sc:s_tartStreams (n, (e_nclose 'tp:b_racketed) c_at (e_nclose sc:p_lain 'tp:d_ouble) c_at e_nclose 'tp:k_eeper, none c_at none c_at none)
+      ip:s_how (ks, ps)
+2.0 (7.0: 4.0 6.0) (8.0: 8.0) 10.0
 ```
 
 ## Demos

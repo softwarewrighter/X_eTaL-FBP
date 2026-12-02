@@ -1,0 +1,10 @@
+finished at tick 7
+ok: the kinds arrive as sent
+ok: the data doubled, the brackets untouched
+2.0 (7.0: 4.0 6.0) (8.0: 8.0) 10.0
+ok: balanced
+ok: every IP accounted for, brackets too
+ok: 18 IPs made: 9 sent by the source, 9 by the transform
+finished at tick 7
+ok: a plain sink keeps the data
+ok: and nothing is lost

@@ -1,10 +1,11 @@
 l:Data : Int
 l:Open : Int
 l:Close : Int
+l:Kinds : Box Char
 l:e_mpty : Unit -> (Int, Float, Int, Int)
 l:c_ount : (Any b, Any c, Any d) => (a, b, c, d) -> Int
 l:a_tConnection : Num a => a -> a
-l:c_reate : (Num b, Num c) => (a, b, c, d) -> (a, Float, c, d) -> ((a, Float, c, d), Int)
+l:c_reate : (Num a, Num b) => (Int, a, b, c) -> (Int, Float, b, c) -> ((Int, Float, b, c), Int)
 l:m_ove : (Num a, Any b, Any c, Any d) => (Int, a, a) -> (b, c, a, d) -> (b, c, a, d)
 l:d_iscard : (Num a, Any b, Any c, Any d) => (Int, a) -> (b, c, a, d) -> (b, c, a, d)
 l:k_inds : (Any b, Any c, Any d) => Int -> (a, b, c, d) -> a
@@ -18,3 +19,4 @@ l:a_udit : (Any a, Any b, Any c) => Box Int -> (a, b, Int, c) -> Box Char
 l:d_epths : Int -> Int
 l:b_alanced? : Int -> Int
 l:g_roups : Int -> Int
+l:s_how : (Int, a) -> Char

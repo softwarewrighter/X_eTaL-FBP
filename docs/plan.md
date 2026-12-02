@@ -53,6 +53,7 @@ operations on top of the networks defined here.
 | F10 | Missing X_eTaL features and X_eTaL bugs go in `docs/xetal-asks.md`; X_eTaL is not changed from here, and a workaround is named, not hidden. |
 | F11 | Demos teach: each shows the X_eTaL source, the tables and the intermediate arrays, as the other X_eTaL explorers do. The first is the Classical FBP Explorer (the research, p. 71): Generate -> Transform -> Filter -> Collect, with rates, capacities, packets and scheduling events visible. A browser page comes after the command-line version, and shows only what X_eTaL prints or draws. |
 | F13 | Kinds are Int codes, by design (X_eTaL D213/TU13: its types stop at scalars, arrays and tuples; ask X1 declined there 2026-11-28). Every closed set of choices (an IP's kind: data, open, close, and later control) is declared with X_eTaL-libraries' Tags, `@ tg:e_num< "Kind: data open close"`, which writes a constant per code and a name table for printing. Packets stay columns: a kind column and payload columns, never a record per IP. Behavior by kind is a table indexed by the code (`kind s_elect table`), not a chain of guards. A code is checked once, where packets enter a component; inside, it is trusted. A sum-type macro (`tg:s_um<`) is in prototype upstream; the declarations move to it once it is tested, pushed and pinned. Probe: docs/audit.md A12. |
+| F14 | Kinds reach a component through a second contract, the stream step: `(state, ins, kinds, closed, room) -> (state, used, outs, kinds, finished)`, kinds a box per port beside the payloads. X_eTaL's boxes hold one type, so a run's steps are all of one contract: the Scheduler calls stream steps only, and `sc:p_lain` makes a plain step one (brackets pass around it: leading brackets go to every output port and the step does not run that tick; otherwise it runs on the data before the first bracket). `sc:s_tart` wraps every step so, and a plain network runs exactly as before; `sc:s_tartStreams` takes stream steps. Only the components that make, read or remove brackets are stream steps (group, group by key, ungroup, collate, keep). A bracket's payload names its substream (a group's number or key). |
 | F12 | Pinned upstreams: X_eTaL at `XETAL_COMMIT` (work/xetal, bin/xetal) and X_eTaL-libraries at `LIBRARIES_COMMIT` (work/libraries), both clones gitignored, moved only at a saga start or when an ask lands, in a commit of their own. |
 
 ## Acceptance tests taken from the research
@@ -107,7 +108,7 @@ Saga 1.
 
 | # | Step | What |
 | - | ---- | ---- |
-| 1 | substreams | Kinds declared with Tags per F13 (Packets' `ip:Data`, `ip:Open`, `ip:Close` from `@ tg:e_num< "Kind: data open close"`, its name table replacing `h:k_indName`; a breaking change to Packets' exports, recorded in CHANGES.md and listed in docs/interface.md's ledger for X_eTaL-microservices to read). Bracket IPs through components: `co:g_roup` (every n payloads, or by a key, between an open and a close bracket), `co:u_ngroup`, `co:c_ollate` (merge sorted streams on a key, brackets at each change of key, Morrison's Collate); brackets pass through transform, filter and copy untouched; the Packets audit covers them. Needs payload kinds through the Scheduler (an IP's kind, not only its payload, reaching a component). |
+| 1 | substreams (done) | Kinds declared with Tags per F13 (Packets' `ip:Data`, `ip:Open`, `ip:Close` from `@ tg:e_num< "Kind: data open close"`, its name table replacing `h:k_indName`; a breaking change to Packets' exports, recorded in CHANGES.md and listed in docs/interface.md's ledger for X_eTaL-microservices to read). Bracket IPs through components: `co:g_roup` (every n payloads, or by a key, between an open and a close bracket), `co:u_ngroup`, `co:c_ollate` (merge sorted streams on a key, brackets at each change of key, Morrison's Collate); brackets pass through transform, filter and copy untouched; the Packets audit covers them. Needs payload kinds through the Scheduler (an IP's kind, not only its payload, reaching a component). |
 | 2 | composites | Composite components: a subnetwork with exported ports (`nw:c_omposite`), flattened into the enclosing network before it runs (names qualified, `outer.inner`); a composite inside a composite; the flattened tables validated as any network. |
 | 3 | feedback | Cyclic networks run: a loop whose IPs go round until a condition holds (a counter, a retry), the p. 52 network with its feedback paths run end to end; how a loop ends (end of stream through a cycle) decided and documented. |
 | 4 | selective-receipt | A process choosing which input port to read this tick (the step function says which ports it will take from, the others wait), and control IPs on a `CTRL` port (p. 40) taking effect before data. |
@@ -117,7 +118,14 @@ Saga 1.
 | 8 | port-contracts | X_eTaL-microservices' ask: a contract per port (a payload kind or a contract name) as a column of the ports table, in the notation (`IN:order`), checked across each connection by validation. |
 
 Decided for this saga (2026-12-01): substreams use Int kinds (F13),
-not waiting for X1, which was declined. Open: whether composites are
+not waiting for X1, which was declined. Step 1 decided how kinds reach a
+component (F14: stream steps, plain ones wrapped by `sc:p_lain`). Done
+in step 1: Packets' kinds from `tg:e_num<` (`ip:Kinds` the names,
+`ip:s_how` a stream as text, `error[bad-kind]` checked in
+`ip:c_reate`); the Scheduler's stream steps; Components' `co:g_roup`,
+`co:g_roupBy`, `co:u_ngroup`, `co:c_ollate`, `co:k_eep`; a Collate
+demo. Not done there: a group closes when the next group's first
+payload arrives or the input ends, not at its n-th payload. Open: whether composites are
 flattened by a function or by the network notation's macro.
 ### Saga 3 -- the explorer in the browser (planned)
 

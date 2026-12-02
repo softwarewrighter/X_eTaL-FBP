@@ -3,4 +3,5 @@ ok: no IP 0
 ok: process 2 does not own IP 1
 ok: a discarded IP stays discarded
 ok: a connection does not create IPs
+ok: a kind is checked where the IP is created
 ok: a legal move is not refused

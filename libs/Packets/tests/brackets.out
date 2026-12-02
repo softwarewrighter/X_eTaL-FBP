@@ -4,3 +4,12 @@ ok: a close before its open is not
 ok: an unclosed open is not
 ok: no IPs is balanced
 ok: the outermost substream of each IP, brackets included
+ok: the kinds' names, by code
+ok: three kinds
+.>----------------------------------------------------------.
+| .>---. .>---. .>---. .>---. .>---. .>----. .>----. .>---. |
+| |open| |data| |data| |open| |data| |close| |close| |data| |
+| '----' '----' '----' '----' '----' '-----' '-----' '----' |
+'e----------------------------------------------------------'
+ok: a stream as text
+ok: no IPs, no text

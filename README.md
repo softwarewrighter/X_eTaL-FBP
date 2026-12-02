@@ -36,7 +36,7 @@ repeatable, so a run is a test and its trace can be replayed.
 | [Packets](libs/Packets/README.md) | `ip:` | information packets with identity: a table of kind, payload, owner and creation tick; ownership checked on every move; an audit against the connections; bracket IPs for substreams |
 | [Networks](libs/Networks/README.md) | `nw:` | networks as data: processes with named ports and bounded connections as tables, checked while built, validated, and analyzed (adjacency, feedback loops, sources, sinks, reachability); or written as text, `gateway.OUT -> validate.IN [64]`, read by the macro `nw:n_etwork<` when the program is compiled |
 | [Scheduler](libs/Scheduler/README.md) | `sc:` | runs a network: components as pure step functions, tick by tick, every IP accounted for, every event traced; finished, or stuck with a report |
-| [Components](libs/Components/README.md) | `co:` | the standard components: generate, transform, filter, collect, copy, merge, router, batch, throttle, made from their parameters |
+| [Components](libs/Components/README.md) | `co:` | the standard components: generate, transform, filter, collect, copy, merge, router, batch, throttle, and for substreams group, ungroup and collate, made from their parameters |
 | [Explorer](libs/Explorer/README.md) | `ex:` | the Classical FBP Explorer: Generate -> Transform -> Filter -> Collect with rates and capacities to vary, its occupancy per tick as a table and a chart, its trace |
 
 ```
@@ -58,7 +58,9 @@ standard components and the first explorer are done: a network of
 standard components runs, with backpressure passing upstream through
 it, and the explorer shows where IPs wait as rates and capacities
 change. A network can be written as text, checked when the program is
-compiled. The
+compiled. Substreams work: components group IPs between brackets
+(every n, or by key), collate sorted streams with a substream per
+key, and the plain components pass brackets on untouched. The
 [live demo](https://softwarewrighter.github.io/X_eTaL-FBP/) runs every
 library's demos in the browser. [`docs/plan.md`](docs/plan.md) has the architecture
 decisions and the roadmap, [`docs/xetal-asks.md`](docs/xetal-asks.md)

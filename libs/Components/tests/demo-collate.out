@@ -1,0 +1,65 @@
+ledger.OUT -> collate.A [3]
+payments.OUT -> collate.B [3]
+collate.OUT -> fee.IN [4]
+fee.OUT -> keep.IN [4]
+tick 1: ledger ran, taking 0
+tick 1: ledger sent 2
+tick 1: payments ran, taking 0
+tick 1: payments sent 1
+tick 1: collate ran, taking 2
+tick 1: collate sent 3
+tick 1: fee ran, taking 1
+tick 1: fee sent 1
+tick 1: keep ran, taking 1
+tick 2: ledger ran, taking 0
+tick 2: ledger sent 2
+tick 2: payments ran, taking 0
+tick 2: payments sent 1
+tick 2: collate ran, taking 2
+tick 2: collate sent 2
+tick 2: fee ran, taking 4
+tick 2: fee sent 4
+tick 2: keep ran, taking 4
+tick 3: ledger ran, taking 0
+tick 3: ledger sent 2
+tick 3: payments ran, taking 0
+tick 3: payments sent 1
+tick 3: payments finished
+tick 3: collate ran, taking 2
+tick 3: collate sent 4
+tick 3: fee ran, taking 2
+tick 3: fee sent 2
+tick 3: keep ran, taking 2
+tick 4: ledger ran, taking 0
+tick 4: ledger sent 2
+tick 4: ledger finished
+tick 4: collate ran, taking 1
+tick 4: collate sent 1
+tick 4: fee ran, taking 3
+tick 4: fee sent 3
+tick 4: keep ran, taking 3
+tick 5: collate ran, taking 2
+tick 5: collate sent 4
+tick 5: fee ran, taking 2
+tick 5: fee sent 2
+tick 5: keep ran, taking 2
+tick 6: collate ran, taking 2
+tick 6: collate sent 2
+tick 6: collate finished
+tick 6: collate is blocked holding 1
+tick 6: fee ran, taking 4
+tick 6: fee sent 4
+tick 6: keep ran, taking 4
+tick 7: collate sent 1
+tick 7: fee ran, taking 1
+tick 7: fee sent 1
+tick 7: fee finished
+tick 7: keep ran, taking 1
+tick 7: keep finished
+finished at tick 7
+kept, a substream per account (its number on the open bracket):
+(1.0: 9.0 13.0 17.0 14.0) (2.0: 21.0 25.0 24.0) (3.0: 29.0 33.0 37.0 34.0)
+balanced: 1; IPs accounted for: 1
+account 1.0: 4 amounts, total 53.0
+account 2.0: 3 amounts, total 70.0
+account 3.0: 4 amounts, total 133.0

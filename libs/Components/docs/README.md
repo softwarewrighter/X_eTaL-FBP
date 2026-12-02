@@ -56,14 +56,47 @@ How the components behave together:
 | `co:r_outer f` | IN, OUT... | each payload sent on the output port `f` numbers for it (1 the process's first output port); taken in order while their ports have room (`error[bad-route]` for a port out of range, `error[bad-function]` for the wrong number of answers) |
 | `co:f_resh steps` | | an empty initial state for each step function, for `sc:s_tart` |
 
+## Substreams
+
+These are stream steps (the Scheduler's `sc:s_tartStreams`): they see
+each IP's kind and send kinds, so they make, read and remove the open
+and close brackets around substreams (the Packets library's). A
+bracket's payload names its substream: a group's number or key.
+
+| Component | Ports | What |
+| --------- | ----- | ---- |
+| `co:g_roup n` | IN, OUT | every `n` payloads between an open and a close bracket, the brackets carrying the group's number (1, 2, ...); the last group may be short (`error[bad-size]` below 1) |
+| `co:g_roupBy f` | IN, OUT | each run of payloads with one key (`f` answers a key for each payload) between brackets carrying the key; payloads sorted on the key make one group per key (`error[bad-function]` for the wrong number of keys) |
+| `co:u_ngroup @` | IN, OUT | the data passed on, the brackets dropped: one stream again |
+| `co:c_ollate f` | IN..., OUT | Morrison's Collate: the sorted streams on its input ports merged into one on the key `f` answers, lowest key first (the first port's on a tie), a substream per key; it waits until every unfinished port has a payload waiting; brackets arriving are dropped (`error[bad-function]` for the wrong number of keys) |
+| `co:k_eep @` | IN | a sink keeping every IP, kind and payload, brackets included |
+| `co:k_ept state` | | what a `co:k_eep` process kept, `(kinds, payloads)`, for `ip:s_how` |
+
+The other components are plain. In a run of stream steps wrap each in
+`sc:p_lain`: brackets then pass around it untouched, so a transform,
+filter or copy leaves substreams as they are (a copy sends them on
+every port), and a plain sink such as `co:c_ollect` keeps only the
+data.
+
+```
+fs := (e_nclose sc:p_lain co:g_enerate (1.0, 1.0, 7, 2.0)) c_at (e_nclose co:g_roup 3) c_at (e_nclose sc:p_lain co:t_ransform '{ v -> v * v }) c_at e_nclose co:k_eep @
+r := 100 sc:r_un sc:s_tartStreams (n, fs, co:f_resh fs)
+```
+
+A group sends its close bracket when the next group's first payload
+arrives, or when its input ends. Data of a new key makes a close, an
+open and the payload at once: the first is always taken when there is
+any room, and what does not fit the Scheduler holds, the process
+blocked, so groups pass through connections of capacity 1. A bracket
+arriving at a group closes the group it has open and passes on, so
+substreams stay nested.
+
 Several connections into one input port are already merged by the
 Scheduler, in the order they were made; `co:m_erge` merges several
 ports, and fairly.
 
 A batch is one payload (a number) because payloads are numbers
-(docs/plan.md, F13); a batch carried
-as a bracketed substream (the Packets library's brackets) comes when
-the Scheduler sends bracket IPs.
+(docs/plan.md, F13); a batch carried as a substream is `co:g_roup`.
 
 The inferred types are pinned in `../tests/types.out`. Where they show
 `Never`, that is an X_eTaL inference bug (docs/xetal-asks.md, X3).
@@ -91,6 +124,17 @@ and even ones to port 2, where port 2 has room for one:
 2.0
 ```
 
+From `../tests/substreams.xtl`, 1 to 7 grouped in threes, squared
+and the odd kept by plain components, the brackets passing around
+them; and two sorted streams collated on their tens:
+
+```
+      5 u:s_een gr
+(1.0: 1.0 9.0) (2.0: 25.0) (3.0: 49.0)
+      4 u:s_een cr
+(1.0: 10.0 15.0 12.0) (2.0: 20.0 25.0 22.0) (3.0: 30.0 35.0 32.0) (4.0: 42.0)
+```
+
 From `../tests/networks.xtl`, generate -> transform -> filter ->
 collect, the odd triples of 1 to 10:
 
@@ -108,11 +152,16 @@ finished at tick 5
   the throttle passes 2, so the connection between them fills and the
   source is held to the throttle's pace. It shows the events tick by
   tick, the payloads collected, the audit and the occupancy, drawn.
+- [`demos/collate.xtl`](../demos/collate.xtl): Morrison's Collate.
+  Two sorted streams of amounts merged with a substream per account,
+  a fee taken by a plain transform the brackets pass around, and the
+  totals per account read from the substreams.
 
 ## Provenance
 
 Written for X_eTaL-FBP, after J. Paul Morrison's *Flow-Based
 Programming* (1994 and 2010), whose standard components (generators,
-filters, collators, copiers, splitters) these follow, and the
+filters, collators, copiers, splitters, and the grouping of IPs into
+substreams by brackets) these follow, and the
 research's Classical FBP Explorer (Generate -> Transform -> Filter ->
 Collect).

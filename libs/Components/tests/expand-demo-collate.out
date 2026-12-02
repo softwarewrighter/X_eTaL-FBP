@@ -1,0 +1,32 @@
+#!/usr/bin/env xetal
+# Substreams: Morrison's Collate. Two sorted streams of amounts, each
+# amount's account in its tens (12.0 is account 1), are merged into one
+# with an open and a close bracket around each account's amounts; a
+# plain transform (a fee of 1 taken from each) leaves the brackets untouched; the
+# sink keeps every IP, brackets too, and the totals per account are
+# read from the substreams.
+# Run with "just demo Components collate".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"ip:" u_se< "Packets"
+n := ((("ledger" "payments" "collate" "fee" "keep"), ((8 r_eshape 1 2 3 3 3 4 4 5), ("OUT" "OUT" "A" "B" "OUT" "IN" "OUT" "IN"),
+      (8 r_eshape 2 2 1 1 2 1 2 1), (1 = (8 r_eshape 0 0 0 0 0 0 0 0))), (4 6 r_eshape 1 1 3 3 3 1 2 2 3 4 3 1 3 5 4 6 4 1 4 7 5 8 4 1)))
+_ := '{ b -> p_rint! d_isclose b } m_ap nw:l_isting n
+account := '{ v -> (f_loor v) d_iv 10 }
+fs := (e_nclose sc:p_lain co:g_enerate (10.0, 4.0, 8, 2.0)) c_at (e_nclose sc:p_lain co:g_enerate (15.0, 10.0, 3, 1.0)) c_at (e_nclose co:c_ollate account) c_at (e_nclose sc:p_lain co:t_ransform '{ v -> v - 1.0 }) c_at e_nclose co:k_eep @
+r := 50 sc:r_un sc:s_tartStreams (n, fs, co:f_resh fs)
+_ := '{ b -> p_rint! d_isclose b } m_ap sc:e_vents r
+_ := p_rint! sc:s_tatus r
+(ks, ps) := co:k_ept d_isclose 5 s_elect sc:s_tates r
+_ := p_rint! "kept, a substream per account (its number on the open bracket):"
+_ := p_rint! ip:s_how (ks, ps)
+_ := p_rint! ("balanced: " c_at (f_ormat (ip:b_alanced? ks)) c_at "; IPs accounted for: "
+  c_at (f_ormat (0 = t_ally sc:a_udit r)))
+g := ip:g_roups ks
+data := ks = ip:Data
+accounts := (ks = ip:Open) r_eplicate ps
+totals := '{ i -> '+ r_/ 0.0 c_at (data & g = i) r_eplicate ps } e_ach r_ange t_ally accounts
+_ := '{ i -> p_rint! ("account " c_at (f_ormat (i s_elect accounts)) c_at ": " c_at (f_ormat ('+ r_/ 0 c_at data & g = i))
+  c_at " amounts, total " c_at (f_ormat (i s_elect totals))) } m_ap r_ange t_ally accounts
+

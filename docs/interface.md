@@ -41,7 +41,7 @@ A bounded FIFO with a capacity and an overflow policy.
 
 The value of a connection is internal: read it with these.
 
-## Packets (`ip:`): stable, kinds changing
+## Packets (`ip:`): stable
 
 Information packets with identity. The packet table is columns, never
 a record per IP (docs/plan.md F13): kinds, payloads (Floats), owners,
@@ -54,14 +54,16 @@ creation ticks; IP i is row i.
 | `ip:m_ove`, `(ids, owner) ip:d_iscard t`, `ip:a_tConnection c` | ownership moved and checked (an IP is in one place at a time, and is sent or discarded, never lost; a connection is an owner too, its code negated) |
 | `ip:k_inds`, `ip:p_ayloads`, `ip:o_wners`, `ip:b_orn`, `ip:o_wnedBy`, `ip:a_live`, `ip:d_escribe` | reading |
 | `ip:a_udit` | what is wrong between the table and the connections' contents; none when every IP is accounted for |
-| `ip:d_epths`, `ip:b_alanced?`, `ip:g_roups` | substreams: the bracket depth, whether brackets balance, the outermost group of each IP |
+| `ip:d_epths`, `ip:b_alanced?`, `ip:g_roups`, `ip:s_how` | substreams: the bracket depth, whether brackets balance, the outermost group of each IP; a stream as text, `1.0 (7.0: 2.0 3.0) 5.0` |
+| `ip:Data`, `ip:Open`, `ip:Close`, `ip:Kinds` | the kinds, 1, 2, 3, and their names by code |
 
-Kinds are Int codes: data 1, open bracket 2, close bracket 3. Changing:
-Saga 2's first step declares them with X_eTaL-libraries' Tags
-(`@ tg:e_num< "Kind: data open close"`), which renames the exports
-`ip:Data`, `ip:Open`, `ip:Close` and adds a name table; the codes stay
-1, 2, 3. Later, when a sum-type macro (`tg:s_um<`) is tested and
-pinned, the kinds move to it. Both are announced.
+Kinds are Int codes: data 1, open bracket 2, close bracket 3, declared
+with X_eTaL-libraries' Tags (`@ tg:e_num< "Kind: data open close"`),
+so Packets imports Tags (put X_eTaL-libraries' `libs/Tags/src` on
+`XETAL_PATH`). A kind is checked once, in `ip:c_reate`
+(`error[bad-kind]`). A bracket's payload names its substream. When a
+sum-type macro (`tg:s_um<`) is tested and pinned upstream the kinds may
+move to it, announced as below.
 
 ## Networks (`nw:`): stable
 
@@ -127,11 +129,24 @@ A component never names its neighbors; how many ports it has is the
 network's business. Taking only what it can send passes backpressure
 upstream.
 
+A stream step also sees and sends each IP's kind, for substreams:
+
+```
+(state, ins, kinds, closed, room) -> (state, used, outs, kinds, finished)
+```
+
+kinds is a box per port beside ins and beside outs, one kind per
+payload (a code that is not a kind is `error[bad-kind]`, not a kind
+for each payload `error[bad-step]`). A plain step needs nothing new:
+`sc:s_tart` runs plain steps as before, and in a run of stream steps
+`sc:p_lain step` wraps one, the brackets passing around it untouched.
+
 ### A run
 
 | Name | Takes and gives |
 | ---- | --------------- |
 | `sc:s_tart (network, steps, states)` | a run at tick 0: a boxed step function and an initial state per process, in process order |
+| `sc:s_tartStreams (network, steps, states)`, `sc:p_lain step` | the same with stream steps; a plain step as a stream step |
 | `sc:s_tep run`, `k sc:r_un run` | one tick; ticks until finished or stuck, at most k |
 | `sc:f_inished?`, `sc:s_tuck?`, `sc:s_tatus`, `sc:r_eport` | where it stands; what each unfinished process waits for |
 | `sc:t_ick`, `sc:t_race`, `sc:e_vents`, `sc:o_ccupancy` | the last tick; the trace (a row per event: tick, process, event, count) and as text; each connection's occupancy at the end of each tick |
@@ -159,6 +174,9 @@ Each is made from its parameters and answers a step function;
 | `co:t_hrottle rate` | passed on at most rate a tick |
 | `co:b_atch (size, f)` | every size payloads made into one by f, the last batch short |
 | `co:c_opy @`, `co:m_erge @`, `co:r_outer f` | onto every output port; from every input port fairly; each to the port f numbers |
+| `co:g_roup n`, `co:g_roupBy f`, `co:u_ngroup @` | stream steps: every n payloads, or each run of one key, between brackets carrying the group's number or key; the brackets dropped |
+| `co:c_ollate f` | a stream step: sorted streams merged on a key, a substream per key (Morrison's Collate) |
+| `co:k_eep @`, `co:k_ept state` | a stream sink keeping kinds and payloads; what it kept, `(kinds, payloads)` |
 
 ## Not part of the interface
 
@@ -181,6 +199,16 @@ and its pin are its own, moved between its steps with its owner's
 agreement.
 
 ### Interface changes
+
+- SUBSTREAMS_COMMIT (2026-12-01): substreams; added, nothing to do. Packets declares its kinds
+  with Tags' `e_num<` (codes and names unchanged; new `ip:Kinds`,
+  `ip:s_how`) and so imports X_eTaL-libraries' Tags; `ip:c_reate`
+  refuses a kind that is not data, open or close (`error[bad-kind]`).
+  The Scheduler adds stream steps (`sc:s_tartStreams`, `sc:p_lain`);
+  `sc:s_tart` and the plain contract are unchanged, a plain network
+  runs as before. Components adds `co:g_roup`, `co:g_roupBy`,
+  `co:u_ngroup`, `co:c_ollate`, `co:k_eep`, `co:k_ept`. A run's
+  layout (internal) now holds stream steps.
 
 - 2ec3ece (2026-11-30): the Scheduler event `sc:Waited` (5) added; a
   component pacing itself (a rate below one a tick) is no longer

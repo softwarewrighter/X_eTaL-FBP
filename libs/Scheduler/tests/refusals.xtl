@@ -1,6 +1,7 @@
 #!/usr/bin/env xetal
-# Scheduler: what is refused: the wrong number of components, and a
-# component claiming to take more IPs than are waiting.
+# Scheduler: what is refused: the wrong number of components, a
+# component claiming to take more IPs than are waiting, and a stream
+# step sending a kind no IP has or not a kind for each payload.
 # Run with "just run Scheduler refusals".
 "nw:" u_se< "Networks"
 "cn:" u_se< "Connections"
@@ -14,4 +15,8 @@ n := ("gen.OUT", "sink.IN", 4, cn:Block) nw:c_onnect n0
 none := e_nclose 0 r_eshape 0.0
 "one step function for two processes" ch:t_est "bad-components" ch:i_s u:c_ode sc:t_ick sc:s_tart (n, e_nclose 'tp:g_en, none c_at none)
 "a component taking more than waits" ch:t_est "bad-step" ch:i_s u:c_ode sc:t_ick 5 sc:r_un sc:s_tart (n, (e_nclose 'tp:g_en) c_at e_nclose 'tp:g_lutton, (e_nclose 1.0 9.0 2.0) c_at none)
+# a stream step sending a kind no IP has, or a kind short
+m := @ nw:n_etwork< r"src: -> OUT; sink: IN ->; src.OUT -> sink.IN [3]"
+"a kind not data, open or close" ch:t_est "bad-kind" ch:i_s u:c_ode sc:t_ick 5 sc:r_un sc:s_tartStreams (m, (e_nclose 'tp:b_adKind) c_at e_nclose 'tp:k_eeper, none c_at none)
+"a kind for each payload" ch:t_est "bad-step" ch:i_s u:c_ode sc:t_ick 5 sc:r_un sc:s_tartStreams (m, (e_nclose 'tp:s_hort) c_at e_nclose 'tp:k_eeper, none c_at none)
 sc:t_ick 5 sc:r_un sc:s_tart (n, (e_nclose 'tp:g_en) c_at e_nclose 'tp:g_lutton, (e_nclose 1.0 9.0 2.0) c_at none)

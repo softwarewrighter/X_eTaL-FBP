@@ -1,0 +1,32 @@
+#!/usr/bin/env xetal
+# Scheduler: stream steps, which see and send each IP's kind, and plain
+# steps among them (sc:p_lain): the brackets of a substream pass around
+# a plain transform untouched, a plain sink takes them and keeps only
+# the data, and every IP, brackets too, is accounted for.
+# Run with "just run Scheduler streams".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"ip:" u_se< "Packets"
+"ch:" u_se< "Check"
+"tp:" u_se< "lib/Parts.xtl"
+u:p_airs := { s -> odd := (t_ally s) r_eshape 1 0; (f_loor odd r_eplicate s, (n_ot odd) r_eplicate s) }
+none := e_nclose 0 r_eshape 0.0
+n := ((("src" "double" "keep"), ((4 r_eshape 1 2 2 3), ("OUT" "IN" "OUT" "IN"), (4 r_eshape 2 1 2 1),
+      (1 = (4 r_eshape 0 0 0 0))), (2 6 r_eshape 1 1 2 2 2 1 2 3 3 4 2 1)))
+r := 50 sc:r_un sc:s_tartStreams (n, (e_nclose 'tp:b_racketed) c_at (e_nclose sc:p_lain 'tp:d_ouble) c_at e_nclose 'tp:k_eeper, none c_at none c_at none)
+sc:s_tatus r
+(ks, ps) := u:p_airs d_isclose 3 s_elect sc:s_tates r
+"the kinds arrive as sent" ch:t_est 1 2 1 1 3 2 1 3 1 ch:i_s ks
+"the data doubled, the brackets untouched" ch:t_est 2.0 7.0 4.0 6.0 7.0 8.0 8.0 8.0 10.0 ch:i_s ps
+ip:s_how (ks, ps)
+"balanced" ch:t_est 1 ch:i_s ip:b_alanced? ks
+"every IP accounted for, brackets too" ch:t_est 0 ch:i_s t_ally sc:a_udit r
+"18 IPs made: 9 sent by the source, 9 by the transform" ch:t_est 18 ch:i_s ip:c_ount sc:p_ackets r
+# a plain sink takes the brackets and keeps only the data
+m := ((("src" "sink"), ((2 r_eshape 1 2), ("OUT" "IN"), (2 r_eshape 2 1), (1 = (2 r_eshape 0 0))),
+    (1 6 r_eshape 1 1 2 2 3 1)))
+q := 50 sc:r_un sc:s_tartStreams (m, (e_nclose 'tp:b_racketed) c_at e_nclose sc:p_lain 'tp:c_ollect, none c_at none)
+sc:s_tatus q
+"a plain sink keeps the data" ch:t_est 1.0 2.0 3.0 4.0 5.0 ch:i_s d_isclose 2 s_elect sc:s_tates q
+"and nothing is lost" ch:t_est 0 ch:i_s t_ally sc:a_udit q
+

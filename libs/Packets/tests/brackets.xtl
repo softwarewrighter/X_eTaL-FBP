@@ -1,5 +1,6 @@
 #!/usr/bin/env xetal
-# Packets: bracket IPs delimiting substreams, and their nesting.
+# Packets: bracket IPs delimiting substreams, and their nesting; the
+# kinds' names, and a stream as text.
 # Run with "just run Packets brackets".
 "ip:" u_se< "Packets"
 "ch:" u_se< "Check"
@@ -11,3 +12,8 @@ s := o c_at d c_at d c_at o c_at d c_at c c_at c c_at d
 "an unclosed open is not" ch:t_est 0 ch:i_s ip:b_alanced? o c_at d
 "no IPs is balanced" ch:t_est 1 ch:i_s ip:b_alanced? 0 r_eshape 0
 "the outermost substream of each IP, brackets included" ch:t_est 1 1 1 1 1 1 1 0 ch:i_s ip:g_roups s
+"the kinds' names, by code" ch:t_est "data" ch:i_s d_isclose ip:Data s_elect ip:Kinds
+"three kinds" ch:t_est 3 ch:i_s t_ally ip:Kinds
+'{ k -> d_isclose k s_elect ip:Kinds } m_ap s
+"a stream as text" ch:t_est "1.0 (7.0: 2.0 (8.0: 3.0) 4.0) 5.0" ch:i_s ip:s_how (d c_at o c_at d c_at o c_at d c_at c c_at d c_at c c_at d, 1.0 7.0 2.0 8.0 3.0 8.0 4.0 7.0 5.0)
+"no IPs, no text" ch:t_est "" ch:i_s ip:s_how (0 r_eshape 0, 0 r_eshape 0.0)

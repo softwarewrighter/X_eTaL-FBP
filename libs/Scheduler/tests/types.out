@@ -3,11 +3,13 @@ l:Sent : Int
 l:Blocked : Int
 l:Finished : Int
 l:Waited : Int
-l:s_tart : (Num b, Num e, Num f, Num g, Num h, Num i) => ((a, Never, b), c, d) -> ((a, Never, b), c, d, e, Box (Int, Int), Box (b, b, Int, f), (Int, Float, Int, Int), g, h, i)
-l:s_tep : (Match a, Num b, Truthy c, Num d, Truthy d) => ((Never, (Int, Never, Int, Never), Int), Box ((a, Box Float, Int, Int) -> (a, Int, Box b, c)), Box a, d, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int) -> ((Never, (Int, Never, Int, Never), Int), Box ((a, Box Float, Int, Int) -> (a, Int, Box b, c)), Box a, d, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int)
+l:p_lain : (Any a, Truthy b, Num c, Truthy c, Truthy d) => ((a, Box Float, b, Int) -> (a, Int, Box Float, c)) -> (a, Box Float, Box Int, d, Int) -> (a, Int, Box Float, Box Int, Int)
+l:s_tart : (Num b, Any c, Truthy d, Num e, Truthy e, Truthy g, Num h, Num i, Num j, Num k, Num l) => ((a, Never, b), Box ((c, Box Float, d, Int) -> (c, Int, Box Float, e)), f) -> ((a, Never, b), Box ((c, Box Float, Box Int, g, Int) -> (c, Int, Box Float, Box Int, Int)), f, h, Box (Int, Int), Box (b, b, Int, i), (Int, Float, Int, Int), j, k, l)
+l:s_tartStreams : (Num b, Any c, Truthy d, Num f, Num g, Num h, Num i, Num j) => ((a, Never, b), Box ((c, Box Float, Box Int, d, Int) -> (c, Int, Box Float, Box Int, Int)), e) -> ((a, Never, b), Box ((c, Box Float, Box Int, d, Int) -> (c, Int, Box Float, Box Int, Int)), e, f, Box (Int, Int), Box (b, b, Int, g), (Int, Float, Int, Int), h, i, j)
+l:s_tep : (Match a, Num b, Truthy c, Num d, Truthy d) => ((Never, (Int, Never, Int, Never), Int), Box ((a, Box Float, Box Int, Int, Int) -> (a, Int, Box b, Box Int, c)), Box a, d, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int) -> ((Never, (Int, Never, Int, Never), Int), Box ((a, Box Float, Box Int, Int, Int) -> (a, Int, Box b, Box Int, c)), Box a, d, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int)
 l:f_inished? : (Any a, Any b, Any c, Truthy d, Any f, Any g, Any h, Any i, Any j, Any k) => (a, b, c, d, Box (e, f), g, h, i, j, k) -> Int
 l:s_tuck? : (Any a, Any b, Any c, Truthy d, Any f, Any g, Any h, Any i) => (a, b, c, d, Box (e, f), g, h, Int, Int, i) -> Int
-l:r_un : (Num a, Match b, Num c, Truthy d, Num e, Truthy e) => a -> ((Never, (Int, Never, Int, Never), Int), Box ((b, Box Float, Int, Int) -> (b, Int, Box c, d)), Box b, e, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int) -> ((Never, (Int, Never, Int, Never), Int), Box ((b, Box Float, Int, Int) -> (b, Int, Box c, d)), Box b, e, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int)
+l:r_un : (Num a, Match b, Num c, Truthy d, Num e, Truthy e) => a -> ((Never, (Int, Never, Int, Never), Int), Box ((b, Box Float, Box Int, Int, Int) -> (b, Int, Box c, Box Int, d)), Box b, e, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int) -> ((Never, (Int, Never, Int, Never), Int), Box ((b, Box Float, Box Int, Int, Int) -> (b, Int, Box c, Box Int, d)), Box b, e, Box (Int, Int), Box (Int, Int, Int, Int), (Int, Float, Int, Int), Int, Int, Int)
 l:t_ick : (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h, Any i, Any j) => (a, b, c, d, e, f, g, h, i, j) -> h
 l:t_race : (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h, Any i, Any j) => (a, b, c, d, e, f, g, h, i, j) -> i
 l:o_ccupancy : (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h, Any i, Any j) => (a, b, c, d, e, f, g, h, i, j) -> j
@@ -17,6 +19,6 @@ l:q_ueues : (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h, Any i, Any 
 l:p_ackets : (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h, Any i, Any j) => (a, b, c, d, e, f, g, h, i, j) -> g
 l:h_eld : (Any a, Any b, Any c, Any d, Any e, Any g, Any h, Any i, Any j, Any k) => (a, b, c, d, Box (e, f), g, h, i, j, k) -> Int
 l:s_tatus : (Any a, Any b, Any c, Truthy d, Any f, Any g, Any h, Any i) => (a, b, c, d, Box (e, f), g, h, Int, Int, i) -> Char
-l:r_eport : (Any a, Any b, Any c, Truthy d, Any g, Any h, Any i, Any j, Any k) => ((Box Char, (Int, Box Char, Int, a), Int), b, c, d, Box (e, f), Box (Int, Int, Int, g), (h, Float, i, j), Int, Int, k) -> Box Char
+l:r_eport : (Any a, Any b, Any c, Truthy d, Any g, Any h, Any i, Any j) => ((Box Char, (Int, Box Char, Int, a), Int), b, c, d, Box (e, f), Box (Int, Int, Int, g), (Int, Float, h, i), Int, Int, j) -> Box Char
 l:a_udit : (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h, Any i, Any j, Any k, Any l, Any m, Any n) => (a, b, c, d, e, Box (f, g, Int, h), (i, j, Int, k), l, m, n) -> Box Char
 l:e_vents : (Any b, Any c, Any d, Any e, Any f, Any g, Any h, Any i, Any j, Any k) => ((Box a, b, c), d, e, f, g, h, i, j, Int, k) -> Box Char

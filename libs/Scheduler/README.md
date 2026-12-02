@@ -3,7 +3,7 @@
 A deterministic FBP scheduler: components as pure step functions, run
 over a network tick by tick, every IP accounted for and every event
 traced; a run ends finished, or stuck with a report of what each
-process waits for.
+process waits for. Stream steps see each IP's kind, for substreams.
 
 ```
 "sc:" u_se< "Scheduler"
