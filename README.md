@@ -111,6 +111,10 @@ X_eTaL and X_eTaL-libraries.
 
 ## Using these libraries from another repository
 
+[`docs/interface.md`](docs/interface.md) says what such a repository
+may rely on (what is stable, what will change, how changes are
+announced), library by library.
+
 A downstream repository (X_eTaL-microservices, say) uses X_eTaL-FBP
 the way this repository uses X_eTaL-libraries: it tracks a known-good
 commit of X_eTaL-FBP in a file of its own, clones X_eTaL-FBP at that

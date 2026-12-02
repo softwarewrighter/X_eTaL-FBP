@@ -81,7 +81,7 @@ components, visualization, overlapping) map onto sagas below. Each
 step ends with the gate passing, docs updated, a detailed commit to
 `main` pushed, and a report.
 
-### Saga 1 -- foundations (active)
+### Saga 1 -- foundations (done)
 
 | # | Step | What |
 | - | ---- | ---- |
@@ -96,9 +96,9 @@ step ends with the gate passing, docs updated, a detailed commit to
 | 9 | explorer-cli (done) | `libs/Explorer`: the Classical FBP Explorer (p. 71), Generate -> Transform -> Filter -> Collect with four rates and three capacities as parameters (`ex:e_xplore`), the occupancy per tick as a table and a chart (`[]S_HOW`), the scheduling trace, a summary; the acceptance as tests (deterministic, a rate or a capacity changing the trace as expected); the live demo leads with it. Found and fixed: the Scheduler called a run stuck on a tick where a component with a rate below one idled building credit; such a tick is now traced `sc:Waited` and is not stuck. |
 | 10 | xetal-bump-bcdd353 (done) | The X_eTaL pin moved to bcdd353 (ask X2 landed); done in another session. |
 | 11 | network-dsl (done) | `nw:n_etwork<` in `libs/Networks/src/Networks.xtlm`: process lines (`name: INS -> OUTS`, `?` optional) and connection lines (`a.OUT -> b.IN [64]`, `[64 dropOldest]`) in a raw string, `;` or newlines between, `#` comments; the macro builds the network with `nw:p_rocess` and `nw:c_onnect` while the program is compiled and writes the tables, so their refusals (and its own: no capacity, a bad line, name or policy) stop the compiler at the text, naming the line. The p. 52 network in the notation matches the function-built one table for table; each refusal and every expansion pinned. |
-| 12 | interface | Close Saga 1: document the interface X_eTaL-microservices should target (components, IPs, ports, connections, networks and the notation, a run and its trace), what is stable and how changes will be announced; README section; then plan Saga 2's first step in agentrail. |
+| 12 | interface (done) | `docs/interface.md`: what a repository building on this one may rely on (stable, changing, internal), library by library, the component contract and a run; how changes are announced (a CHANGES.md line starting "Interface change:", the list in that document, told to X_eTaL-microservices); X_eTaL-microservices' asks of this repository answered one by one, the open ones placed in Sagas 2 and 4. Saga 1 closed. |
 
-### Saga 2 -- structure (planned)
+### Saga 2 -- structure (active)
 
 Starts after step 12 (the interface) closes Saga 1. Each step
 is a library change or a new library with its tests, a demo and its
@@ -113,6 +113,8 @@ Saga 1.
 | 4 | selective-receipt | A process choosing which input port to read this tick (the step function says which ports it will take from, the others wait), and control IPs on a `CTRL` port (p. 40) taking effect before data. |
 | 5 | deadlock | Deadlock analysis: from a stuck run, the wait-for graph (who waits for whom, through which full or empty connection) and its cycle; from the tables alone, the static risks (a loop of bounded connections, a merge feeding back), as a report and a drawing. |
 | 6 | array-ports | Array ports (`OUT[0..n]`): indexed ports in the notation and the tables; copy and router over an array port; load balancing across n workers as a demo. |
+| 7 | packet-metadata | X_eTaL-microservices' ask: envelope fields beside the payload (trace id, class, deadline, idempotency key) as more columns of the packet table (F13); the Scheduler carries them from the IPs a component takes to those it sends unless the component says otherwise. |
+| 8 | port-contracts | X_eTaL-microservices' ask: a contract per port (a payload kind or a contract name) as a column of the ports table, in the notation (`IN:order`), checked across each connection by validation. |
 
 Decided for this saga (2026-12-01): substreams use Int kinds (F13),
 not waiting for X1, which was declined. Open: whether composites are
@@ -129,22 +131,19 @@ or draws): stepping, packet inspection, capacity and rate controls.
 A pattern catalog as data (Morrison's concepts and his 2005 patterns,
 with status, tests and demos), checkpointing, performance (batching,
 capacities), an asynchronous runtime through X_eTaL-extensions, and
-the interface X_eTaL-microservices needs (agreed with that repository:
-components, IPs, ports, connections, networks; deployment boundaries
-stay there).
+what X_eTaL-microservices asked for beyond Saga 2 (docs/interface.md):
+a hook per delivery (a tap) for wire taps, journals and fault
+injection, and a transport column on connections (local, then remote)
+that leaves components unchanged. Deployment boundaries stay there.
 
 ## When X_eTaL-microservices can build on this
 
-Each library is usable from the commit that adds it (README, "Using
-these libraries from another repository"): Connections now. What a
-service layer needs to build on is a network it can run: Networks
-(step 5), the Scheduler (step 6) and the standard Components (step 7)
-make the first usable foundation, the network notation (step 11) the
-convenient one, and the end of Saga 1 (step 12) the point where the
-interface (components, IPs, ports, connections, networks, a run and
-its trace) is documented as the one X_eTaL-microservices should
-target. Interface changes after that are recorded in CHANGES.md and
-called out to that repository.
+It can now: Saga 1 is done, and `docs/interface.md` is the interface
+to target (components, IPs, ports, connections, networks and their
+notation, a run and its trace), marked stable, changing or internal.
+Interface changes are announced as that document says. X_eTaL-
+microservices pins `e52c497` (2026-11-29), before Explorer, the
+notation and the interface document; moving its pin is its decision.
 
 ## Open questions
 

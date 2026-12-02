@@ -1,6 +1,6 @@
 number = 12
 slug = "interface"
-status = "pending"
+status = "in-progress"
 description = "Close Saga 1: document the interface X_eTaL-microservices should target (docs..."
 role = "legacy"
 context_files = []
