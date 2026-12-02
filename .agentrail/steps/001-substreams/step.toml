@@ -1,8 +1,9 @@
 number = 1
 slug = "substreams"
-status = "in-progress"
+status = "completed"
 description = "Kinds declared with Tags per F13 (Packets' `ip:Data`, `ip:Open`, `ip:Close` f..."
 role = "production"
 context_files = []
 created_at = "2026-12-01T19:07:42"
-commits = []
+completed_at = "2026-12-01T20:47:31"
+commits = ["29998add39d20914abe14867bc768652777d955b"]

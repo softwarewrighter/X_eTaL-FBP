@@ -200,7 +200,7 @@ agreement.
 
 ### Interface changes
 
-- SUBSTREAMS_COMMIT (2026-12-01): substreams; added, nothing to do. Packets declares its kinds
+- 29998ad (2026-12-01): substreams; added, nothing to do. Packets declares its kinds
   with Tags' `e_num<` (codes and names unchanged; new `ip:Kinds`,
   `ip:s_how`) and so imports X_eTaL-libraries' Tags; `ip:c_reate`
   refuses a kind that is not data, open or close (`error[bad-kind]`).
