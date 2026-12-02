@@ -1,0 +1,10 @@
+#!/usr/bin/env xetal
+# Networks: the notation refuses a connection the wrong way round when the program is
+# compiled: error[bad-direction], at the text. Run with "just run Networks notation-bad-direction".
+"nw:" u_se< "Networks"
+n := @ nw:n_etwork< r"
+  gen: -> OUT
+  dbl: IN -> OUT
+  dbl.IN -> gen.OUT [4]
+"
+nw:l_isting n

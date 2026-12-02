@@ -1,0 +1,11 @@
+#!/usr/bin/env xetal
+# Networks: the notation refuses the same connection twice (an output feeds one connection) when the program is
+# compiled: error[output-taken], at the text. Run with "just run Networks notation-output-taken".
+"nw:" u_se< "Networks"
+n := @ nw:n_etwork< r"
+  gen: -> OUT
+  dbl: IN -> OUT
+  gen.OUT -> dbl.IN [4]
+  gen.OUT -> dbl.IN [4]
+"
+nw:l_isting n

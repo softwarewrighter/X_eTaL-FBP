@@ -30,6 +30,51 @@ As in classical FBP an output port feeds exactly one connection (to
 send IPs two ways, a component copies them), while an input port may
 be fed by several connections, which merge.
 
+## The notation: n_etwork<
+
+A network can be written as text, a line each, and read when the
+program is compiled by the macro `nw:n_etwork<` (in `Networks.xtlm`,
+imported with the functions under the same alias). It is the
+research's port-level notation (p. 52):
+
+```
+"nw:" u_se< "Networks"
+order := @ nw:n_etwork< r"
+  gateway: ERROR RESULT -> OUT       # a process: input ports -> output ports
+  validate: IN -> OK REJECT ERR?     # a port ending in ? is optional
+  gateway.OUT -> validate.IN [64]    # a connection and its capacity
+  validate.REJECT -> gateway.ERROR [16 dropOldest]
+"
+```
+
+- A process line is `name: INPUTS -> OUTPUTS`; either side may be
+  empty (`gen: -> OUT` is a source, `sink: IN ->` a sink).
+- A connection line is `from.PORT -> to.PORT [capacity]`, or
+  `[capacity policy]` with the policy `block` (the default),
+  `dropOldest`, `dropNewest` or `reject`.
+- Lines are separated by newlines (a raw string, `r"..."`, may span
+  lines) or by `;`; `#` starts a comment; blank lines are skipped.
+- A process comes before the connections that use it. Names are
+  letters, digits and `_`.
+
+The call becomes the network's tables, the same `nw:p_rocess` and
+`nw:c_onnect` build (`xetal expand` shows them), so everything here
+reads it. Those functions run while the program is compiled, so what
+they refuse stops the compiler, pointing at the text and naming the
+line (counted from the line the text opens on):
+
+```
+error[no-port]: network line 4 (gen.OUT -> dbl.IM [4]): there is no port dbl.IM
+error[no-capacity]: network line 4 (gen.OUT -> dbl.IN): a connection ends with its capacity, [64] or [64 dropOldest]
+error[output-taken]: network line 5 (gen.OUT -> dbl.IN [4]): gen.OUT already feeds a connection: ...
+```
+
+Also refused: `no-process`, `bad-direction`, `bad-capacity`,
+`bad-policy`, `bad-name`, `bad-line`, `duplicate-process`,
+`duplicate-port`, and `empty-network` for a text with no lines. The
+capacities are numbers in the text; a network whose capacities are
+computed (the Explorer's) is built with the functions.
+
 ## Functions
 
 | Function | What |
@@ -96,6 +141,8 @@ error[no-port]: there is no port a.ERR
 - [`demos/order.xtl`](../demos/order.xtl): the order-processing
   network listed, measured and analyzed, its adjacency drawn; then the
   same network without its audit process, and what validation finds.
+- [`demos/notation.xtl`](../demos/notation.xtl): the order-processing
+  network written in the notation, then analyzed.
 
 ## Provenance
 

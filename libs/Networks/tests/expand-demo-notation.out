@@ -1,0 +1,24 @@
+#!/usr/bin/env xetal
+# A network written as text: the research's order-processing network
+# (p. 52) in the notation n_etwork< reads when the program is
+# compiled. A misspelled process or port, a missing capacity or an
+# output used twice stops the compiler at the line; try one.
+# Run with "just demo Networks notation".
+"nw:" u_se< "Networks"
+"t:" u_se< "Strings"
+order := ((("gateway" "validate" "inventory" "payment" "saga" "audit"), ((20 r_eshape 1 1 1 2 2 2 3 3 3 4 4 5 5 5 5 5 5 5 5 6),
+      ("ERROR" "RESULT" "OUT" "IN" "OK" "REJECT" "IN" "UNDO" "OUT" "IN" "OUT"
+        "ORDER" "STOCK" "PAYMENT" "RESERVE" "CHARGE" "COMPENSATE" "COMPLETE"
+        "EVENT" "IN"), (20 r_eshape 1 1 2 1 2 2 1 1 2 1 2 1 1 1 2 2 2 2 2 1), (1 = (20 r_eshape 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0))),
+    (10 6 r_eshape 1 3 2 4 64 1 2 5 5 12 32 1 2 6 1 1 16 1 5 15 3 7 32 1 3 9 5
+      13 32 1 5 16 4 10 32 1 4 11 5 14 32 1 5 17 3 8 16 1 5 18 1 2 64 1 5 19 6
+      20 128 2)))
+_ := '{ b -> p_rint! d_isclose b } m_ap nw:l_isting order
+names := nw:p_rocesses order
+_ := p_rint! ((f_ormat (t_ally names)) c_at " processes, " c_at (f_ormat (t_ally nw:c_onnections order))
+  c_at " connections, " c_at (f_ormat ('+ r_/ 5 s_elect_2 nw:c_onnections order))
+  c_at " IPs of buffering")
+_ := p_rint! "problems: " c_at f_ormat t_ally nw:p_roblems order
+_ := p_rint! "on a feedback loop: " c_at " " t:j_oin (nw:l_oops order) r_eplicate names
+_ := p_rint! "policies (1 block, 2 drop oldest): " c_at f_ormat 6 s_elect_2 nw:c_onnections order
+

@@ -1,0 +1,2 @@
+command = "../../../scripts/xt expand notation-bad-direction.xtl"
+exit_code = 1

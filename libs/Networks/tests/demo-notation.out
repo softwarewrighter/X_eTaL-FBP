@@ -1,0 +1,14 @@
+gateway.OUT -> validate.IN [64]
+validate.OK -> saga.ORDER [32]
+validate.REJECT -> gateway.ERROR [16]
+saga.RESERVE -> inventory.IN [32]
+inventory.OUT -> saga.STOCK [32]
+saga.CHARGE -> payment.IN [32]
+payment.OUT -> saga.PAYMENT [32]
+saga.COMPENSATE -> inventory.UNDO [16]
+saga.COMPLETE -> gateway.RESULT [64]
+saga.EVENT -> audit.IN [128]
+6 processes, 10 connections, 448 IPs of buffering
+problems: 0
+on a feedback loop: gateway validate inventory payment saga
+policies (1 block, 2 drop oldest): 1 1 1 1 1 1 1 1 1 2

@@ -1,0 +1,5 @@
+error[output-taken]: network line 5 (gen.OUT -> dbl.IN [4]): gen.OUT already feeds a connection: an output port feeds one (copy IPs with a component to send them two ways)
+ --> notation-output-taken.xtl:5:21
+  |
+5 | n := @ nw:n_etwork< r"
+  |                     ^^

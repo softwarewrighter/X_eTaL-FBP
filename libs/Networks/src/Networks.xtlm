@@ -1,0 +1,176 @@
+## Networks: its macro library -- n_etwork<, a network written as text.
+## Imported with the functions, under one alias: "nw:" u_se< "Networks".
+## A macro is a function from the source text written left and right of
+## its call to the source that replaces the call, run before the program
+## is compiled (X_eTaL MC10). Names with m: are macros; those under h: are
+## private to this file.
+##
+## The notation (the research's port-level network, p. 52), a line
+## each (or lines separated by ;), # starting a comment:
+##   gateway: -> OUT ERR?             a process: its input ports, ->, its output ports
+##   validate: IN -> OUT REJECT       (a port ending in ? is optional)
+##   gateway.OUT -> validate.IN [64]  a connection and its capacity
+##   validate.REJECT -> audit.IN [8 dropOldest]   and, if not block, its policy
+## The text is read and the network built, by this library's own
+## nw:p_rocess and nw:c_onnect, when the program is compiled, so every
+## refusal they make (a misspelled process or port, the wrong
+## direction, a capacity below 1, a second connection from one output)
+## stops the compiler there; the call becomes the network's tables.
+
+"t:" u_se< "Strings"
+"nw:" u_se< "Networks.xtl"
+
+### Reading
+
+## The letters, digits and _ a process or port name may use.
+h:nameChars := "abcdefghijklmnopqrstuvwxyz" c_at []A c_at []D c_at "_"
+
+## The policies by name, in the Connections library's order (1 to 4).
+h:policies := "block" "dropOldest" "dropNewest" "reject"
+
+## The lines of a text: cut at newlines and ;, comments dropped,
+## trimmed, blank lines dropped; each boxed with its number (from 1).
+h:l_ines := { t ->
+  cuts := '{ c -> (c m_ember? ";") ? f_irst "\n"; c } e_ach t
+  ls := '{ l -> t:t_rim d_isclose l } m_ap "\n" t:s_plit cuts
+  bare := '{ l -> s := d_isclose l; t:t_rim ((f_irst (w_here s = f_irst "#") c_at 1 + t_ally s) - 1) t_ake s } m_ap ls
+  keep := '{ l -> 0 < t_ally d_isclose l } e_ach bare
+  (keep r_eplicate bare, keep r_eplicate r_ange t_ally bare)
+}
+
+## Whether a name is letters, digits and _ (a port's may end in ?).
+h:n_ame? := { n -> (0 < t_ally n) & '& r_/ n m_ember? h:nameChars }
+h:p_ort? := { w -> h:n_ame? (n_eg "?" m_atch -1 t_ake w) d_rop w }
+
+## Line k, for a message: "network line 3 (a.OUT -> b.IN)", counted from the line the text opens on.
+h:a_t := { (k, l) -> @ f_ormat< "network line {k} ({l})" }
+
+## A process line, "name: ins -> outs", in its three parts.
+h:c_olon := { l -> f_irst w_here l = f_irst ":" }
+h:p_rocessParts := { l ->
+  rest := (h:c_olon l) d_rop l
+  a := f_irst "->" t:f_ind rest
+  (t:t_rim ((h:c_olon l) - 1) t_ake l, t:t_rim (a - 1) t_ake rest, t:t_rim (a + 1) d_rop rest)
+}
+
+## What is wrong with a process line, as "code|message", or "".
+h:p_rocessProblem := { l ->
+  1 != t_ally "->" t:f_ind (h:c_olon l) d_rop l ? "bad-line|a process is written name: INS -> OUTS"
+  (name, ins, outs) := h:p_rocessParts l
+  n_ot h:n_ame? name ? "bad-name|a process name is letters, digits and _, not " c_at name
+  ws := (t:w_ords ins) c_at t:w_ords outs
+  bad := (n_ot '{ h:p_ort? d_isclose _r } e_ach ws) r_eplicate ws
+  0 < t_ally bad ? "bad-name|a port name is letters, digits and _ (and ? if optional), not " c_at d_isclose f_irst bad
+  ""
+}
+
+## A connection line, "a.P -> b.Q [cap policy]": its endpoints' words
+## and the words inside its brackets.
+h:e_nds := { l -> t:w_ords ((f_irst w_here l = f_irst "[") - 1) t_ake l }
+h:i_nside := { l ->
+  o := f_irst w_here l = f_irst "["
+  t:w_ords ((f_irst w_here l = f_irst "]") - o + 1) t_ake o d_rop l
+}
+
+## What is wrong with a connection line, as "code|message", or "".
+h:c_onnectionProblem := { l ->
+  o := w_here l = f_irst "["
+  e := w_here l = f_irst "]"
+  (1 != t_ally o) | 1 != t_ally e ? "no-capacity|a connection ends with its capacity, [64] or [64 dropOldest]"
+  (f_irst e) != t_ally l ? "bad-line|nothing may follow the ]"
+  ends := h:e_nds l
+  (3 != t_ally ends) | n_ot "->" m_atch d_isclose 2 s_elect ends ? "bad-line|a connection is written a.PORT -> b.PORT [capacity]"
+  inside := h:i_nside l
+  n_ot (t_ally inside) m_ember? 1 2 ? "no-capacity|the brackets hold a capacity, then a policy if not block"
+  cw := d_isclose f_irst inside
+  n_ot ('& r_/ cw m_ember? []D) ? "bad-capacity|a capacity is a whole number, not " c_at cw
+  pw := h:p_olicyWord inside
+  (h:policies i_ndexOf e_nclose pw) > t_ally h:policies ? "bad-policy|a policy is block, dropOldest, dropNewest or reject, not " c_at pw
+  ""
+}
+
+## A well-formed connection line as (from, to, capacity, policy).
+h:c_onnectionParts := { l ->
+  ends := h:e_nds l
+  inside := h:i_nside l
+  (d_isclose 1 s_elect ends, d_isclose 3 s_elect ends, 10 d_ecode ([]D i_ndexOf d_isclose f_irst inside) - 1, h:policies i_ndexOf e_nclose h:p_olicyWord inside)
+}
+
+## The policy's word in a connection's brackets: block if none.
+h:p_olicyWord := { inside -> 1 = t_ally inside ? "block"; d_isclose 2 s_elect inside }
+
+### Building
+
+## What a step of building refused, as "code|message", or "" when it
+## did not: f run (on nothing), its refusal caught.
+h:r_efused := { f -> '{ @ -> _ := (f)_ @; "" } []T_RAP '{ e -> []R_ECOVER ([]E_CODE e) c_at "|" c_at []E_MESSAGE e } }
+
+## A refusal made the compiler's, at line k: its code, then the line
+## and Networks' message.
+h:p_assOn := { (k, l) r ->
+  0 = t_ally r ? ""
+  b := f_irst w_here r = f_irst "|"
+  (((b - 1) t_ake r) c_at " right") []R_EJECT (h:a_t (k, l)) c_at ": " c_at b d_rop r
+}
+
+## Line (k, l) added to the network n: a process line (it has a colon)
+## by nw:p_rocess, a connection line by nw:c_onnect; what either
+## refuses stops the compiler at the line.
+h:a_dd := { (k, l) n ->
+  0 < t_ally w_here l = f_irst ":" ? (k, l, n) h:p_rocessAdd @
+  _ := (k, l) h:p_assOn h:c_onnectionProblem l
+  c := h:c_onnectionParts l
+  _ := (k, l) h:p_assOn h:r_efused '{ _u -> c nw:c_onnect n }
+  c nw:c_onnect n
+}
+
+## A process line added to the network n.
+h:p_rocessAdd := { (k, l, n) @ ->
+  _ := (k, l) h:p_assOn h:p_rocessProblem l
+  pr := h:p_rocessParts l
+  _ := (k, l) h:p_assOn h:r_efused '{ _u -> pr nw:p_rocess n }
+  pr nw:p_rocess n
+}
+
+### Writing the tables
+
+## Ints as source: "(3 r_eshape 1 2 3)".
+h:i_nts := { v -> "(" c_at (f_ormat t_ally v) c_at " r_eshape " c_at (h:n_umbers v) c_at ")" }
+
+## Ints as a strand, "0" for none (r_eshape fills from it).
+h:n_umbers := { v -> 0 = t_ally v ? "0"; " " t:j_oin '{ x -> f_ormat x } m_ap v }
+
+## Boxed texts as source: "(0 r_eshape e_nclose \"\")", "(e_nclose \"a\")", "(\"a\" \"b\")".
+h:t_exts := { b ->
+  q := '{ x -> "\"" c_at (d_isclose x) c_at "\"" } m_ap b
+  0 = t_ally b ? "(0 r_eshape e_nclose \"\")"
+  1 = t_ally b ? "(e_nclose " c_at (d_isclose f_irst q) c_at ")"
+  "(" c_at (" " t:j_oin q) c_at ")"
+}
+
+## The network as source: (names, (process, name, direction, optional), connections).
+h:s_ource := { n ->
+  (ns, (pp, pn, pd, po), cm) := n
+  opt := "(1 = " c_at (h:i_nts 0 + po) c_at ")"
+  conn := "(" c_at (f_ormat t_ally cm) c_at " 6 r_eshape " c_at (h:n_umbers r_avel cm) c_at ")"
+  "(" c_at (h:t_exts ns) c_at ", (" c_at (h:i_nts pp) c_at ", " c_at (h:t_exts pn) c_at ", " c_at (h:i_nts pd) c_at ", " c_at opt c_at "), " c_at conn c_at ")"
+}
+
+### The macro
+
+## @ nw:n_etwork< r"...": the network the text describes, as the tables
+## nw:p_rocess and nw:c_onnect build (the notation is in this file's
+## header). Every process line comes before the connections that use
+## it. A refusal stops the compiler, naming the line: error[bad-line],
+## error[bad-name], error[no-capacity], error[bad-capacity],
+## error[bad-policy], and Networks' own (error[no-process],
+## error[no-port], error[bad-direction], error[output-taken],
+## error[duplicate-process], error[duplicate-port]).
+## takes: @ text
+## uses: parsed
+m:n_etwork< := { @ t ->
+  (ls, ks) := h:l_ines t
+  0 = t_ally ls ? "empty-network right" []R_EJECT "a network has at least one process line"
+  (n, _) := (t_ally ls) '{ (n, i) -> ((i s_elect ks, d_isclose i s_elect ls) h:a_dd n, i + 1) } p_ower (nw:e_mpty @, 1)
+  h:s_ource n
+}

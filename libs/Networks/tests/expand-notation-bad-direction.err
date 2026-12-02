@@ -1,0 +1,5 @@
+error[bad-direction]: network line 4 (dbl.IN -> gen.OUT [4]): dbl.IN is an input port: a connection starts at an output port
+ --> notation-bad-direction.xtl:5:21
+  |
+5 | n := @ nw:n_etwork< r"
+  |                     ^^

@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run notation-bad-line.xtl"
+exit_code = 1

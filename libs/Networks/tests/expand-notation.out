@@ -1,0 +1,51 @@
+#!/usr/bin/env xetal
+# Networks: the notation, n_etwork<, read when the program is compiled.
+# Run with "just run Networks notation".
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"ch:" u_se< "Check"
+# the research's order-processing network (p. 52), as text
+order := ((("gateway" "validate" "inventory" "payment" "saga" "audit"), ((20 r_eshape 1 1 1 2 2 2 3 3 3 4 4 5 5 5 5 5 5 5 5 6),
+      ("ERROR" "RESULT" "OUT" "IN" "OK" "REJECT" "IN" "UNDO" "OUT" "IN" "OUT"
+        "ORDER" "STOCK" "PAYMENT" "RESERVE" "CHARGE" "COMPENSATE" "COMPLETE"
+        "EVENT" "IN"), (20 r_eshape 1 1 2 1 2 2 1 1 2 1 2 1 1 1 2 2 2 2 2 1), (1 = (20 r_eshape 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0))),
+    (10 6 r_eshape 1 3 2 4 64 1 2 5 5 12 32 1 2 6 1 1 16 1 5 15 3 7 32 1 3 9 5
+      13 32 1 5 16 4 10 32 1 4 11 5 14 32 1 5 17 3 8 16 1 5 18 1 2 64 1 5 19 6
+      20 128 1)))
+# the same network, by the functions
+u:w_ire := { (from, to, cap) n -> (from, to, cap, cn:Block) nw:c_onnect n }
+p1 := ("gateway", "ERROR RESULT", "OUT") nw:p_rocess nw:e_mpty @
+p2 := ("validate", "IN", "OK REJECT") nw:p_rocess p1
+p3 := ("inventory", "IN UNDO", "OUT") nw:p_rocess p2
+p4 := ("payment", "IN", "OUT") nw:p_rocess p3
+p5 := ("saga", "ORDER STOCK PAYMENT", "RESERVE CHARGE COMPENSATE COMPLETE EVENT") nw:p_rocess p4
+p6 := ("audit", "IN", "") nw:p_rocess p5
+c1 := ("gateway.OUT", "validate.IN", 64) u:w_ire p6
+c2 := ("validate.OK", "saga.ORDER", 32) u:w_ire c1
+c3 := ("validate.REJECT", "gateway.ERROR", 16) u:w_ire c2
+c4 := ("saga.RESERVE", "inventory.IN", 32) u:w_ire c3
+c5 := ("inventory.OUT", "saga.STOCK", 32) u:w_ire c4
+c6 := ("saga.CHARGE", "payment.IN", 32) u:w_ire c5
+c7 := ("payment.OUT", "saga.PAYMENT", 32) u:w_ire c6
+c8 := ("saga.COMPENSATE", "inventory.UNDO", 16) u:w_ire c7
+c9 := ("saga.COMPLETE", "gateway.RESULT", 64) u:w_ire c8
+built := ("saga.EVENT", "audit.IN", 128) u:w_ire c9
+"the text gives the same processes" ch:t_est (nw:p_rocesses built) ch:i_s nw:p_rocesses order
+"the same ports" ch:t_est (nw:p_orts built) ch:i_s nw:p_orts order
+"the same directions" ch:t_est (nw:d_irections built) ch:i_s nw:d_irections order
+"the same connections" ch:t_est (nw:c_onnections built) ch:i_s nw:c_onnections order
+"the same network, whole" ch:t_est 1 ch:i_s t_ally (order m_atch built) r_eplicate 1
+"valid: nothing missing" ch:t_est 0 ch:i_s t_ally nw:p_roblems order
+"not a DAG" ch:t_est 0 ch:i_s t_ally (nw:a_cyclic? order) r_eplicate 1
+# optional ports, policies, ; between lines, comments
+small := ((("gen" "sink"), ((3 r_eshape 1 1 2), ("OUT" "ERR" "IN"), (3 r_eshape 2 2 1), (1 = (3 r_eshape 0 1 0))),
+    (1 6 r_eshape 1 1 2 3 2 2)))
+nw:l_isting small
+"ERR is optional" ch:t_est 0 1 0 ch:i_s 0 + nw:o_ptional small
+"so it may stay unconnected" ch:t_est 0 ch:i_s t_ally nw:p_roblems small
+"the policy by name" ch:t_est cn:DropOldest ch:i_s 6 s_elect f_irst nw:c_onnections small
+"every policy word" ch:t_est 1 2 3 4 ch:i_s 6 s_elect_2 nw:c_onnections ((("a" "b"), ((5 r_eshape 1 1 1 1 2), ("W" "X" "Y" "Z" "IN"), (5 r_eshape 2 2 2 2 1),
+      (1 = (5 r_eshape 0 0 0 0 0))), (4 6 r_eshape 1 1 2 5 1 1 1 2 2 5 1 2 1 3 2 5 1 3 1 4 2 5 1 4)))
+"a network of processes only" ch:t_est 0 ch:i_s t_ally nw:c_onnections (((e_nclose "lone"), ((0 r_eshape 0), (0 r_eshape e_nclose ""), (0 r_eshape 0), (1 = (0 r_eshape 0))),
+    (0 6 r_eshape 0)))
+

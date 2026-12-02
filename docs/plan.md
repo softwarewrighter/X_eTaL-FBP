@@ -95,11 +95,12 @@ step ends with the gate passing, docs updated, a detailed commit to
 | 8 | live-demo (done) | The live demo, moved ahead (asked for: a link in the README): a Rust/WebAssembly site (`site/`, after X_eTaL-libraries' site) with every library's demos runnable and editable in the browser on the bundled X_eTaL, its reference, source and types; the footer as the other live demos'; `just pages`, `serve` (port 8487), `publish` (the `gh-pages` branch). |
 | 9 | explorer-cli (done) | `libs/Explorer`: the Classical FBP Explorer (p. 71), Generate -> Transform -> Filter -> Collect with four rates and three capacities as parameters (`ex:e_xplore`), the occupancy per tick as a table and a chart (`[]S_HOW`), the scheduling trace, a summary; the acceptance as tests (deterministic, a rate or a capacity changing the trace as expected); the live demo leads with it. Found and fixed: the Scheduler called a run stuck on a tick where a component with a rate below one idled building credit; such a tick is now traced `sc:Waited` and is not stuck. |
 | 10 | xetal-bump-bcdd353 (done) | The X_eTaL pin moved to bcdd353 (ask X2 landed); done in another session. |
-| 11 | network-dsl | `n_etwork<` in a `.xtlm`: the port-level text of p. 52 (`gateway.OUT -> validate.IN [64]`) becomes the tables when the program is compiled, a misspelled process or port refused there. | Moved after the explorer (steps cannot be inserted ahead of the completed step 10). |
+| 11 | network-dsl (done) | `nw:n_etwork<` in `libs/Networks/src/Networks.xtlm`: process lines (`name: INS -> OUTS`, `?` optional) and connection lines (`a.OUT -> b.IN [64]`, `[64 dropOldest]`) in a raw string, `;` or newlines between, `#` comments; the macro builds the network with `nw:p_rocess` and `nw:c_onnect` while the program is compiled and writes the tables, so their refusals (and its own: no capacity, a bad line, name or policy) stop the compiler at the text, naming the line. The p. 52 network in the notation matches the function-built one table for table; each refusal and every expansion pinned. |
+| 12 | interface | Close Saga 1: document the interface X_eTaL-microservices should target (components, IPs, ports, connections, networks and the notation, a run and its trace), what is stable and how changes will be announced; README section; then plan Saga 2's first step in agentrail. |
 
 ### Saga 2 -- structure (planned)
 
-Starts after step 11 (the network notation) closes Saga 1. Each step
+Starts after step 12 (the interface) closes Saga 1. Each step
 is a library change or a new library with its tests, a demo and its
 page on the live demo; the gate, docs, commit, push and report as in
 Saga 1.
@@ -139,7 +140,7 @@ these libraries from another repository"): Connections now. What a
 service layer needs to build on is a network it can run: Networks
 (step 5), the Scheduler (step 6) and the standard Components (step 7)
 make the first usable foundation, the network notation (step 11) the
-convenient one, and the end of Saga 1 (after step 11) the point where the
+convenient one, and the end of Saga 1 (step 12) the point where the
 interface (components, IPs, ports, connections, networks, a run and
 its trace) is documented as the one X_eTaL-microservices should
 target. Interface changes after that are recorded in CHANGES.md and

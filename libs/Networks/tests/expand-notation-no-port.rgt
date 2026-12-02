@@ -1,0 +1,2 @@
+command = "../../../scripts/xt expand notation-no-port.xtl"
+exit_code = 1

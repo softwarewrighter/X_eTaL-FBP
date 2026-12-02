@@ -1,0 +1,17 @@
+ok: the text gives the same processes
+ok: the same ports
+ok: the same directions
+ok: the same connections
+ok: the same network, whole
+ok: valid: nothing missing
+ok: not a DAG
+.>-------------------------.
+| .>---------------------. |
+| |gen.OUT -> sink.IN [2]| |
+| '----------------------' |
+'e-------------------------'
+ok: ERR is optional
+ok: so it may stay unconnected
+ok: the policy by name
+ok: every policy word
+ok: a network of processes only

@@ -1,0 +1,10 @@
+#!/usr/bin/env xetal
+# Networks: the notation refuses a misspelled port when the program is
+# compiled: error[no-port], at the text. Run with "just run Networks notation-no-port".
+"nw:" u_se< "Networks"
+n := @ nw:n_etwork< r"
+  gen: -> OUT
+  dbl: IN -> OUT
+  gen.OUT -> dbl.IM [4]
+"
+nw:l_isting n

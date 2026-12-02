@@ -1,0 +1,5 @@
+error[bad-line]: network line 4 (gen.OUT => dbl.IN [4]): a connection is written a.PORT -> b.PORT [capacity]
+ --> notation-bad-line.xtl:5:21
+  |
+5 | n := @ nw:n_etwork< r"
+  |                     ^^

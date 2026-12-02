@@ -1,0 +1,10 @@
+#!/usr/bin/env xetal
+# Networks: the notation refuses a connection without its capacity when the program is
+# compiled: error[no-capacity], at the text. Run with "just run Networks notation-no-capacity".
+"nw:" u_se< "Networks"
+n := @ nw:n_etwork< r"
+  gen: -> OUT
+  dbl: IN -> OUT
+  gen.OUT -> dbl.IN
+"
+nw:l_isting n

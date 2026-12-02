@@ -1,0 +1,5 @@
+error[no-process]: network line 4 (gne.OUT -> dbl.IN [4]): no process is named gne, in gne.OUT
+ --> notation-no-process.xtl:5:21
+  |
+5 | n := @ nw:n_etwork< r"
+  |                     ^^
