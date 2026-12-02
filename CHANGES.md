@@ -12,6 +12,7 @@ of the pinned X_eTaL or X_eTaL-libraries.
 
 ## 2026-12-01
 
+- 12:23 `plan` Ask X1 (records and sum types) declined upstream (X_eTaL D213/TU13; its ledger's FBP1): kinds are Int codes by design, new decision F13. Kinds are declared with X_eTaL-libraries' Tags (`@ tg:e_num< "Kind: data open close"`: the constants and a name table); packets stay columns; behavior by kind is a table indexed by the code, not a chain of guards; a code is checked once, where packets enter a component. Saga 2's substreams step now starts by declaring Packets' kinds that way (a breaking change to its exports, to be called out to X_eTaL-microservices). A sum-type macro, `tg:s_um<`, is in prototype upstream; the kinds move to it once it is pinned. New probe A12 (`audit/a12-kinds.xtl`, with its expansion baseline): e_num< at the pinned commits, dispatch by indexing, the check on entry, and that a library re-exports the constants (they are private there). docs/xetal-asks.md: X1 declined; before the next pin move, X4 is still to be taken to X_eTaL's ledger. Packets', Components' and the audit's docs no longer say "until X_eTaL has records".
 - 08:17 `test` audit/a6-mutable-trace.xtl: the trace global is h:trace! (X_eTaL M6: a function changes a global only through a prefixed name; X_eTaL's lint global-assigned-in-function found it and its --fix wrote this). Same output, at this pin and after X_eTaL step 237, which makes a plain name bound in a function the function's own.
 
 ## 2026-11-30

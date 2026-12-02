@@ -93,5 +93,5 @@ close, close, data:
 Written for X_eTaL-FBP, after J. Paul Morrison's *Flow-Based
 Programming* (1994 and 2010): IPs with identity and ownership, and
 bracket IPs delimiting substreams. Kinds are Int codes and payloads
-numbers until X_eTaL has records and sum types (docs/xetal-asks.md,
-X1).
+numbers: X_eTaL's types are scalars, arrays and tuples, so a packet
+is a row of columns, not a record (docs/plan.md, F13).

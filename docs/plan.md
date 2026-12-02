@@ -45,13 +45,14 @@ operations on top of the networks defined here.
 | F2 | X_eTaL first. Everything is X_eTaL libraries (`libs/<Name>/`, laid out as X_eTaL-libraries lays its libraries out: `src/`, `tests/` with reg-rs baselines, `docs/README.md`, `demos/`, `README.md`), so a downstream repository puts `libs/*/src` on `XETAL_PATH`. Rust mechanisms (a real asynchronous runtime, sockets) belong in X_eTaL-extensions, generally reusable X_eTaL in X_eTaL-libraries; FBP-specific code, and code that X_eTaL-microservices will reuse, stays here. |
 | F3 | Simulate first: the first scheduler is deterministic, in discrete ticks on a virtual clock, a pure function from a network state to the next (the research's "functional core"): every run is repeatable, testable by a golden and replayable. Effects (printing, drawing) happen only at the edges of a program. An asynchronous runtime comes later as another backend for the same networks. |
 | F4 | A network is data: immutable tables of processes, ports and connections (source process and port, destination process and port, capacity, overflow policy), as the research's port-level multigraph (p. 52, p. 54). The adjacency matrix is derived from them for analysis (reachability, feedback loops, unreachable processes). |
-| F5 | An IP has an identity: IPs are Int ids into a packet table (payload, kind, owner, creation tick), so ownership and lifetime are explicit (Morrison: an IP is owned by exactly one process or connection at a time, and must be sent or dropped). Payloads are numbers until X_eTaL has algebraic data (ask X1). |
+| F5 | An IP has an identity: IPs are Int ids into a packet table (payload, kind, owner, creation tick), so ownership and lifetime are explicit (Morrison: an IP is owned by exactly one process or connection at a time, and must be sent or dropped). Payloads are numbers (X_eTaL has no records or sums: ask X1 was declined, see F13). |
 | F6 | A connection is a bounded FIFO with a positive capacity. Its overflow policy is explicit: block the producer (the default, backpressure), drop oldest, drop newest, or reject (the research, pp. 46-48). Persistent and rerouting connections are microservices' concern. |
 | F7 | A component is a pure step function, `(state, inputs) -> (state, outputs)`, of one type for every component, held boxed in a vector (boxes of functions work at the known-good commit, docs/audit.md), so the scheduler stays ordinary X_eTaL with no dispatch on a kind. Parameters come from initial information packets (IIPs). A composite component is a subnetwork with exported ports, flattened before it runs. |
 | F8 | Ports are named and directed. The research's bounded-connection diagram (p. 40) is the model: a producer with `OUT` and `ERR` output ports, a consumer with `IN` and `CTRL` input ports, each connection with its own capacity. Array ports (indexed ports) follow. |
 | F9 | Macros only where they solve a problem a function cannot (X_eTaL-libraries' rule): a network DSL (`n_etwork<`) that checks names and builds the tables when the program is compiled is warranted; a macro for each component is not. |
 | F10 | Missing X_eTaL features and X_eTaL bugs go in `docs/xetal-asks.md`; X_eTaL is not changed from here, and a workaround is named, not hidden. |
 | F11 | Demos teach: each shows the X_eTaL source, the tables and the intermediate arrays, as the other X_eTaL explorers do. The first is the Classical FBP Explorer (the research, p. 71): Generate -> Transform -> Filter -> Collect, with rates, capacities, packets and scheduling events visible. A browser page comes after the command-line version, and shows only what X_eTaL prints or draws. |
+| F13 | Kinds are Int codes, by design (X_eTaL D213/TU13: its types stop at scalars, arrays and tuples; ask X1 declined there 2026-11-28). Every closed set of choices (an IP's kind: data, open, close, and later control) is declared with X_eTaL-libraries' Tags, `@ tg:e_num< "Kind: data open close"`, which writes a constant per code and a name table for printing. Packets stay columns: a kind column and payload columns, never a record per IP. Behavior by kind is a table indexed by the code (`kind s_elect table`), not a chain of guards. A code is checked once, where packets enter a component; inside, it is trusted. A sum-type macro (`tg:s_um<`) is in prototype upstream; the declarations move to it once it is tested, pushed and pinned. Probe: docs/audit.md A12. |
 | F12 | Pinned upstreams: X_eTaL at `XETAL_COMMIT` (work/xetal, bin/xetal) and X_eTaL-libraries at `LIBRARIES_COMMIT` (work/libraries), both clones gitignored, moved only at a saga start or when an ask lands, in a commit of their own. |
 
 ## Acceptance tests taken from the research
@@ -105,15 +106,15 @@ Saga 1.
 
 | # | Step | What |
 | - | ---- | ---- |
-| 1 | substreams | Bracket IPs through components: `co:g_roup` (every n payloads, or by a key, between an open and a close bracket), `co:u_ngroup`, `co:c_ollate` (merge sorted streams on a key, brackets at each change of key, Morrison's Collate); brackets pass through transform, filter and copy untouched; the Packets audit covers them. Needs payload kinds through the Scheduler (an IP's kind, not only its payload, reaching a component). |
+| 1 | substreams | Kinds declared with Tags per F13 (Packets' `ip:Data`, `ip:Open`, `ip:Close` from `@ tg:e_num< "Kind: data open close"`, its name table replacing `h:k_indName`; a breaking change to Packets' exports, recorded in CHANGES.md and told to X_eTaL-microservices). Bracket IPs through components: `co:g_roup` (every n payloads, or by a key, between an open and a close bracket), `co:u_ngroup`, `co:c_ollate` (merge sorted streams on a key, brackets at each change of key, Morrison's Collate); brackets pass through transform, filter and copy untouched; the Packets audit covers them. Needs payload kinds through the Scheduler (an IP's kind, not only its payload, reaching a component). |
 | 2 | composites | Composite components: a subnetwork with exported ports (`nw:c_omposite`), flattened into the enclosing network before it runs (names qualified, `outer.inner`); a composite inside a composite; the flattened tables validated as any network. |
 | 3 | feedback | Cyclic networks run: a loop whose IPs go round until a condition holds (a counter, a retry), the p. 52 network with its feedback paths run end to end; how a loop ends (end of stream through a cycle) decided and documented. |
 | 4 | selective-receipt | A process choosing which input port to read this tick (the step function says which ports it will take from, the others wait), and control IPs on a `CTRL` port (p. 40) taking effect before data. |
 | 5 | deadlock | Deadlock analysis: from a stuck run, the wait-for graph (who waits for whom, through which full or empty connection) and its cycle; from the tables alone, the static risks (a loop of bounded connections, a merge feeding back), as a report and a drawing. |
 | 6 | array-ports | Array ports (`OUT[0..n]`): indexed ports in the notation and the tables; copy and router over an array port; load balancing across n workers as a demo. |
 
-Open for this saga: whether substreams need ask X1 (algebraic data)
-for a readable kind, or Int kinds will do; whether composites are
+Decided for this saga (2026-12-01): substreams use Int kinds (F13),
+not waiting for X1, which was declined. Open: whether composites are
 flattened by a function or by the network notation's macro.
 ### Saga 3 -- the explorer in the browser (planned)
 
@@ -146,9 +147,9 @@ called out to that repository.
 
 ## Open questions
 
-- Payload types: numbers (Floats) until ask X1 (algebraic data) lands,
-  taken as the default at step 4; boxed text as well in the meantime
-  is still open.
+- Payload types: numbers (Floats), with kinds as Int codes (F13); ask
+  X1 was declined, so this is the design, not an interim. Boxed text
+  as a payload column beside the numbers is still open.
 - Time: rates in IPs per second with a fixed tick of one second
   (taken as the default at step 3: within a second producer and
   consumer work concurrently, so a consumer takes what arrives that

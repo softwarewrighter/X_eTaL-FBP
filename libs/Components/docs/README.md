@@ -60,8 +60,8 @@ Several connections into one input port are already merged by the
 Scheduler, in the order they were made; `co:m_erge` merges several
 ports, and fairly.
 
-A batch is one payload (a number) because payloads are numbers until
-X_eTaL has algebraic data (docs/xetal-asks.md, X1); a batch carried
+A batch is one payload (a number) because payloads are numbers
+(docs/plan.md, F13); a batch carried
 as a bracketed substream (the Packets library's brackets) comes when
 the Scheduler sends bracket IPs.
 

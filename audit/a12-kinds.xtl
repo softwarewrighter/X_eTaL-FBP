@@ -1,0 +1,30 @@
+#!/usr/bin/env xetal
+# A12 (docs/plan.md F13): kinds as Int codes, declared with Tags'
+# e_num< (X_eTaL has no sum types: D213/TU13, ask X1 declined). The
+# declaration writes a constant per kind and a name table; a packet's
+# kind is a column of codes; behavior by kind is a table indexed by
+# the code, not a chain of guards; a code is checked once, where the
+# packets enter. (In a library the constants are private: a library
+# re-exports the ones its callers need, l:Open := OPEN.)
+"tg:" u_se< "Tags"
+@ tg:e_num< "Kind: data open close"
+DATA c_at OPEN c_at CLOSE
+KIND
+# a stream: a substream of two inside the data
+kinds := DATA c_at OPEN c_at DATA c_at DATA c_at CLOSE c_at DATA
+pays := 1.0 0.0 2.0 3.0 0.0 4.0
+# the names, for printing
+'{ k -> d_isclose k s_elect KIND } m_ap kinds
+# behavior by indexing: the depth change of each kind, then the depth
+step := kinds s_elect 0 1 -1
+'+ s_\ step
+# which carry a payload, by the same kind of table
+(kinds s_elect 1 0 0) r_eplicate pays
+# checked once, on entry: a code outside 1 to 3 refused
+u:e_nter := { ks ->
+  0 < '+ r_/ 0 c_at (ks < 1) | ks > t_ally KIND ? "bad-kind" []S_IGNAL @ f_ormat< "a kind is 1 to {t_ally KIND}, not {ks}"
+  ks
+}
+t_ally u:e_nter kinds
+u:c_ode := { ~t -> '{ @ -> _ := t; "none" } []T_RAP '{ e -> []R_ECOVER []E_CODE e } }
+u:c_ode u:e_nter 1 4 2
