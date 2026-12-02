@@ -1,0 +1,1 @@
+Composites (Saga 2 step 2): nw:c_omposite, nw:s_ignature, nw:i_nstance, nw:f_latten in Networks (qualified outer.inner names, nesting, connections rejoined, ports in process order, validated by nw:p_roblems); endpoints split at last dot; tests, refusals, demo run on the Scheduler; docs; ledger entry d3f96e1 (additive).

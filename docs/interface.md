@@ -202,7 +202,7 @@ agreement.
 
 ### Interface changes
 
-- COMPOSITES_COMMIT (2026-12-01): composites; added, nothing to do.
+- d3f96e1 (2026-12-01): composites; added, nothing to do.
   Networks adds `nw:c_omposite`, `nw:s_ignature`, `nw:i_nstance`,
   `nw:f_latten`. An endpoint `process.PORT` is now split at its last
   dot, so a flattened process's port is named `a.odd.OUT`; an endpoint

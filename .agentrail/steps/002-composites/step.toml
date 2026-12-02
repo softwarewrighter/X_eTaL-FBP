@@ -1,8 +1,9 @@
 number = 2
 slug = "composites"
-status = "in-progress"
+status = "completed"
 description = "Composite components: a subnetwork with exported ports (`nw:c_omposite`), fla..."
 role = "production"
 context_files = []
 created_at = "2026-12-01T19:07:42"
-commits = []
+completed_at = "2026-12-02T00:05:45"
+commits = ["d3f96e19a502a05d6a5fd540466b8619890c38bc"]
