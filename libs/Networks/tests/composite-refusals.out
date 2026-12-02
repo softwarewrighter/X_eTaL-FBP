@@ -1,0 +1,9 @@
+ok: no =
+ok: a name twice
+ok: no such port
+ok: no such process
+ok: an output exported as an input
+ok: an output connected inside
+ok: flatten a process that is not there
+ok: ports not the composite's
+ok: a legal flatten is not refused

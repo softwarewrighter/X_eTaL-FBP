@@ -1,0 +1,44 @@
+#!/usr/bin/env xetal
+# Composite components: a "clean" stage (square, then keep the odd) is a
+# subnetwork exporting IN and OUT. A pipeline uses it twice, as two
+# processes standing for it; flattened, their processes take their
+# places, named a.square, a.odd, b.square, b.odd. Then the two stages
+# become one composite, "twice", inside a third network: a composite
+# inside a composite, flattened to twice.a.square and so on. Both run
+# on the Scheduler with the standard components and give the same.
+# Run with "just demo Networks composites".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+clean := ((("square" "odd"), ((4 r_eshape 1 1 2 2), ("IN" "OUT" "IN" "OUT"), (4 r_eshape 1 2 1 2),
+      (1 = (4 r_eshape 0 0 0 0))), (1 6 r_eshape 1 2 2 3 2 1)))
+stage := nw:c_omposite (clean, "IN=square.IN", "OUT=odd.OUT")
+pipeline := ((("gen" "a" "b" "sink"), ((6 r_eshape 1 2 2 3 3 4), ("OUT" "IN" "OUT" "IN" "OUT" "IN"),
+      (6 r_eshape 2 1 2 1 2 1), (1 = (6 r_eshape 0 0 0 0 0 0))), (3 6 r_eshape 1 1 2 2 3 1 2 3 3 4 3 1 3 5 4 6 3 1)))
+flat := ((e_nclose ("a", stage)) c_at e_nclose ("b", stage)) nw:f_latten pipeline
+_ := p_rint! "flattened:"
+_ := '{ b -> p_rint! d_isclose b } m_ap nw:l_isting flat
+_ := p_rint! ("problems: " c_at (f_ormat (t_ally nw:p_roblems flat)))
+# the steps, in the flattened process order
+u:s_quare := { @ -> co:t_ransform '{ v -> v * v } }
+u:o_dd := { @ -> co:f_ilter '{ v -> 1 = (f_loor 0.0 + v) m_od 2 } }
+u:s_teps := { @ -> (e_nclose co:g_enerate (1.0, 1.0, 5, 2.0)) c_at (e_nclose u:s_quare @) c_at (e_nclose u:o_dd @) c_at (e_nclose u:s_quare @) c_at (e_nclose u:o_dd @) c_at e_nclose co:c_ollect @ }
+fs := u:s_teps @
+r := 50 sc:r_un sc:s_tart (flat, fs, co:f_resh fs)
+_ := p_rint! sc:s_tatus r
+_ := p_rint! ("1 to 5, cleaned twice: " c_at (f_ormat (d_isclose 6 s_elect sc:s_tates r)))
+# the two stages as one composite, used in another network
+two := ((("a" "b"), ((4 r_eshape 1 1 2 2), ("IN" "OUT" "IN" "OUT"), (4 r_eshape 1 2 1 2),
+      (1 = (4 r_eshape 0 0 0 0))), (1 6 r_eshape 1 2 2 3 3 1)))
+twice := nw:c_omposite (((e_nclose ("a", stage)) c_at e_nclose ("b", stage)) nw:f_latten two, "IN=a.square.IN", "OUT=b.odd.OUT")
+outer := ((("gen" "twice" "sink"), ((4 r_eshape 1 2 2 3), ("OUT" "IN" "OUT" "IN"), (4 r_eshape 2 1 2 1),
+      (1 = (4 r_eshape 0 0 0 0))), (2 6 r_eshape 1 1 2 2 3 1 2 3 3 4 3 1)))
+nested := (e_nclose ("twice", twice)) nw:f_latten outer
+_ := p_rint! "nested, flattened:"
+_ := '{ b -> p_rint! d_isclose b } m_ap nw:l_isting nested
+gs := u:s_teps @
+q := 50 sc:r_un sc:s_tart (nested, gs, co:f_resh gs)
+_ := p_rint! sc:s_tatus q
+_ := p_rint! ("the same: " c_at (f_ormat (d_isclose 6 s_elect sc:s_tates q)))
+_ := p_rint! ("IPs accounted for: " c_at (f_ormat ((0 = t_ally sc:a_udit r) & 0 = t_ally sc:a_udit q)))
+

@@ -1,0 +1,9 @@
+error[bad-composite]: process a's ports are not the ones its composite exports: IN OUT
+   --> ../src/Networks.xtl:245:90
+    |
+245 |   bad | n_ot (mine s_elect pd) m_atch (1 + 0 m_ax ex m_in t_ally en) s_elect 0 c_at ed ? "bad-composite" []S_IGNAL (@ f_ormat< "process {name}'s ports are not the ones its composite exports: ") c_at " " t:j_oin en
+    |                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ::: composite-refusals.xtl:24:2
+    |
+ 24 | (e_nclose ("a", st)) nw:f_latten top
+    |  ----------------------------------- called from the program here

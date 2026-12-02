@@ -75,6 +75,34 @@ Also refused: `no-process`, `bad-direction`, `bad-capacity`,
 capacities are numbers in the text; a network whose capacities are
 computed (the Explorer's) is built with the functions.
 
+## Composites
+
+A composite component is a subnetwork with exported ports: from
+outside it is one process, inside it is a network. Make it with
+`nw:c_omposite`, naming which inner ports it exports and under what
+names; place it in a network as a process with those ports (by
+`nw:i_nstance`, or by a process line in the notation); then, before
+the network runs, `nw:f_latten` replaces each such process with the
+composite's processes:
+
+```
+stage := nw:c_omposite (@ nw:n_etwork< r"square: IN -> OUT; odd: IN -> OUT; square.OUT -> odd.IN [2]", "IN=square.IN", "OUT=odd.OUT")
+flat := ((e_nclose ("a", stage)) c_at e_nclose ("b", stage)) nw:f_latten pipeline
+```
+
+- The inner processes take the instance's place in the process order,
+  named `a.square`, `a.odd`; give the Scheduler their step functions
+  in that order.
+- A connection to the instance's port `a.IN` now ends at the inner
+  port it exports, `a.square.IN`; the composite's own connections are
+  kept, with their capacities and policies.
+- The result is the same three tables as any network: validate it
+  with `nw:p_roblems` (an inner port neither connected nor exported
+  shows up as `a.square.LOG is not connected`), connect to it further
+  (`"a.odd.OUT"`: a port's name follows the last dot), analyze it.
+- A composite inside a composite: flatten the inner network first and
+  make the composite of the result; names nest, `twice.a.square`.
+
 ## Functions
 
 | Function | What |
@@ -94,6 +122,10 @@ computed (the Explorer's) is built with the functions.
 | `nw:a_cyclic? n` | whether no process is on a feedback loop |
 | `nw:s_ources n`, `nw:s_inks n` | the processes no connection feeds; those that feed none |
 | `p nw:r_eachable n` | whether IPs from process p can reach each process |
+| `nw:c_omposite (sub, ins, outs)` | a composite: the network sub with the ports it exports, ins and outs words `NAME=process.PORT` |
+| `nw:s_ignature c` | the composite's ports as `(ins, outs)` texts, `("IN", "OUT")` |
+| `(name, c) nw:i_nstance n` | n with a process standing for the composite c |
+| `comps nw:f_latten n` | n with each process standing for a composite replaced by its processes; comps a box of `(name, composite)` pairs |
 
 The inferred types are pinned in `../tests/types.out`. Where they
 show `Never` for a part of the network that only passes through, that
@@ -107,7 +139,10 @@ written `process.PORT` (`bad-endpoint`), naming no process or no port
 (`no-process`, `no-port`), a connection the wrong way round
 (`bad-direction`), a capacity below 1 (`bad-capacity`), a policy not 1
 to 4 (`bad-policy`), an output port already connected
-(`output-taken`).
+(`output-taken`). In composites: an export not written
+`NAME=process.PORT` (`bad-export`), an output exported that is already
+connected inside (`output-taken`), flattening a process whose ports
+are not its composite's (`bad-composite`).
 
 ## Examples
 
@@ -143,6 +178,9 @@ error[no-port]: there is no port a.ERR
   same network without its audit process, and what validation finds.
 - [`demos/notation.xtl`](../demos/notation.xtl): the order-processing
   network written in the notation, then analyzed.
+- [`demos/composites.xtl`](../demos/composites.xtl): a two-process
+  stage used twice in a pipeline, then the two stages as one composite
+  inside another network; flattened and run on the Scheduler.
 
 ## Provenance
 

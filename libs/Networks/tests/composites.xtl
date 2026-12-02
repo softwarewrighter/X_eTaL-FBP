@@ -1,0 +1,56 @@
+#!/usr/bin/env xetal
+# Networks: composite components. A subnetwork with exported ports,
+# placed in a network as a process standing for it, then flattened:
+# its processes take the process's place, named outer.inner, the
+# connections to its ports joined to the inner ports it exports. Two
+# instances of one composite; a composite inside a composite; the
+# flattened tables validated as any network's.
+# Run with "just run Networks composites".
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"ch:" u_se< "Check"
+stage := @ nw:n_etwork< r"square: IN -> OUT; odd: IN -> OUT; square.OUT -> odd.IN [2]"
+st := nw:c_omposite (stage, "IN=square.IN", "OUT=odd.OUT")
+(si, so) := nw:s_ignature st
+"its inputs" ch:t_est "IN" ch:i_s si
+"its outputs" ch:t_est "OUT" ch:i_s so
+# two instances, one declared by nw:i_nstance, one by a process line
+t0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+t1 := ("a", st) nw:i_nstance t0
+t2 := @ nw:n_etwork< r"
+gen: -> OUT
+a: IN -> OUT
+b: IN -> OUT
+sink: IN ->
+gen.OUT -> a.IN [3]
+a.OUT -> b.IN [3]
+b.OUT -> sink.IN [3]
+"
+"an instance is a process with the composite's ports" ch:t_est 1 ch:i_s (nw:p_orts t1) m_atch 3 t_ake nw:p_orts t2
+f := ((e_nclose ("a", st)) c_at e_nclose ("b", st)) nw:f_latten t2
+nw:p_rocesses f
+nw:p_orts f
+nw:l_isting f
+"complete" ch:t_est 0 ch:i_s t_ally nw:p_roblems f
+"still acyclic, one source, one sink" ch:t_est 1 1 6 ch:i_s (nw:a_cyclic? f) c_at (nw:s_ources f) c_at nw:s_inks f
+"the inner connection keeps its capacity" ch:t_est 2 ch:i_s f_irst ((1 s_elect_2 nw:c_onnections f) = 2) r_eplicate 5 s_elect_2 nw:c_onnections f
+# a composite inside a composite: the two stages, flattened, exported
+two := @ nw:n_etwork< r"a: IN -> OUT; b: IN -> OUT; a.OUT -> b.IN [3]"
+both := nw:c_omposite (((e_nclose ("a", st)) c_at e_nclose ("b", st)) nw:f_latten two, "IN=a.square.IN", "OUT=b.odd.OUT")
+outer := @ nw:n_etwork< r"gen: -> OUT; twice: IN -> OUT; sink: IN ->; gen.OUT -> twice.IN [3]; twice.OUT -> sink.IN [3]"
+g := (e_nclose ("twice", both)) nw:f_latten outer
+nw:p_rocesses g
+nw:l_isting g
+"nested: complete" ch:t_est 0 ch:i_s t_ally nw:p_roblems g
+"the same processes, one level deeper" ch:t_est 6 ch:i_s t_ally nw:p_rocesses g
+"the same shape: five connections" ch:t_est 5 ch:i_s t_ally nw:c_onnections g
+# a flattened network is connected further like any other
+h0 := @ nw:n_etwork< r"gen: -> OUT; a: IN -> OUT; gen.OUT -> a.IN [3]"
+h1 := (e_nclose ("a", st)) nw:f_latten h0
+h2 := ("sink", "IN", "") nw:p_rocess h1
+h := ("a.odd.OUT", "sink.IN", 3, cn:Block) nw:c_onnect h2
+nw:l_isting h
+# validated as any network: an inner port left unconnected, unexported
+loose := @ nw:n_etwork< r"square: IN -> OUT LOG; odd: IN -> OUT; square.OUT -> odd.IN [2]"
+lc := nw:c_omposite (loose, "IN=square.IN", "OUT=odd.OUT")
+nw:p_roblems (e_nclose ("a", lc)) nw:f_latten t2

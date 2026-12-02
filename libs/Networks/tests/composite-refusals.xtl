@@ -1,0 +1,24 @@
+#!/usr/bin/env xetal
+# Networks: what is refused in composites, each by its error code: an
+# export not written NAME=process.PORT, a name exported twice, an
+# inner port that is not there or faces the wrong way, an output
+# already connected inside; flattening a process that is not there,
+# or one whose ports are not its composite's.
+# Run with "just run Networks composite-refusals".
+"nw:" u_se< "Networks"
+"ch:" u_se< "Check"
+u:c_ode := { ~t -> '{ @ -> _ := t; "none" } []T_RAP '{ e -> []R_ECOVER []E_CODE e } }
+u:n_ames := { (_, n, _, _) -> n }
+stage := @ nw:n_etwork< r"square: IN -> OUT; odd: IN -> OUT; square.OUT -> odd.IN [2]"
+"no =" ch:t_est "bad-export" ch:i_s u:c_ode t_ally u:n_ames nw:c_omposite (stage, "square.IN", "OUT=odd.OUT")
+"a name twice" ch:t_est "duplicate-port" ch:i_s u:c_ode t_ally u:n_ames nw:c_omposite (stage, "IN=square.IN", "IN=odd.OUT")
+"no such port" ch:t_est "no-port" ch:i_s u:c_ode t_ally u:n_ames nw:c_omposite (stage, "IN=square.DATA", "OUT=odd.OUT")
+"no such process" ch:t_est "no-process" ch:i_s u:c_ode t_ally u:n_ames nw:c_omposite (stage, "IN=cube.IN", "OUT=odd.OUT")
+"an output exported as an input" ch:t_est "bad-direction" ch:i_s u:c_ode t_ally u:n_ames nw:c_omposite (stage, "IN=odd.OUT", "")
+"an output connected inside" ch:t_est "output-taken" ch:i_s u:c_ode t_ally u:n_ames nw:c_omposite (stage, "IN=square.IN", "OUT=square.OUT")
+st := nw:c_omposite (stage, "IN=square.IN", "OUT=odd.OUT")
+top := @ nw:n_etwork< r"gen: -> OUT; a: IN -> RESULT; gen.OUT -> a.IN [3]"
+"flatten a process that is not there" ch:t_est "no-process" ch:i_s u:c_ode t_ally nw:p_rocesses (e_nclose ("z", st)) nw:f_latten top
+"ports not the composite's" ch:t_est "bad-composite" ch:i_s u:c_ode t_ally nw:p_rocesses (e_nclose ("a", st)) nw:f_latten top
+"a legal flatten is not refused" ch:t_est "none" ch:i_s u:c_ode t_ally nw:p_rocesses (e_nclose ("gen", nw:c_omposite (@ nw:n_etwork< r"g: -> OUT", "", "OUT=g.OUT"))) nw:f_latten top
+(e_nclose ("a", st)) nw:f_latten top

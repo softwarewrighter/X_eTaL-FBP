@@ -1,6 +1,6 @@
 number = 2
 slug = "composites"
-status = "pending"
+status = "in-progress"
 description = "Composite components: a subnetwork with exported ports (`nw:c_omposite`), fla..."
 role = "production"
 context_files = []

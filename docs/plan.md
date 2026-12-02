@@ -109,7 +109,7 @@ Saga 1.
 | # | Step | What |
 | - | ---- | ---- |
 | 1 | substreams (done) | Kinds declared with Tags per F13 (Packets' `ip:Data`, `ip:Open`, `ip:Close` from `@ tg:e_num< "Kind: data open close"`, its name table replacing `h:k_indName`; a breaking change to Packets' exports, recorded in CHANGES.md and listed in docs/interface.md's ledger for X_eTaL-microservices to read). Bracket IPs through components: `co:g_roup` (every n payloads, or by a key, between an open and a close bracket), `co:u_ngroup`, `co:c_ollate` (merge sorted streams on a key, brackets at each change of key, Morrison's Collate); brackets pass through transform, filter and copy untouched; the Packets audit covers them. Needs payload kinds through the Scheduler (an IP's kind, not only its payload, reaching a component). |
-| 2 | composites | Composite components: a subnetwork with exported ports (`nw:c_omposite`), flattened into the enclosing network before it runs (names qualified, `outer.inner`); a composite inside a composite; the flattened tables validated as any network. |
+| 2 | composites (done) | Composite components: a subnetwork with exported ports (`nw:c_omposite`), flattened into the enclosing network before it runs (names qualified, `outer.inner`); a composite inside a composite; the flattened tables validated as any network. |
 | 3 | feedback | Cyclic networks run: a loop whose IPs go round until a condition holds (a counter, a retry), the p. 52 network with its feedback paths run end to end; how a loop ends (end of stream through a cycle) decided and documented. |
 | 4 | selective-receipt | A process choosing which input port to read this tick (the step function says which ports it will take from, the others wait), and control IPs on a `CTRL` port (p. 40) taking effect before data. |
 | 5 | deadlock | Deadlock analysis: from a stuck run, the wait-for graph (who waits for whom, through which full or empty connection) and its cycle; from the tables alone, the static risks (a loop of bounded connections, a merge feeding back), as a report and a drawing. |
@@ -125,8 +125,11 @@ in step 1: Packets' kinds from `tg:e_num<` (`ip:Kinds` the names,
 `ip:c_reate`); the Scheduler's stream steps; Components' `co:g_roup`,
 `co:g_roupBy`, `co:u_ngroup`, `co:c_ollate`, `co:k_eep`; a Collate
 demo. Not done there: a group closes when the next group's first
-payload arrives or the input ends, not at its n-th payload. Open: whether composites are
-flattened by a function or by the network notation's macro.
+payload arrives or the input ends, not at its n-th payload. Composites (step 2) are flattened by
+a function, `nw:f_latten`, not the notation's macro: an instance is an
+ordinary process line, so the notation needs nothing new, and the
+network stays the three tables. Steps for a flattened network are
+given in its process order, by hand.
 ### Saga 3 -- the explorer in the browser (planned)
 
 The live site exists from step 8 (every library's demos run in the

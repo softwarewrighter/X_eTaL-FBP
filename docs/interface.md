@@ -87,6 +87,7 @@ Building, by functions or by text, gives the same tables:
 | `nw:p_rocesses`, `nw:p_rocessNumber`, `nw:p_orts`, `nw:p_ortProcesses`, `nw:d_irections`, `nw:o_ptional`, `nw:c_onnections`, `nw:l_isting` | reading |
 | `nw:p_roblems` | what keeps it from running: unconnected required ports, isolated processes |
 | `nw:a_djacency`, `nw:l_oops`, `nw:a_cyclic?`, `nw:s_ources`, `nw:s_inks`, `nw:r_eachable` | analysis |
+| `nw:c_omposite (sub, ins, outs)`, `nw:s_ignature`, `(name, c) nw:i_nstance n`, `comps nw:f_latten n` | composites: a subnetwork exporting ports `NAME=process.PORT`; a process standing for it; flattened into the tables before a run, its processes named `name.inner` in its place |
 
 The notation, a line each (or `;` between), `#` comments:
 
@@ -101,9 +102,10 @@ twice or a connection the wrong way round stops the compiler at the
 text, naming the line. Capacities in the text are numbers; a network
 with computed ones is built with the functions.
 
-Saga 2 adds composite components (a subnetwork with exported ports,
-flattened into these tables) and array ports; both add to the tables,
-they do not change the columns above.
+A composite's flattened processes are named `outer.inner`, and an
+endpoint's port is what follows its last dot (`"a.odd.OUT"`); a name
+given to `nw:p_rocess` still has no dot. Saga 2 adds array ports; they
+add to the tables, they do not change the columns above.
 
 ## The Scheduler (`sc:`): stable
 
@@ -200,6 +202,11 @@ agreement.
 
 ### Interface changes
 
+- COMPOSITES_COMMIT (2026-12-01): composites; added, nothing to do.
+  Networks adds `nw:c_omposite`, `nw:s_ignature`, `nw:i_nstance`,
+  `nw:f_latten`. An endpoint `process.PORT` is now split at its last
+  dot, so a flattened process's port is named `a.odd.OUT`; an endpoint
+  with no dot is still `error[bad-endpoint]`.
 - 29998ad (2026-12-01): substreams; added, nothing to do. Packets declares its kinds
   with Tags' `e_num<` (codes and names unchanged; new `ip:Kinds`,
   `ip:s_how`) and so imports X_eTaL-libraries' Tags; `ip:c_reate`

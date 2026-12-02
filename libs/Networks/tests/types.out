@@ -18,3 +18,7 @@ l:a_cyclic? : (Any b, Truthy c) => (a, b, Int) -> c
 l:s_ources : Any b => (a, b, Int) -> Int
 l:s_inks : Any b => (a, b, Int) -> Int
 l:r_eachable : (Any b, Truthy c) => Int -> (a, b, Int) -> c
+l:c_omposite : ((Box Char, (Int, Box Char, Int, Never), Int), Char, Char) -> ((Box Char, (Int, Box Char, Int, Never), Int), Box Char, Int, Int)
+l:s_ignature : (Any a, Any b) => (a, Box Char, b, Int) -> (Char, Char)
+l:i_nstance : (Any a, Any b) => (Char, (a, Box Char, b, Int)) -> (Box Char, (Int, Box Char, Int, Int), Never) -> (Box Char, (Int, Box Char, Int, Int), Never)
+l:f_latten : Num a => Box (Char, ((Box Char, (Int, Box Char, a, b), Int), Box Char, Int, a)) -> (Box Char, (Int, Box Char, a, b), Int) -> (Box Char, (Int, Box Char, a, b), Int)

@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run composites.xtl"
+exit_code = 0

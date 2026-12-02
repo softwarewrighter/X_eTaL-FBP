@@ -1,0 +1,18 @@
+flattened:
+gen.OUT -> a.square.IN [3]
+a.odd.OUT -> b.square.IN [3]
+b.odd.OUT -> sink.IN [3]
+a.square.OUT -> a.odd.IN [2]
+b.square.OUT -> b.odd.IN [2]
+problems: 0
+finished at tick 3
+1 to 5, cleaned twice: 1.0 81.0 625.0
+nested, flattened:
+gen.OUT -> twice.a.square.IN [3]
+twice.b.odd.OUT -> sink.IN [3]
+twice.a.odd.OUT -> twice.b.square.IN [3]
+twice.a.square.OUT -> twice.a.odd.IN [2]
+twice.b.square.OUT -> twice.b.odd.IN [2]
+finished at tick 3
+the same: 1.0 81.0 625.0
+IPs accounted for: 1

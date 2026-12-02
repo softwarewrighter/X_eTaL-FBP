@@ -61,13 +61,16 @@ l:p_rocess := { (name, ins, outs) (ns, (pp, pn, pd, po), cm) ->
   ((ns c_at e_nclose name), (pp c_at (t_ally bare) r_eshape 1 + t_ally ns, pn c_at bare, pd c_at ds, po c_at opt), cm)
 }
 
-## The port named by "process.PORT", which must have direction dir.
+## The port named by "process.PORT", which must have direction dir. The
+## port's name is what follows the last dot, so a process of a
+## flattened composite is named too: "stage.square.IN".
 h:e_ndpoint := { (s, dir) (ns, (pp, pn, pd, _), _) ->
   dots := w_here s = f_irst "."
-  1 != t_ally dots ? "bad-endpoint" []S_IGNAL @ f_ormat< "write process.PORT, not {s}"
-  k := ns i_ndexOf e_nclose (f_irst dots - 1) t_ake s
-  k > t_ally ns ? "no-process" []S_IGNAL @ f_ormat< "no process is named {(f_irst dots - 1) t_ake s}, in {s}"
-  hits := w_here (pp = k) & '{ b -> (d_isclose b) m_atch (f_irst dots) d_rop s } e_ach pn
+  0 = t_ally dots ? "bad-endpoint" []S_IGNAL @ f_ormat< "write process.PORT, not {s}"
+  d := f_irst -1 t_ake dots
+  k := ns i_ndexOf e_nclose (d - 1) t_ake s
+  k > t_ally ns ? "no-process" []S_IGNAL @ f_ormat< "no process is named {(d - 1) t_ake s}, in {s}"
+  hits := w_here (pp = k) & '{ b -> (d_isclose b) m_atch d d_rop s } e_ach pn
   0 = t_ally hits ? "no-port" []S_IGNAL @ f_ormat< "there is no port {s}"
   i := f_irst hits
   (dir = l:Out) & l:In = i s_elect pd ? "bad-direction" []S_IGNAL @ f_ormat< "{s} is an input port: a connection starts at an output port"
@@ -179,3 +182,96 @@ l:s_inks := { n -> w_here 0 = g:o_utDegree l:a_djacency n }
 ## p nw:r_eachable n: whether IPs from process p can reach each
 ## process through one or more connections.
 l:r_eachable := { p n -> p s_elect g:r_each l:a_djacency n }
+
+### Composites
+
+## One export word, "NAME=process.PORT", as (NAME, process.PORT).
+h:e_xport := { w ->
+  e := w_here w = f_irst "="
+  1 != t_ally e ? "bad-export" []S_IGNAL @ f_ormat< "an exported port is written NAME=process.PORT, not {w}"
+  ((f_irst e - 1) t_ake w, (f_irst e) d_rop w)
+}
+
+## (sub, ins, outs) nw:c_omposite: a composite component, the network
+## sub with the ports it exports: ins and outs words NAME=process.PORT
+## ("IN=split.IN"), each naming one of sub's input (output) ports as
+## the composite's port NAME. Refused: an export not so written
+## (error[bad-export]), a name used twice (error[duplicate-port]) or
+## not a name (error[bad-name]), the endpoint's own refusals
+## (error[no-process], error[no-port], error[bad-direction]), an output
+## already connected inside (error[output-taken]). The composite is
+## (sub, names, ports, directions), the ports numbered in sub.
+l:c_omposite := { (sub, ins, outs) ->
+  ws := (t:w_ords ins) c_at t:w_ords outs
+  ds := ((t_ally t:w_ords ins) r_eshape l:In) c_at (t_ally t:w_ords outs) r_eshape l:Out
+  ps := '{ w -> h:e_xport d_isclose w } m_ap ws
+  names := '{ b -> (nm, _) := d_isclose b; nm } m_ap ps
+  0 < '+ r_/ 0 c_at '{ b -> h:b_adName? d_isclose b } e_ach names ? "bad-name" []S_IGNAL "an exported port's name is not empty and has no dot or blank"
+  (t_ally names) != t_ally u_nique names ? "duplicate-port" []S_IGNAL "a composite exports a name twice: " c_at " " t:j_oin names
+  ids := '{ j -> (_, at) := d_isclose j s_elect ps; (at, j s_elect ds) h:e_ndpoint sub } e_ach r_ange t_ally ps
+  (_, _, cm) := sub
+  taken := (ds = l:Out) & ids m_ember? 2 s_elect_2 cm
+  0 < '+ r_/ 0 c_at taken ? "output-taken" []S_IGNAL @ f_ormat< "an exported output already feeds a connection inside: {d_isclose f_irst taken r_eplicate ws}"
+  (sub, names, ids, ds)
+}
+
+## nw:s_ignature composite: its ports as (ins, outs), the words a
+## process standing for it is declared with ("IN" "OUT").
+l:s_ignature := { (_, names, _, ds) ->
+  w := { d -> " " t:j_oin (ds = d) r_eplicate names }
+  ((w)_ l:In, (w)_ l:Out)
+}
+
+## (name, composite) nw:i_nstance n: n with a process standing for the
+## composite, its ports the composite's; nw:f_latten replaces it with
+## the composite's processes before the network runs.
+l:i_nstance := { (name, c) n ->
+  (ins, outs) := l:s_ignature c
+  (name, ins, outs) l:p_rocess n
+}
+
+## (name, composite) h:f_lattenOne n: the process name replaced by the
+## composite's processes, named name.inner, in its place; its
+## connections joined to the inner ports it exports. The ports are
+## kept in process order (a stable sort), the connections renumbered.
+h:f_lattenOne := { (name, (sub, en, ep, ed)) n ->
+  (ns, (pp, pn, pd, po), cm) := n
+  k := ns i_ndexOf e_nclose name
+  k > t_ally ns ? "no-process" []S_IGNAL @ f_ormat< "no process is named {name}, to flatten"
+  (sns, (spp, spn, spd, spo), scm) := sub
+  mine := w_here pp = k
+  ex := en i_ndexOf mine s_elect pn
+  bad := ((t_ally mine) != t_ally en) | 0 < '+ r_/ 0 c_at ex > t_ally en
+  bad | n_ot (mine s_elect pd) m_atch (1 + 0 m_ax ex m_in t_ally en) s_elect 0 c_at ed ? "bad-composite" []S_IGNAL (@ f_ormat< "process {name}'s ports are not the ones its composite exports: ") c_at " " t:j_oin en
+  m := t_ally sns
+  keep := w_here pp != k
+  np := t_ally keep
+  pmap := (((t_ally pp) r_eshape 0) a_mend (keep, r_ange np)) a_mend (mine, np + ex s_elect ep)
+  kp := keep s_elect pp
+  pp2 := (kp + (m - 1) * kp > k) c_at spp + k - 1
+  fp := ((2 s_elect_2 cm) s_elect pmap) c_at np + 2 s_elect_2 scm
+  tp := ((4 s_elect_2 cm) s_elect pmap) c_at np + 4 s_elect_2 scm
+  caps := (5 s_elect_2 cm) c_at 5 s_elect_2 scm
+  pols := (6 s_elect_2 cm) c_at 6 s_elect_2 scm
+  o := g_rade pp2
+  at := g_rade o
+  (fp2, tp2) := (fp s_elect at, tp s_elect at)
+  pp3 := o s_elect pp2
+  cm2 := 2 1 t_ranspose (6 c_at t_ally fp) r_eshape (fp2 s_elect pp3) c_at fp2 c_at (tp2 s_elect pp3) c_at tp2 c_at caps c_at pols
+  qn := '{ x -> name c_at "." c_at d_isclose x } m_ap sns
+  (((k - 1) t_ake ns) c_at qn c_at k d_rop ns, (pp3, o s_elect (keep s_elect pn) c_at spn, o s_elect (keep s_elect pd) c_at spd, o s_elect (keep s_elect po) c_at spo), cm2)
+}
+
+## comps nw:f_latten n: n with each process standing for a composite
+## (comps a box of (name, composite) pairs) replaced by the composite's
+## processes, in its place in the process order, named name.inner (a
+## composite made of a flattened network nests: outer.mid.inner); the
+## connections to its ports joined to the inner ports it exports, its
+## own connections kept. The tables are those of any network: validate
+## them with nw:p_roblems. A process that is not there is
+## error[no-process]; one whose ports are not its composite's
+## error[bad-composite].
+l:f_latten := { comps n ->
+  (r, _) := (t_ally comps) '{ (m, i) -> ((d_isclose i s_elect comps) h:f_lattenOne m, i + 1) } p_ower (n, 1)
+  r
+}

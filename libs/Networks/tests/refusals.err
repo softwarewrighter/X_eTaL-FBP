@@ -1,7 +1,7 @@
 error[no-port]: there is no port a.ERR
-  --> ../src/Networks.xtl:71:21
+  --> ../src/Networks.xtl:74:21
    |
-71 |   0 = t_ally hits ? "no-port" []S_IGNAL @ f_ormat< "there is no port {s}"
+74 |   0 = t_ally hits ? "no-port" []S_IGNAL @ f_ormat< "there is no port {s}"
    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   ::: refusals.xtl:23:1
    |
