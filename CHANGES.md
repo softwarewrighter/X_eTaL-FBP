@@ -10,6 +10,10 @@ documentation, `plan` saga planning and reordering, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a move
 of the pinned X_eTaL or X_eTaL-libraries.
 
+## 2026-12-02
+
+- 18:12 `docs` CLAUDE.md: no compiler or clippy warnings before any commit or push (the user): fast checks before a commit and slow ones nightly, a test failure may be fixed forward, but `cargo build --all-targets` with no warnings and `cargo clippy --all-targets --all-features -- -D warnings` in every Rust workspace a change touches are never deferred; a warning is fixed, never silenced, and a new Rust release's warnings are fixed first.
+
 ## 2026-12-01
 
 - 21:25 `chore` Complete step 2 (composites) of Saga 2; docs/interface.md's ledger entry names its commit, d3f96e1.
