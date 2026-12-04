@@ -10,6 +10,10 @@ documentation, `plan` saga planning and reordering, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a move
 of the pinned X_eTaL or X_eTaL-libraries.
 
+## 2026-12-04
+
+- 12:26 `fix` scripts/check-warnings.sh: with no scripts/check-warnings.skip, macOS's bash 3.2 stopped on the empty skip list under `set -u` ("skip[@]: unbound variable"), so `just warnings` failed before checking anything; the list is now expanded only when it has items. `just warnings`: the site has no warnings (rustc 1.100.1).
+
 ## 2026-12-03
 
 - 10:15 `chore` Complete step 3 (feedback) of Saga 2; docs/interface.md's ledger entry names its commit, 1807aee (rebased onto the toolchain pin; it was 0054494 before).
