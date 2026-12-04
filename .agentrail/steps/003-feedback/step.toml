@@ -1,8 +1,9 @@
 number = 3
 slug = "feedback"
-status = "in-progress"
+status = "completed"
 description = "Cyclic networks run: a loop whose IPs go round until a condition holds (a cou..."
 role = "production"
 context_files = []
 created_at = "2026-12-01T19:07:42"
-commits = []
+completed_at = "2026-12-03T16:12:24"
+commits = ["1807aee7a08da9cc9dd0bd138bae987940991aac"]

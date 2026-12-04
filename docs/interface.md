@@ -208,7 +208,7 @@ agreement.
 
 ### Interface changes
 
-- FEEDBACK_COMMIT (2026-12-03): feedback loops run; a change of
+- 1807aee (2026-12-03): feedback loops run; a change of
   behavior, nothing to do for a component. A drained loop now closes
   and finishes (an empty loop with no source finishes at tick 2, where
   it was stuck at tick 1); a run is called stuck one tick later when a

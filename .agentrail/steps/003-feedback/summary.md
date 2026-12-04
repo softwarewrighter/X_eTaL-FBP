@@ -1,0 +1,1 @@
+Feedback (Saga 2 step 3): loops end by quiescence (F15) in the Scheduler, grace tick before stuck; feedback tests (halving, retry counter), stuck test rewritten, p.52 order network demo end to end; docs; ledger 0054494 (behavior change).
