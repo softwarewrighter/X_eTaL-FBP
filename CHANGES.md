@@ -10,6 +10,10 @@ documentation, `plan` saga planning and reordering, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a move
 of the pinned X_eTaL or X_eTaL-libraries.
 
+## 2026-12-03
+
+- 10:10 `lib` Interface change: feedback loops run (Saga 2 step 3); a change of behavior, nothing to do for a component (docs/interface.md, ledger). Scheduler: a loop ends by quiescence (F15): after a tick that moved nothing, with every connection empty and nothing held, an input port fed from its process's own loop counts as closed, so the loop's processes finish and the closing spreads; that tick is a grace tick before a run is called stuck. An empty loop with no source now finishes at tick 2 (it was stuck at tick 1). `sc:r_eport` names an unfinished source as such. Tests: feedback (payloads halved round a loop until below 10; retried three times by a counter in the payload; the loop closes after the source finishes; every IP accounted for); stuck (the empty loop finishes; a loop fed by a source that never finishes is stuck at tick 4; the full connection as before). Demo: the research's order-processing network (p. 52) run end to end, a client sending nine orders: two rejected, three payments failed and compensated, four completed, 21 events audited. Reviewed baselines: Scheduler's and Explorer's inferred types (the run's internal layout), a refusal's line number, the stuck report's wording. Docs: the Scheduler pages (loops), README, docs/interface.md, docs/plan.md (F15, step 3 done).
+
 ## 2026-12-02
 
 - 19:18 `build` Rust pinned at 1.100.1 in rust-toolchain.toml (with rustfmt, clippy and the wasm32 target; the user, as in X_eTaL), so every machine and agent builds and lints with one version. `just warnings` (scripts/check-warnings.sh) runs the two never-deferred checks, a warning-free `cargo build --all-targets` and `cargo clippy --all-targets --all-features -- -D warnings`, in every Cargo workspace or those named; `just toolchain-bump [VERSION]` (scripts/toolchain-bump.sh) moves the pin after `rustup update` and runs the check. docs/toolchain.md says how; CLAUDE.md points to it. `just warnings` passes at 1.100.1.

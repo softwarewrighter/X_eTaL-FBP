@@ -1,0 +1,117 @@
+on a loop: 0 1 1 1 1 1 0 (client, gateway, validate, inventory, payment, saga, audit)
+tick 1: client ran, taking 0
+tick 1: client sent 2
+tick 1: gateway ran, taking 2
+tick 1: gateway sent 2
+tick 1: validate ran, taking 2
+tick 1: validate sent 2
+tick 1: saga ran, taking 2
+tick 1: saga sent 2
+tick 1: saga sent 2
+tick 1: audit ran, taking 2
+tick 2: client ran, taking 0
+tick 2: client sent 2
+tick 2: gateway ran, taking 2
+tick 2: gateway sent 2
+tick 2: validate ran, taking 2
+tick 2: validate sent 1
+tick 2: validate sent 1
+tick 2: inventory ran, taking 2
+tick 2: inventory sent 2
+tick 2: saga ran, taking 3
+tick 2: saga sent 1
+tick 2: saga sent 2
+tick 2: saga sent 3
+tick 2: audit ran, taking 3
+tick 3: client ran, taking 0
+tick 3: client sent 2
+tick 3: gateway ran, taking 3
+tick 3: gateway sent 2
+tick 3: validate ran, taking 2
+tick 3: validate sent 2
+tick 3: inventory ran, taking 1
+tick 3: inventory sent 1
+tick 3: payment ran, taking 2
+tick 3: payment sent 2
+tick 3: saga ran, taking 5
+tick 3: saga sent 2
+tick 3: saga sent 1
+tick 3: saga sent 2
+tick 3: saga sent 5
+tick 3: audit ran, taking 5
+tick 4: client ran, taking 0
+tick 4: client sent 2
+tick 4: gateway ran, taking 4
+tick 4: gateway sent 2
+tick 4: validate ran, taking 2
+tick 4: validate sent 1
+tick 4: validate sent 1
+tick 4: inventory ran, taking 2
+tick 4: inventory sent 2
+tick 4: payment ran, taking 1
+tick 4: payment sent 1
+tick 4: saga ran, taking 4
+tick 4: saga sent 1
+tick 4: saga sent 2
+tick 4: saga sent 1
+tick 4: saga sent 1
+tick 4: saga sent 4
+tick 4: audit ran, taking 4
+tick 5: client ran, taking 0
+tick 5: client sent 1
+tick 5: client finished
+tick 5: gateway ran, taking 3
+tick 5: gateway sent 1
+tick 5: validate ran, taking 1
+tick 5: validate sent 1
+tick 5: inventory ran, taking 2
+tick 5: inventory sent 1
+tick 5: payment ran, taking 2
+tick 5: payment sent 2
+tick 5: saga ran, taking 4
+tick 5: saga sent 1
+tick 5: saga sent 1
+tick 5: saga sent 1
+tick 5: saga sent 2
+tick 5: saga sent 4
+tick 5: audit ran, taking 4
+tick 6: gateway ran, taking 2
+tick 6: inventory ran, taking 2
+tick 6: inventory sent 1
+tick 6: payment ran, taking 1
+tick 6: payment sent 1
+tick 6: saga ran, taking 2
+tick 6: saga sent 1
+tick 6: saga sent 1
+tick 6: saga sent 2
+tick 6: audit ran, taking 2
+tick 7: gateway ran, taking 1
+tick 7: payment ran, taking 1
+tick 7: payment sent 1
+tick 7: saga ran, taking 1
+tick 7: saga sent 1
+tick 7: saga sent 1
+tick 7: saga sent 1
+tick 7: audit ran, taking 1
+tick 8: gateway ran, taking 1
+tick 8: inventory ran, taking 1
+tick 10: gateway ran, taking 0
+tick 10: gateway finished
+tick 10: validate ran, taking 0
+tick 10: validate finished
+tick 10: inventory ran, taking 0
+tick 10: inventory finished
+tick 10: payment ran, taking 0
+tick 10: payment finished
+tick 10: saga ran, taking 0
+tick 10: saga finished
+tick 10: audit ran, taking 0
+tick 10: audit finished
+finished at tick 10
+back at the gateway:
+  completed: 1.0 2.0 5.0 7.0
+  payment failed: 3.0 6.0 9.0
+  rejected: 4.0 8.0
+stock released by inventory: 3.0 6.0 9.0
+events audited: 21
+IPs accounted for: 1

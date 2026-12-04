@@ -62,7 +62,9 @@ compiled. Substreams work: components group IPs between brackets
 (every n, or by key), collate sorted streams with a substream per
 key, and the plain components pass brackets on untouched. A
 composite component, a subnetwork with exported ports, is used as one
-process and flattened before the network runs. The
+process and flattened before the network runs. Feedback loops
+run and end when they drain; the research's order-processing network
+(p. 52) runs end to end. The
 [live demo](https://softwarewrighter.github.io/X_eTaL-FBP/) runs every
 library's demos in the browser. [`docs/plan.md`](docs/plan.md) has the architecture
 decisions and the roadmap, [`docs/xetal-asks.md`](docs/xetal-asks.md)

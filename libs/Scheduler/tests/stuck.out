@@ -1,7 +1,9 @@
-ok: a loop with no source is stuck at once
-stuck at tick 1
+ok: an empty loop drains and finishes at tick 2
+finished at tick 2
+ok: fed by a source that never ends: pong finishes at tick 2, ping cannot, stuck at 4
+stuck at tick 4
+idle is a source that has not finished
 ping is waiting for input
-pong is waiting for input
 ok: a consumer that never takes: stuck once full
 stuck at tick 3
 gen has no room to send

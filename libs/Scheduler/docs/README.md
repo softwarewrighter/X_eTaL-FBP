@@ -82,6 +82,27 @@ plain network runs exactly as it did.
   finished, none waiting while it paces itself) though it is not
   finished.
 
+### Loops
+
+A network may have feedback loops (the research's p. 52 network has
+four): IPs go round until a condition sends them out, a retry or a
+counter. A process on a loop is fed by processes it feeds, so its
+input ports would never close by the rule above. A loop ends by
+quiescence:
+
+- after a tick that moved nothing, while every connection is empty
+  and no process holds IPs, an input port fed from the process's own
+  loop (the feeding process and it reach each other) counts as
+  closed;
+- the processes on the loop then finish as any do, and the closing
+  spreads around it and on downstream;
+- that tick is a grace tick: a run is stuck only if it, too, moves
+  nothing. A loop that cannot close (a port fed from outside it by a
+  process that never finishes) or a loop of full connections, its
+  processes blocked holding IPs, is stuck.
+
+An empty loop with no source finishes at tick 2.
+
 A component that answers the wrong number of counts or outputs, or
 takes more IPs than are waiting, stops the run with
 `error[bad-step]`.
@@ -97,7 +118,7 @@ takes more IPs than are waiting, stops the run with
 | `k sc:r_un r` | ticks until finished or stuck, at most k |
 | `sc:f_inished? r`, `sc:s_tuck? r` | whether it is finished; whether the last tick moved nothing |
 | `sc:s_tatus r` | `finished at tick 3`, `stuck at tick 1` or `running at tick 8` |
-| `sc:r_eport r` | the status, what each unfinished process waits for (blocked holding IPs, taking none of those waiting, without room to send, waiting for input), and the full connections |
+| `sc:r_eport r` | the status, what each unfinished process waits for (blocked holding IPs, taking none of those waiting, without room to send, a source not finished, waiting for input), and the full connections |
 | `sc:t_ick r` | the last tick run |
 | `sc:t_race r` | a row per event: tick, process, event (`sc:Ran`, `sc:Sent`, `sc:Blocked`, `sc:Finished`, `sc:Waited`), count |
 | `sc:e_vents r` | the trace as text, `tick 3: producer sent 8` |
@@ -125,14 +146,25 @@ finished at tick 3
 2.0 4.0 6.0 8.0 10.0
 ```
 
-From `../tests/stuck.xtl`, two relays feeding each other, with no
-source:
+From `../tests/feedback.xtl`, payloads halved round a loop
+(join -> check -> again -> join) until below 10:
 
 ```
-      _ := 'u:p_rint! m_ap sc:r_eport r
-stuck at tick 1
+      sc:s_tatus h
+finished at tick 8
+      5 u:k_ept h
+5.0 7.5 6.25 8.75 5.625 6.875
+```
+
+From `../tests/stuck.xtl`, two relays feeding each other, ping also
+fed by a source that neither sends nor finishes: pong's port closes
+when the loop drains, ping's cannot:
+
+```
+      _ := 'u:p_rint! m_ap sc:r_eport wr
+stuck at tick 4
+idle is a source that has not finished
 ping is waiting for input
-pong is waiting for input
 ```
 
 From `../tests/streams.xtl`, a stream source sending two substreams
@@ -150,11 +182,17 @@ through a plain step doubling the data:
   IPs a tick into a blocking connection of capacity 16, drained 8 a
   tick: its events tick by tick, blocked and released, the occupancy
   drawn, every IP accounted for.
+- [`demos/order.xtl`](../demos/order.xtl): the research's
+  order-processing network (p. 52) run end to end, a client sending
+  nine orders: rejects fed back to the gateway, failed payments
+  compensated (inventory releases the stock), results fed back; the
+  loops drain and close, and every process finishes.
 
 ## Provenance
 
 Written for X_eTaL-FBP, after J. Paul Morrison's *Flow-Based
 Programming* (1994 and 2010): processes that run when they have input,
 bounded connections that suspend a sender, termination when inputs
-close. The scheduler is a deterministic simulation (docs/plan.md, F3):
+close; for loops, the end of stream by quiescence. The scheduler is a
+deterministic simulation (docs/plan.md, F3):
 a run is repeatable, so a run is a test.

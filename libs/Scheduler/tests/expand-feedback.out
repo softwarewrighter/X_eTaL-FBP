@@ -1,0 +1,34 @@
+#!/usr/bin/env xetal
+# Scheduler: feedback loops. IPs go round a loop until a condition
+# holds: halved until below 10; retried, a counter in the payload, until
+# the third attempt. The source finishes; the loop drains, a tick moves
+# nothing, its ports close (end of stream through the cycle) and every
+# process on it finishes. Every IP is accounted for.
+# Run with "just run Scheduler feedback".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"ch:" u_se< "Check"
+u:k_ept := { p r -> d_isclose p s_elect sc:s_tates r }
+u:f_inishAt := { p r -> tr := sc:t_race r; f_irst ((p = 2 s_elect_2 tr) & sc:Finished = 3 s_elect_2 tr) r_eplicate 1 s_elect_2 tr }
+n := ((("gen" "join" "check" "again" "sink"), ((10 r_eshape 1 2 2 2 3 3 3 4 4 5), ("OUT" "NEW" "AGAIN" "OUT" "IN" "DONE" "AGAIN" "IN" "OUT" "IN"),
+      (10 r_eshape 2 1 1 2 1 2 2 1 2 1), (1 = (10 r_eshape 0 0 0 0 0 0 0 0 0 0))),
+    (5 6 r_eshape 1 1 2 2 2 1 2 4 3 5 4 1 3 6 5 10 8 1 3 7 4 8 4 1 4 9 2 3 4 1)))
+"a loop: join, check, again" ch:t_est 0 1 1 1 0 ch:i_s nw:l_oops n
+# halved until below 10
+hf := (e_nclose co:g_enerate (5.0, 10.0, 6, 2.0)) c_at (e_nclose co:m_erge @) c_at (e_nclose co:r_outer '{ v -> 1 + v >= 10.0 }) c_at (e_nclose co:t_ransform '{ v -> 0.5 * v }) c_at e_nclose co:c_ollect @
+h := 100 sc:r_un sc:s_tart (n, hf, co:f_resh hf)
+sc:s_tatus h
+"all six arrive, each below 10" ch:t_est 6 1 ch:i_s (t_ally 5 u:k_ept h) c_at '& r_/ (5 u:k_ept h) < 10.0
+5 u:k_ept h
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit h
+"the source finishes first, the loop after it drains" ch:t_est 1 ch:i_s (1 u:f_inishAt h) < 2 u:f_inishAt h
+_ := '{ b -> p_rint! d_isclose b } m_ap (-6) t_ake sc:e_vents h
+# retried: payload id * 10 plus the attempts, round until the third
+rf := (e_nclose co:g_enerate (10.0, 10.0, 4, 1.0)) c_at (e_nclose co:m_erge @) c_at (e_nclose co:r_outer '{ v -> 1 + 3 > (f_loor 0.0 + v) m_od 10 }) c_at (e_nclose co:t_ransform '{ v -> v + 1.0 }) c_at e_nclose co:c_ollect @
+r := 100 sc:r_un sc:s_tart (n, rf, co:f_resh rf)
+sc:s_tatus r
+"each tried three times" ch:t_est 13.0 23.0 33.0 43.0 ch:i_s 5 u:k_ept r
+"twelve IPs went round" ch:t_est 12 ch:i_s '+ r_/ 0 c_at ((4 = 2 s_elect_2 sc:t_race r) & sc:Sent = 3 s_elect_2 sc:t_race r) r_eplicate 4 s_elect_2 sc:t_race r
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit r
+

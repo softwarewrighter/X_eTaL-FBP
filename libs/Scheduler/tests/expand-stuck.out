@@ -1,0 +1,36 @@
+#!/usr/bin/env xetal
+# Scheduler: runs that cannot go on, and one that only seems not to.
+# A feedback loop with no source and nothing in it drains: after a
+# tick that moved nothing its ports close and it finishes. The same
+# loop also fed by a source that neither sends nor finishes: it cannot
+# close, and is stuck. A consumer that never takes: its connection
+# fills and its producer can send no more. Each stuck run is reported
+# with what every unfinished process waits for.
+# Run with "just run Scheduler stuck".
+"nw:" u_se< "Networks"
+"cn:" u_se< "Connections"
+"sc:" u_se< "Scheduler"
+"ch:" u_se< "Check"
+"co:" u_se< "Components"
+"tp:" u_se< "lib/Parts.xtl"
+u:p_rint! := { b -> p_rint! d_isclose b }
+none := e_nclose 0 r_eshape 0.0
+lp := ("ping", "IN", "OUT") nw:p_rocess nw:e_mpty @
+l0 := ("pong", "IN", "OUT") nw:p_rocess lp
+l1 := ("ping.OUT", "pong.IN", 4, cn:Block) nw:c_onnect l0
+loop := ("pong.OUT", "ping.IN", 4, cn:Block) nw:c_onnect l1
+r := 10 sc:r_un sc:s_tart (loop, (e_nclose 'tp:r_elay) c_at e_nclose 'tp:r_elay, none c_at none)
+"an empty loop drains and finishes at tick 2" ch:t_est 1 2 ch:i_s (sc:f_inished? r) c_at sc:t_ick r
+sc:s_tatus r
+w := ((("idle" "ping" "pong"), ((6 r_eshape 1 2 2 2 3 3), ("OUT" "IN" "CTRL" "OUT" "IN" "OUT"),
+      (6 r_eshape 2 1 1 2 1 2), (1 = (6 r_eshape 0 0 0 0 0 0))), (3 6 r_eshape 2 4 3 5 4 1 3 6 2 2 4 1 1 1 2 3 4 1)))
+wr := 10 sc:r_un sc:s_tart (w, (e_nclose 'tp:g_en) c_at (e_nclose co:m_erge @) c_at e_nclose 'tp:r_elay, (e_nclose 1.0 100.0 0.0) c_at none c_at none)
+"fed by a source that never ends: pong finishes at tick 2, ping cannot, stuck at 4" ch:t_est 1 4 ch:i_s (sc:s_tuck? wr) c_at sc:t_ick wr
+_ := 'u:p_rint! m_ap sc:r_eport wr
+s0 := ("gen", "", "OUT") nw:p_rocess nw:e_mpty @
+s1 := ("lazy", "IN", "") nw:p_rocess s0
+st := ("gen.OUT", "lazy.IN", 3, cn:Block) nw:c_onnect s1
+q := 10 sc:r_un sc:s_tart (st, (e_nclose 'tp:g_en) c_at e_nclose 'tp:s_talled, (e_nclose 1.0 100.0 2.0) c_at none)
+"a consumer that never takes: stuck once full" ch:t_est 1 3 ch:i_s (sc:s_tuck? q) c_at sc:t_ick q
+_ := 'u:p_rint! m_ap sc:r_eport q
+

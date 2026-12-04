@@ -1,0 +1,75 @@
+#!/usr/bin/env xetal
+# The research's order-processing network (p. 52), run end to end:
+# its feedback paths (rejects back to the gateway, the saga's replies,
+# compensation back to inventory, results back to the gateway) are
+# loops. A client stands for the outside world, sending orders 1 to 9
+# to the gateway. Validate rejects every fourth; payment fails every
+# third, and the saga then compensates (inventory releases the stock)
+# and reports the failure. When the client is done and the loops
+# drain, their ports close and every process finishes.
+# Run with "just demo Scheduler order".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+n := @ nw:n_etwork< r"
+client: -> OUT
+gateway: REQUEST ERROR RESULT -> OUT
+validate: IN -> OK REJECT
+inventory: IN UNDO -> OUT
+payment: IN -> OUT
+saga: ORDER STOCK PAYMENT -> RESERVE CHARGE COMPENSATE COMPLETE EVENT
+audit: IN ->
+client.OUT -> gateway.REQUEST [4]
+gateway.OUT -> validate.IN [64]
+validate.OK -> saga.ORDER [32]
+validate.REJECT -> gateway.ERROR [16]
+saga.RESERVE -> inventory.IN [32]
+inventory.OUT -> saga.STOCK [32]
+saga.CHARGE -> payment.IN [32]
+payment.OUT -> saga.PAYMENT [32]
+saga.COMPENSATE -> inventory.UNDO [16]
+saga.COMPLETE -> gateway.RESULT [64]
+saga.EVENT -> audit.IN [128]
+"
+_ := p_rint! @ f_ormat< "on a loop: {nw:l_oops n} (client, gateway, validate, inventory, payment, saga, audit)"
+# The gateway passes requests on and keeps what comes back, a pair
+# each: 1 and the order for a result, 2 for a failed payment, 3 for a
+# rejected order.
+u:g_ateway := { @ -> '{ (s, ins, closed, room) ->
+  (q, e, r) := (d_isclose 1 s_elect ins, d_isclose 2 s_elect ins, d_isclose 3 s_elect ins)
+  k := (t_ally q) m_in f_irst room
+  back := (e_nlist '{ x -> 3.0 c_at x } m_ap e) c_at e_nlist '{ y -> (1.0 + f_loat y < 0.0) c_at a_bs y } m_ap r
+  (s c_at back, k c_at (t_ally e) c_at t_ally r, e_nclose k t_ake q, 0)
+} }
+# The saga: an order reserves stock; stock reserved charges payment; a
+# payment completes the order, or, failed (negative), compensates
+# (releases the stock) and completes it as failed. Every message is
+# an event for the audit.
+u:s_aga := { @ -> '{ (s, ins, closed, room) ->
+  (o, st, y) := (d_isclose 1 s_elect ins, d_isclose 2 s_elect ins, d_isclose 3 s_elect ins)
+  r := 'm_in r_/ room
+  ko := (t_ally o) m_in r
+  ks := (t_ally st) m_in r - ko
+  ky := (t_ally y) m_in r - ko + ks
+  ys := ky t_ake y
+  (s, ko c_at ks c_at ky, (e_nclose ko t_ake o) c_at (e_nclose ks t_ake st) c_at (e_nclose a_bs (ys < 0.0) r_eplicate ys) c_at (e_nclose ys) c_at e_nclose (ko t_ake o) c_at (ks t_ake st) c_at ys, 0)
+} }
+# Inventory: a reservation answered, a release counted in its state.
+u:i_nventory := { @ -> '{ (s, ins, closed, room) ->
+  (v, u) := (d_isclose 1 s_elect ins, d_isclose 2 s_elect ins)
+  k := (t_ally v) m_in f_irst room
+  (s c_at u, k c_at t_ally u, e_nclose k t_ake v, 0)
+} }
+fs := (e_nclose co:g_enerate (1.0, 1.0, 9, 2.0)) c_at (e_nclose u:g_ateway @) c_at (e_nclose co:r_outer '{ v -> 1 + 0 = (f_loor 0.0 + v) m_od 4 }) c_at (e_nclose u:i_nventory @) c_at (e_nclose co:t_ransform '{ v -> v - 2.0 * v * f_loat 0 = (f_loor 0.0 + v) m_od 3 }) c_at (e_nclose u:s_aga @) c_at e_nclose co:c_ollect @
+r := 100 sc:r_un sc:s_tart (n, fs, co:f_resh fs)
+_ := '{ b -> p_rint! d_isclose b } m_ap sc:e_vents r
+_ := p_rint! sc:s_tatus r
+g := d_isclose 2 s_elect sc:s_tates r
+_ := p_rint! "back at the gateway:"
+pairs := (((t_ally g) d_iv 2) c_at 2) r_eshape g
+_ := p_rint! @ f_ormat< "  completed: {(1.0 = 1 s_elect_2 pairs) r_eplicate 2 s_elect_2 pairs}"
+_ := p_rint! @ f_ormat< "  payment failed: {(2.0 = 1 s_elect_2 pairs) r_eplicate 2 s_elect_2 pairs}"
+_ := p_rint! @ f_ormat< "  rejected: {(3.0 = 1 s_elect_2 pairs) r_eplicate 2 s_elect_2 pairs}"
+_ := p_rint! @ f_ormat< "stock released by inventory: {d_isclose 4 s_elect sc:s_tates r}"
+_ := p_rint! @ f_ormat< "events audited: {t_ally d_isclose 7 s_elect sc:s_tates r}"
+_ := p_rint! @ f_ormat< "IPs accounted for: {0 = t_ally sc:a_udit r}"

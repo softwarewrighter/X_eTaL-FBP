@@ -8,5 +8,5 @@ l:f_ull : (Any a, Any b, Any c, Any d, Any e, Eq f, Any g, Any h, Any i, Any j, 
 l:p_eak : (Any a, Any b, Any c, Any d, Any e, Any g, Any h, Any i, Any j, Any k, Any l, Num m) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, m) -> m
 l:f_inishedAt : (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h, Any i) => (a, b, c, d, e, f, g, h, Int, i) -> Int
 l:t_able : (Any a, Any b, Any c, Any d, Any e, Any g, Any h, Any i, Any j, Any k, Any l) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, m) -> Char
-l:s_ummary : (Any a, Any b, Truthy d, Any f, Num g, Any h, Any i, Any j, Any k) => (a, b, Box c, d, Box (e, f), Box (g, h, i, j), k, Int, Int, g) -> Box Char
+l:s_ummary : (Any b, Any c, Truthy e, Num h, Any i, Any k, Any l) => ((a, b, Int), c, Box d, e, Box (f, g), Box (h, i, j, k), l, Int, Int, h) -> Box Char
 l:d_raw! : (Any a, Any b, Any c, Any d, Any e, Any g, Any h, Any i, Any j, Any k, Any l, Num m) => (a, b, c, d, e, Box (f, g, h, i), j, k, l, m) -> Char

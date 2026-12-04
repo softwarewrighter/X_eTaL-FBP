@@ -35,6 +35,14 @@
 ## drained finishes. A run is finished when every process has; it is
 ## stuck when a tick moves nothing while it is not finished.
 ##
+## Loops (feedback): a process on a loop is fed by processes it feeds,
+## so its inputs would never close. A loop ends by quiescence: after a
+## tick that moved nothing, while every connection is empty and no
+## process holds IPs, an input port fed from the process's own loop
+## counts as closed. The processes on the loop then finish as any do,
+## and the closing spreads around it. If that tick moves nothing
+## either, the run is stuck.
+##
 ## A run is the tuple (network, steps, states, finished, held, queues,
 ## packets, tick, trace, occupancy): the trace a row per event (tick,
 ## process, event, count), the occupancy a row per tick (each
@@ -151,15 +159,42 @@ h:q_uiet := { q (_, _, _, dn, hd, _, _, _, _, _) ->
   (q s_elect dn) & 0 = t_ally hids
 }
 
+## Whether tick k moved nothing: no IP taken or sent, no process
+## finished, none waited pacing itself.
+h:i_dle := { k tr ->
+  now := (k = 1 s_elect_2 tr) r_eplicate tr
+  moved := ((3 s_elect_2 now) != l:Blocked) & ((3 s_elect_2 now) != l:Ran) | 0 < 4 s_elect_2 now
+  0 = '+ r_/ 0 c_at moved
+}
+
+## Whether every connection is empty and no process holds IPs.
+h:e_mpty? := { (_, _, _, _, hd, qs, _, _, _, _) ->
+  e := '& r_/ 1 c_at '{ c -> cn:e_mpty? d_isclose c } e_ach qs
+  h := '+ r_/ 0 c_at '{ b -> (_, hi) := d_isclose b; t_ally hi } e_ach hd
+  e & h = 0
+}
+
+## Whether, this tick, the loops are drained: the tick before moved
+## nothing, and nothing is queued or held now.
+h:d_rained? := { sim ->
+  (_, _, _, _, _, _, _, t, tr, _) := sim
+  (t > 1) & ((t - 1) h:i_dle tr) & h:e_mpty? sim
+}
+
+## Whether processes q and p are on one loop: each reaches the other.
+h:l_oop? := { (q, p) n -> (p s_elect q nw:r_eachable n) & q s_elect p nw:r_eachable n }
+
 ## p h:i_nputs run: (payloads, kinds, closed, waiting), per input port
-## of p.
+## of p. A port is closed when every process feeding it will send
+## nothing more, or, while the loops are drained, is on p's loop.
 h:i_nputs := { p sim ->
   (n, _, _, _, _, qs, pk, _, _, _) := sim
   cm := nw:c_onnections n
   ins := (p, nw:In) h:p_orts n
   pays := '{ i -> h:j_oin (e_nclose h:noPays) c_at '{ r -> (cn:c_ontents d_isclose r s_elect qs) ip:p_ayloads pk } m_ap i h:f_eeding cm } m_ap ins
   kinds := '{ i -> h:j_oin (e_nclose h:none) c_at '{ r -> (cn:c_ontents d_isclose r s_elect qs) ip:k_inds pk } m_ap i h:f_eeding cm } m_ap ins
-  closed := '{ i -> '& r_/ 1 c_at '{ r -> (1 s_elect r s_elect cm) h:q_uiet sim } e_ach i h:f_eeding cm } e_ach ins
+  dr := h:d_rained? sim
+  closed := '{ i -> '& r_/ 1 c_at '{ r -> q := 1 s_elect r s_elect cm; (q h:q_uiet sim) | dr & (q, p) h:l_oop? n } e_ach i h:f_eeding cm } e_ach ins
   (pays, kinds, closed, '{ b -> t_ally d_isclose b } e_ach pays)
 }
 
@@ -315,15 +350,19 @@ l:f_inished? := { sim ->
   '& r_/ 1 c_at '{ p -> p h:q_uiet sim } e_ach r_ange t_ally dn
 }
 
+## Whether an unfinished process is on a loop.
+h:l_ooping? := { (n, _, _, dn, _, _, _, _, _, _) -> 0 < '+ r_/ 0 c_at (n_ot dn) & nw:l_oops n }
+
 ## sc:s_tuck? run: whether the last tick moved nothing (no IP taken or
 ## sent, no process finished, none waited pacing itself) though the run
-## is not finished.
+## is not finished, and the next tick will not close a drained loop
+## (it would, after the first such tick, with nothing queued or held
+## and a process on a loop unfinished).
 l:s_tuck? := { sim ->
   (_, _, _, _, _, _, _, t, tr, _) := sim
   t = 0 ? 0
-  now := (t = 1 s_elect_2 tr) r_eplicate tr
-  moved := ((3 s_elect_2 now) != l:Blocked) & ((3 s_elect_2 now) != l:Ran) | 0 < 4 s_elect_2 now
-  (n_ot l:f_inished? sim) & 0 = '+ r_/ 0 c_at moved
+  closing := (h:l_ooping? sim) & (h:e_mpty? sim) & n_ot (t > 1) & (t - 1) h:i_dle tr
+  (n_ot l:f_inished? sim) & (t h:i_dle tr) & n_ot closing
 }
 
 ## k sc:r_un run: ticks until the run is finished or stuck, at most k.
@@ -375,12 +414,13 @@ h:w_hy := { p sim ->
   (_, _, _, avail) := p h:i_nputs sim
   0 < '+ r_/ avail ? @ f_ormat< "{nm} takes none of the {'+ r_/ avail} IPs waiting for it"
   0 < '+ r_/ 0 = p h:r_ooms sim ? @ f_ormat< "{nm} has no room to send"
+  0 = t_ally avail ? @ f_ormat< "{nm} is a source that has not finished"
   @ f_ormat< "{nm} is waiting for input"
 }
 
 ## sc:r_eport run: the status, then what each unfinished process waits
 ## for (blocked holding IPs, taking none of those waiting, without room
-## to send, or waiting for input), then the full connections.
+## to send, a source not finished, or waiting for input), then the full connections.
 l:r_eport := { sim ->
   (n, _, _, dn, _, qs, _, _, _, _) := sim
   ls := nw:l_isting n

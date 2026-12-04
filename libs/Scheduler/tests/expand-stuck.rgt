@@ -1,0 +1,2 @@
+command = "../../../scripts/xt expand stuck.xtl"
+exit_code = 0

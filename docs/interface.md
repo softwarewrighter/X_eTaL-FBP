@@ -155,6 +155,12 @@ for each payload `error[bad-step]`). A plain step needs nothing new:
 | `sc:s_tates`, `sc:d_one`, `sc:h_eld`, `sc:q_ueues`, `sc:p_ackets`, `sc:a_udit` | each process's state, finished, IPs held blocked; the connections; the IP table; its audit |
 | `sc:Ran`, `sc:Sent`, `sc:Blocked`, `sc:Finished`, `sc:Waited` | the events, 1 to 5 |
 
+A network may have feedback loops. A loop ends by quiescence: after a
+tick that moved nothing, with every connection empty and nothing
+held, an input port fed from its process's own loop counts as closed,
+and the processes on the loop finish; if that tick moves nothing too,
+the run is stuck.
+
 Promised: a run is deterministic, a pure function of the network, the
 steps and the states: ticks of virtual time, each process's turn once
 a tick in process order, the same inputs giving the same trace. Every
@@ -202,6 +208,12 @@ agreement.
 
 ### Interface changes
 
+- FEEDBACK_COMMIT (2026-12-03): feedback loops run; a change of
+  behavior, nothing to do for a component. A drained loop now closes
+  and finishes (an empty loop with no source finishes at tick 2, where
+  it was stuck at tick 1); a run is called stuck one tick later when a
+  drained loop could still close. `sc:r_eport` names an unfinished
+  source "a source that has not finished".
 - d3f96e1 (2026-12-01): composites; added, nothing to do.
   Networks adds `nw:c_omposite`, `nw:s_ignature`, `nw:i_nstance`,
   `nw:f_latten`. An endpoint `process.PORT` is now split at its last
