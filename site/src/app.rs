@@ -250,7 +250,7 @@ pub fn app() -> Html {
             <div class="landing">
                 <h2>{ "Flow-Based Programming in X_eTaL" }</h2>
                 <p class="lead">{ "J. Paul Morrison's classical FBP, written in X_eTaL itself: an application is a network of processes that pass information packets (IPs) through bounded connections between named ports. The network is defined apart from the components it connects, and a full connection holds its producer back (backpressure)." }</p>
-                <pre class="typed">{ "  +-----------+  OUT       bounded connection        IN  +-----------+\n  | Process A |---o-->[ 3 | 2 | 1 |   |   ]--(3 of 5)---o-->| Process B |\n  +-----------+                                          +-----------+" }</pre>
+                <pre class="typed">{ "  +-----------+ OUT   bounded connection    IN  +-----------+\n  | Process A |--o-->[ 3 | 2 | 1 |   |   ]--o-->| Process B |\n  +-----------+        3 of 5 slots used        +-----------+" }</pre>
                 <p>{ "Networks run in a deterministic simulator: every run is repeatable, so a run is a test, and its trace shows every packet sent, held and taken, tick by tick. Pick a library to run and edit its demos in your browser (WebAssembly); every library here, and every X_eTaL-libraries library, can be imported with u_se<." }</p>
                 { for try_it }
                 <h3>{ "The libraries" }</h3>
