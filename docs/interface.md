@@ -220,7 +220,7 @@ agreement.
 
 ### Interface changes
 
-- PENDING (2026-12-05): selective receipt; added, and a change of
+- 0f4bf33 (2026-12-05): selective receipt; added, and a change of
   behavior for a process with a port named `CTRL`. The Scheduler adds
   `sc:s_tartSelective`, `sc:e_very`, `sc:s_electing`; Components adds
   `co:g_ate`, `co:a_lternate`. Nothing to do for a component: under

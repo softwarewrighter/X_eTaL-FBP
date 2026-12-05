@@ -1,8 +1,9 @@
 number = 4
 slug = "selective-receipt"
-status = "in-progress"
+status = "completed"
 description = "A process choosing which input port to read this tick (the step function says..."
 role = "production"
 context_files = []
 created_at = "2026-12-01T19:07:42"
-commits = []
+completed_at = "2026-12-05T11:07:08"
+commits = ["0f4bf333354f41cdb94655fc681e16b59783134a"]
