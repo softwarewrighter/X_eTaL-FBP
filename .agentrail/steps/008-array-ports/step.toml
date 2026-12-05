@@ -1,4 +1,4 @@
-number = 6
+number = 8
 slug = "array-ports"
 status = "pending"
 description = "Array ports (`OUT[0..n]`): indexed ports in the notation and the tables; copy..."

@@ -1,0 +1,8 @@
+number = 6
+slug = "pipes"
+status = "pending"
+description = "Pipes (F17): CMS Pipelines over X_eTaL records, as a new library (libs/Pipes,..."
+role = "production"
+context_files = []
+created_at = "2026-12-05T11:16:49"
+commits = []

@@ -1,4 +1,4 @@
-number = 7
+number = 9
 slug = "packet-metadata"
 status = "pending"
 description = "X_eTaL-microservices' ask: envelope fields beside the payload (trace id, clas..."

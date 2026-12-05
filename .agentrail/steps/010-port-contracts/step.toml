@@ -1,4 +1,4 @@
-number = 8
+number = 10
 slug = "port-contracts"
 status = "pending"
 description = "X_eTaL-microservices' ask: a contract per port (a payload kind or a contract ..."

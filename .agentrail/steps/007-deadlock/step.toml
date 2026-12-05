@@ -1,4 +1,4 @@
-number = 5
+number = 7
 slug = "deadlock"
 status = "pending"
 description = "Deadlock analysis: from a stuck run, the wait-for graph (who waits for whom, ..."
