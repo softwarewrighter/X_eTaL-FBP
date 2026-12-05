@@ -1,9 +1,9 @@
 error[bad-step]: process 2 took 3 IPs where 2 were waiting
-   --> ../src/Scheduler.xtl:295:42
+   --> ../src/Scheduler.xtl:360:42
     |
-295 |   0 < '+ r_/ (used < 0) | used > avail ? "bad-step" []S_IGNAL @ f_ormat< "process {p} took {used} IPs where {avail} were waiting"
+360 |   0 < '+ r_/ (used < 0) | used > offer ? "bad-step" []S_IGNAL @ f_ormat< "process {p} took {used} IPs where {offer} were waiting"
     |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   ::: refusals.xtl:22:10
+   ::: refusals.xtl:25:10
     |
- 22 | sc:t_ick 5 sc:r_un sc:s_tart (n, (e_nclose 'tp:g_en) c_at e_nclose 'tp:g_lutton, (e_nclose 1.0 9.0 2.0) c_at none)
+ 25 | sc:t_ick 5 sc:r_un sc:s_tart (n, (e_nclose 'tp:g_en) c_at e_nclose 'tp:g_lutton, (e_nclose 1.0 9.0 2.0) c_at none)
     |          --------------------------------------------------------------------------------------------------------- called from the program here

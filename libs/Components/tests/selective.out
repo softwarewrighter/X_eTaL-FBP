@@ -1,0 +1,61 @@
+finished at tick 5
+ok: shut, then opened: everything, in order
+tick 1: data ran, taking 0
+tick 1: data sent 2
+tick 1: ctl ran, taking 0
+tick 1: ctl waited, pacing itself
+tick 2: data ran, taking 0
+tick 2: data sent 2
+tick 2: ctl ran, taking 0
+tick 2: ctl waited, pacing itself
+tick 3: data ran, taking 0
+tick 3: ctl ran, taking 0
+tick 3: ctl sent 1
+tick 3: ctl finished
+tick 3: gate ran, taking 1
+tick 4: data ran, taking 0
+tick 4: gate ran, taking 4
+tick 4: gate sent 4
+tick 4: keep ran, taking 4
+tick 5: data ran, taking 0
+tick 5: data sent 2
+tick 5: data finished
+tick 5: gate ran, taking 2
+tick 5: gate sent 2
+tick 5: gate finished
+tick 5: keep ran, taking 2
+tick 5: keep finished
+finished at tick 3
+ok: its control ended: it opens
+finished at tick 5
+ok: open, shut, open again: everything, in order
+tick 1: data ran, taking 0
+tick 1: data sent 2
+tick 1: ctl ran, taking 0
+tick 1: ctl waited, pacing itself
+tick 1: gate ran, taking 2
+tick 1: gate sent 2
+tick 1: keep ran, taking 2
+tick 2: data ran, taking 0
+tick 2: data sent 2
+tick 2: ctl ran, taking 0
+tick 2: ctl sent 1
+tick 2: gate ran, taking 1
+tick 3: data ran, taking 0
+tick 3: data sent 2
+tick 3: data finished
+tick 3: ctl ran, taking 0
+tick 3: ctl waited, pacing itself
+tick 4: ctl ran, taking 0
+tick 4: ctl sent 1
+tick 4: ctl finished
+tick 4: gate ran, taking 1
+tick 5: gate ran, taking 4
+tick 5: gate sent 4
+tick 5: gate finished
+tick 5: keep ran, taking 4
+tick 5: keep finished
+ok: every IP accounted for
+finished at tick 7
+ok: in turn, the longer stream's rest after the other ends
+ok: every IP accounted for

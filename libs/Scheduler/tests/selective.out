@@ -1,0 +1,10 @@
+finished at tick 2
+ok: control before data
+ok: merge took only CTRL at tick 1
+ok: stuck at tick 2
+ok: one from A, then waiting on B
+ok: alternate selects B alone
+stuck at tick 2
+idle is a source that has not finished
+alt is waiting for input on B
+keep is waiting for input

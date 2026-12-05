@@ -1,0 +1,46 @@
+#!/usr/bin/env xetal
+# Scheduler: selective receipt. A process says, through its selector,
+# which input ports it reads next; the others wait, and it runs only
+# when a port it selects has input or has closed. A CTRL port takes
+# effect before data, for any step. A process waiting on a port that
+# never sends is reported waiting for input on that port.
+# Run with "just run Scheduler selective".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"ch:" u_se< "Check"
+"tp:" u_se< "lib/Parts.xtl"
+u:p_rint! := { b -> p_rint! d_isclose b }
+none := e_nclose 0 r_eshape 0.0
+# a plain merge with ports IN and CTRL, under sc:s_tart: both sources
+# send at tick 1, and the CTRL payloads go first
+c := @ nw:n_etwork< r"
+data: -> OUT
+ctl: -> OUT
+merge: IN CTRL -> OUT
+keep: IN ->
+data.OUT -> merge.IN [8]
+ctl.OUT -> merge.CTRL [8]
+merge.OUT -> keep.IN [8]
+"
+cr := 20 sc:r_un sc:s_tart (c, (e_nclose 'tp:g_en) c_at (e_nclose 'tp:g_en) c_at (e_nclose co:m_erge @) c_at e_nclose 'tp:c_ollect, (e_nclose 1.0 3.0 3.0) c_at (e_nclose 101.0 2.0 2.0) c_at none c_at none)
+sc:s_tatus cr
+"control before data" ch:t_est 101.0 102.0 1.0 2.0 3.0 ch:i_s d_isclose 4 s_elect sc:s_tates cr
+"merge took only CTRL at tick 1" ch:t_est 2 ch:i_s 4 s_elect f_irst ((1 = 1 s_elect_2 sc:t_race cr) & (3 = 2 s_elect_2 sc:t_race cr) & sc:Ran = 3 s_elect_2 sc:t_race cr) r_eplicate sc:t_race cr
+# alternate reading A then B in turn; B is fed by a source that neither
+# sends nor finishes: alternate takes 1 from A, then waits on B
+w := @ nw:n_etwork< r"
+fast: -> OUT
+idle: -> OUT
+alt: A B -> OUT
+keep: IN ->
+fast.OUT -> alt.A [4]
+idle.OUT -> alt.B [4]
+alt.OUT -> keep.IN [4]
+"
+wf := (e_nclose sc:e_very sc:p_lain 'tp:g_en) c_at (e_nclose sc:e_very sc:p_lain 'tp:g_en) c_at (e_nclose co:a_lternate @) c_at e_nclose sc:e_very sc:p_lain 'tp:c_ollect
+wr := 20 sc:r_un sc:s_tartSelective (w, wf, (e_nclose 1.0 3.0 3.0) c_at (e_nclose 1.0 100.0 0.0) c_at none c_at none)
+"stuck at tick 2" ch:t_est 1 2 ch:i_s (sc:s_tuck? wr) c_at sc:t_ick wr
+"one from A, then waiting on B" ch:t_est "1.0" ch:i_s @ f_ormat< "{d_isclose 4 s_elect sc:s_tates wr}"
+"alternate selects B alone" ch:t_est 0 1 ch:i_s d_isclose 3 s_elect sc:s_electing wr
+_ := 'u:p_rint! m_ap sc:r_eport wr

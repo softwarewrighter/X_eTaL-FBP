@@ -1,0 +1,43 @@
+#!/usr/bin/env xetal
+# Components: selective receipt. A gate reads only its CTRL port while
+# shut, what arrives on IN waiting; a control IP takes effect before
+# the data waiting with it. Alternate reads its input ports strictly
+# in turn, whatever their rates.
+# Run with "just run Components selective".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"ip:" u_se< "Packets"
+"ch:" u_se< "Check"
+u:g_o := { (n, fs) -> 100 sc:r_un sc:s_tartSelective (n, fs, co:f_resh fs) }
+u:k_ept := { p r -> (_, v) := co:k_ept d_isclose p s_elect sc:s_tates r; v }
+u:s_ource := { (a, b, c, d) -> sc:e_very sc:p_lain co:g_enerate (a, b, c, d) }
+u:k_eep := { @ -> sc:e_very co:k_eep @ }
+g := ((("data" "ctl" "gate" "keep"), ((6 r_eshape 1 2 3 3 3 4), ("OUT" "OUT" "IN" "CTRL" "OUT" "IN"),
+      (6 r_eshape 2 2 1 1 2 1), (1 = (6 r_eshape 0 0 0 0 0 0))), (3 6 r_eshape 1 1 3 3 4 1 2 2 3 4 2 1 3 5 4 6 4 1)))
+# shut until its controller opens it at tick 3: the data waits on IN,
+# its connection fills and the source can send no more
+s := u:g_o (g, (e_nclose u:s_ource (1.0, 1.0, 6, 2.0)) c_at (e_nclose u:s_ource (1.0, 0.0, 1, 0.34)) c_at (e_nclose co:g_ate 0) c_at e_nclose u:k_eep @)
+sc:s_tatus s
+"shut, then opened: everything, in order" ch:t_est 1.0 2.0 3.0 4.0 5.0 6.0 ch:i_s 4 u:k_ept s
+_ := '{ b -> p_rint! d_isclose b } m_ap sc:e_vents s
+# shut, and its controller ends without a word: nothing can shut it
+# now, so it opens
+q := u:g_o (g, (e_nclose u:s_ource (1.0, 1.0, 6, 2.0)) c_at (e_nclose u:s_ource (0.0, 0.0, 0, 1.0)) c_at (e_nclose co:g_ate 0) c_at e_nclose u:k_eep @)
+sc:s_tatus q
+"its control ended: it opens" ch:t_est 1.0 2.0 3.0 4.0 5.0 6.0 ch:i_s 4 u:k_ept q
+# open, then shut (0.0), then open (1.0): the shut takes effect before
+# the data waiting with it
+o := u:g_o (g, (e_nclose u:s_ource (1.0, 1.0, 6, 2.0)) c_at (e_nclose u:s_ource (0.0, 1.0, 2, 0.5)) c_at (e_nclose co:g_ate 1) c_at e_nclose u:k_eep @)
+sc:s_tatus o
+"open, shut, open again: everything, in order" ch:t_est 1.0 2.0 3.0 4.0 5.0 6.0 ch:i_s 4 u:k_ept o
+_ := '{ b -> p_rint! d_isclose b } m_ap sc:e_vents o
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit o
+# alternate: a fast port and a slow one, read strictly in turn
+a := ((("fast" "slow" "alt" "keep"), ((6 r_eshape 1 2 3 3 3 4), ("OUT" "OUT" "A" "B" "OUT" "IN"),
+      (6 r_eshape 2 2 1 1 2 1), (1 = (6 r_eshape 0 0 0 0 0 0))), (3 6 r_eshape 1 1 3 3 4 1 2 2 3 4 4 1 3 5 4 6 4 1)))
+ar := u:g_o (a, (e_nclose u:s_ource (1.0, 1.0, 4, 3.0)) c_at (e_nclose u:s_ource (101.0, 1.0, 2, 0.5)) c_at (e_nclose co:a_lternate @) c_at e_nclose u:k_eep @)
+sc:s_tatus ar
+"in turn, the longer stream's rest after the other ends" ch:t_est 1.0 101.0 2.0 102.0 3.0 4.0 ch:i_s 4 u:k_ept ar
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit ar
+

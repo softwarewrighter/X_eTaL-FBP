@@ -143,12 +143,23 @@ for each payload `error[bad-step]`). A plain step needs nothing new:
 `sc:s_tart` runs plain steps as before, and in a run of stream steps
 `sc:p_lain step` wraps one, the brackets passing around it untouched.
 
+A process may read its input ports selectively: per process a pair
+`(selector, stream step)`, the selector answering from the process's
+state a mask of the input ports it reads next (1 each; a single 1 for
+every port). It runs when a selected port has input or every selected
+port is closed; the others look empty and open to it, and wait. A
+port named `CTRL` takes effect before data: while IPs wait on it, a
+process selecting it is offered only those, whatever kind of step it
+is. A mask of another length is `error[bad-step]`.
+
 ### A run
 
 | Name | Takes and gives |
 | ---- | --------------- |
 | `sc:s_tart (network, steps, states)` | a run at tick 0: a boxed step function and an initial state per process, in process order |
 | `sc:s_tartStreams (network, steps, states)`, `sc:p_lain step` | the same with stream steps; a plain step as a stream step |
+| `sc:s_tartSelective (network, pairs, states)`, `sc:e_very step` | the same with a `(selector, stream step)` pair per process; a stream step as a pair reading every port |
+| `sc:s_electing run` | the input ports each process selects now, a mask each, boxed |
 | `sc:s_tep run`, `k sc:r_un run` | one tick; ticks until finished or stuck, at most k |
 | `sc:f_inished?`, `sc:s_tuck?`, `sc:s_tatus`, `sc:r_eport` | where it stands; what each unfinished process waits for |
 | `sc:t_ick`, `sc:t_race`, `sc:e_vents`, `sc:o_ccupancy` | the last tick; the trace (a row per event: tick, process, event, count) and as text; each connection's occupancy at the end of each tick |
@@ -166,7 +177,7 @@ steps and the states: ticks of virtual time, each process's turn once
 a tick in process order, the same inputs giving the same trace. Every
 IP is accounted for (`sc:a_udit` is empty). The run value itself is
 internal: its layout changes as the Scheduler grows (selective
-receipt, control IPs and delivery hooks are planned); read it only
+delivery hooks are planned); read it only
 with the functions above.
 
 ## Components (`co:`): stable
@@ -185,6 +196,7 @@ Each is made from its parameters and answers a step function;
 | `co:g_roup n`, `co:g_roupBy f`, `co:u_ngroup @` | stream steps: every n payloads, or each run of one key, between brackets carrying the group's number or key; the brackets dropped |
 | `co:c_ollate f` | a stream step: sorted streams merged on a key, a substream per key (Morrison's Collate) |
 | `co:k_eep @`, `co:k_ept state` | a stream sink keeping kinds and payloads; what it kept, `(kinds, payloads)` |
+| `co:g_ate open`, `co:a_lternate @` | selective, each a `(selector, stream step)` pair: a valve on IN worked by CTRL (0.0 shuts, other opens; while shut only CTRL is read); one IP from each input port strictly in turn |
 
 ## Not part of the interface
 
@@ -207,6 +219,16 @@ and its pin are its own, moved between its steps with its owner's
 agreement.
 
 ### Interface changes
+
+- PENDING (2026-12-05): selective receipt; added, and a change of
+  behavior for a process with a port named `CTRL`. The Scheduler adds
+  `sc:s_tartSelective`, `sc:e_very`, `sc:s_electing`; Components adds
+  `co:g_ate`, `co:a_lternate`. Nothing to do for a component: under
+  `sc:s_tart` and `sc:s_tartStreams` every process reads every port as
+  before. But while IPs wait on a port named `CTRL`, its process is
+  now offered only those, so control is read before data. The report
+  says `waiting for input on B` for a process selecting some ports.
+  A run's layout (internal) now holds a selector per process.
 
 - 1807aee (2026-12-03): feedback loops run; a change of
   behavior, nothing to do for a component. A drained loop now closes

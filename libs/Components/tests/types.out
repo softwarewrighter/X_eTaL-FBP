@@ -12,5 +12,7 @@ l:g_roup : (Num a, Truthy a, Truthy b) => Int -> (Float, Box Float, Box Int, a, 
 l:g_roupBy : (Num a, Num b, Truthy b, Truthy c) => (Float -> a) -> (Float, Box Float, Box Int, b, Int) -> (Float, Int, Box Float, Box Int, c)
 l:u_ngroup : (Any a, Num c, Truthy c, Truthy d) => Unit -> (a, Box b, Box Int, c, Int) -> (a, Int, Box b, Box Int, d)
 l:c_ollate : (Num a, Truthy b) => (Float -> a) -> (Float, Box Float, Box Int, b, Int) -> (Float, Int, Box Float, Box Int, Int)
+l:g_ate : (Num a, Num b, Truthy c) => a -> (Float -> b, (Float, Box Float, Box Int, Int, Int) -> (Float, Int, Box Float, Box Int, c))
+l:a_lternate : (Truthy c, Num d) => Unit -> (Float -> Int, (Float, Box a, Box b, c, Int) -> (Float, Int, Box a, Box b, d))
 l:k_eep : (Num a, Num b, Truthy b, Any c, Truthy d) => Unit -> (Float, Box Float, Box a, b, c) -> (Float, Int, Box Float, Box Int, d)
 l:k_ept : Num a => a -> (Int, a)

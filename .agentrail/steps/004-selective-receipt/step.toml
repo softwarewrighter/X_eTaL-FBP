@@ -1,6 +1,6 @@
 number = 4
 slug = "selective-receipt"
-status = "pending"
+status = "in-progress"
 description = "A process choosing which input port to read this tick (the step function says..."
 role = "production"
 context_files = []

@@ -2,3 +2,4 @@ ok: one step function for two processes
 ok: a component taking more than waits
 ok: a kind not data, open or close
 ok: a kind for each payload
+ok: a mask for each input port

@@ -1,5 +1,6 @@
 ## Components: the standard FBP components -- generate, transform,
-## filter, collect, copy, merge, router, batch and throttle -- as step
+## filter, collect, copy, merge, router, batch, throttle, the
+## substream ones, gate and alternate -- as step
 ## functions the Scheduler runs.
 ## Import it with an alias of your choice: "co:" u_se< "Components".
 ## Put libs/Components/src on XETAL_PATH ("just eval" does); the reference is libs/Components/docs.
@@ -22,6 +23,10 @@
 ## make, read and remove the brackets around substreams. The others are
 ## plain; in a run started with sc:s_tart, or wrapped with sc:p_lain,
 ## brackets pass around them untouched.
+##
+## Selective receipt: g_ate and a_lternate choose which input ports
+## they read each tick; each is a (selector, stream step) pair for
+## sc:s_tartSelective.
 
 "ip:" u_se< "Packets"
 
@@ -351,6 +356,69 @@ l:c_ollate := { f ->
     (ok2, op2, o2) := h:c_losing (done, o, y, ok, op)
     ((f_loat o2) c_at y, used, e_nclose op2, e_nclose ok2, done)
   }
+}
+
+### Selective receipt
+
+## Each of these answers a (selector, stream step) pair, for the
+## Scheduler's sc:s_tartSelective: the selector says, from the
+## process's state, which input ports it reads next, and the others
+## wait (sc:e_very makes any other component such a pair).
+
+## h:o_pen (s, o): whether a gate is open: as its state says once it
+## has run, else o, its parameter.
+h:o_pen := { (s, o) -> 0.0 < h:f_ield (s, 1) ? 0.0 < h:f_ield (s, 2); o }
+
+## The last of a vector's values, or z when it is empty.
+h:l_ast := { (v, z) -> '+ r_/ z c_at ((t_ally v) = r_ange t_ally v) r_eplicate v }
+
+## co:g_ate open: a valve with input ports IN and CTRL and one output:
+## while open it passes on the IPs waiting on IN (any kind, as many as
+## there is room for); while shut it reads only CTRL, and what arrives
+## on IN waits (backpressure passes upstream). A data payload on CTRL
+## opens it when it is not 0.0 and shuts it when it is; it takes
+## effect before data waiting with it (the Scheduler offers a CTRL
+## port alone while IPs wait on it). open (1 or 0) is how it starts.
+## Once CTRL has closed nothing can shut it, so a shut gate opens. A
+## process with other than two input ports is error[bad-ports].
+l:g_ate := { open ->
+  o := 0 != open
+  ('{ s -> h:o_pen (s, o) ? 1 r_eshape 1; 0 1 },
+   '{ (s, ins, ks, closed, room) ->
+     2 != t_ally ins ? "bad-ports" []S_IGNAL @ f_ormat< "a gate has input ports IN and CTRL, not {t_ally ins} ports"
+     cp := d_isclose 2 s_elect ins
+     dc := ((d_isclose 2 s_elect ks) = ip:Data) r_eplicate cp
+     was := h:o_pen (s, o)
+     said := 0 < t_ally dc
+     now := (said & 0.0 != h:l_ast (dc, 0.0)) | (n_ot said) & was
+     now2 := now | (2 s_elect closed) & 0 = t_ally cp
+     v := d_isclose f_irst ins
+     vk := d_isclose f_irst ks
+     k := (t_ally v) m_in f_irst room
+     used := k c_at t_ally cp
+     avail := (t_ally v) c_at t_ally cp
+     (1.0 c_at f_loat now2, used, e_nclose k t_ake v, e_nclose k t_ake vk, h:e_nded (closed, used, avail))
+   })
+}
+
+## co:a_lternate @: the IPs on its input ports sent on one output,
+## strictly in turn: one from the first port, then one from the second,
+## ..., reading only the port whose turn it is (the others wait, unlike
+## co:m_erge, which takes what is there). A port that is closed and
+## empty loses its turn. IPs of any kind pass, one a tick.
+l:a_lternate := { @ ->
+  ('{ s -> 2 > t_ally s ? 1 r_eshape 1; (f_loor 0.0 + 1 s_elect s) = r_ange f_loor 0.0 + 2 s_elect s },
+   '{ (s, ins, ks, closed, room) ->
+     np := t_ally ins
+     j := f_loor 1.0 m_ax h:f_ield (s, 1)
+     v := d_isclose j s_elect ins
+     vk := d_isclose j s_elect ks
+     k := 1 m_in (t_ally v) m_in f_irst room
+     move := (0 < k) | (j s_elect closed) & 0 = t_ally v
+     nx := 1 + (j < np) * j
+     j2 := (move * nx) + (n_ot move) * j
+     ((f_loat j2) c_at f_loat np, k * j = r_ange np, e_nclose k t_ake v, e_nclose k t_ake vk, 0)
+   })
 }
 
 ## co:k_eep @: a stream step keeping every IP it takes, kind and

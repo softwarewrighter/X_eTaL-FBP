@@ -58,6 +58,33 @@ is data. A plain sink takes the brackets and keeps the data. Its
 state is the step's own. `sc:s_tart` wraps every step this way, so a
 plain network runs exactly as it did.
 
+### Selective receipt and CTRL
+
+A process may choose which input ports it reads next, the others
+waiting (Morrison's receive from a named port). `sc:s_tartSelective`
+takes, per process, a pair `(selector, stream step)`, boxed. The
+selector, given the process's state, answers a mask of its input
+ports in declared order, 1 for each it reads next (a single 1 for
+every port); a step chooses what it reads next by what it writes in
+its state.
+
+- The process runs when a port it selects has input waiting, or every
+  port it selects is closed, or all its inputs are closed.
+- The step sees the ports it does not select as empty and open, and
+  may take only from those it selects.
+- It finishes by the usual rule, all its inputs closed and drained,
+  whatever it selects.
+- A port named `CTRL` takes effect before data: while IPs wait on it,
+  and the process selects it, the process is offered only those. This
+  holds for every step, plain ones in a run of `sc:s_tart` too.
+- A mask of another length stops the run with `error[bad-step]`.
+
+`sc:e_very step` makes a stream step such a pair, reading every port
+(`sc:e_very sc:p_lain step` a plain one); `sc:s_tart` and
+`sc:s_tartStreams` make every step one, so their runs are as before.
+`sc:s_electing r` gives what each process selects now, and the report
+names it: `alt is waiting for input on B`.
+
 ## How a run goes
 
 - Each tick every process has one turn, in process order. It first
@@ -114,11 +141,13 @@ takes more IPs than are waiting, stops the run with
 | `sc:s_tart (network, steps, states)` | a run at tick 0: a boxed step function and an initial state per process, in process order (`error[bad-components]` for the wrong number) |
 | `sc:s_tartStreams (network, steps, states)` | the same, each step a stream step |
 | `sc:p_lain step` | a plain step as a stream step, brackets passing around it |
+| `sc:s_tartSelective (network, pairs, states)` | the same, each process a `(selector, stream step)` pair choosing the input ports it reads |
+| `sc:e_very step` | a stream step as a pair reading every input port |
 | `sc:s_tep r` | one tick |
 | `k sc:r_un r` | ticks until finished or stuck, at most k |
 | `sc:f_inished? r`, `sc:s_tuck? r` | whether it is finished; whether the last tick moved nothing |
 | `sc:s_tatus r` | `finished at tick 3`, `stuck at tick 1` or `running at tick 8` |
-| `sc:r_eport r` | the status, what each unfinished process waits for (blocked holding IPs, taking none of those waiting, without room to send, a source not finished, waiting for input), and the full connections |
+| `sc:r_eport r` | the status, what each unfinished process waits for (blocked holding IPs, taking none of those waiting, without room to send, a source not finished, waiting for input, or for input on the ports it selects), and the full connections |
 | `sc:t_ick r` | the last tick run |
 | `sc:t_race r` | a row per event: tick, process, event (`sc:Ran`, `sc:Sent`, `sc:Blocked`, `sc:Finished`, `sc:Waited`), count |
 | `sc:e_vents r` | the trace as text, `tick 3: producer sent 8` |
@@ -126,6 +155,7 @@ takes more IPs than are waiting, stops the run with
 | `sc:s_tates r` | each process's state, boxed |
 | `sc:d_one r` | whether each process has finished |
 | `sc:h_eld r` | how many IPs each process holds, blocked |
+| `sc:s_electing r` | the input ports each process selects now, a mask per process, boxed |
 | `sc:q_ueues r` | the connections (Connections values), boxed |
 | `sc:p_ackets r` | the IP table (a Packets table) |
 | `sc:a_udit r` | the Packets audit of the run: none when every IP is in exactly one place |
@@ -176,6 +206,17 @@ through a plain step doubling the data:
 2.0 (7.0: 4.0 6.0) (8.0: 8.0) 10.0
 ```
 
+From `../tests/selective.xtl`, alternate reading A then B, B fed by
+a source that neither sends nor finishes:
+
+```
+      _ := 'u:p_rint! m_ap sc:r_eport wr
+stuck at tick 2
+idle is a source that has not finished
+alt is waiting for input on B
+keep is waiting for input
+```
+
 ## Demos
 
 - [`demos/blocked.xtl`](../demos/blocked.xtl): a producer offering 12
@@ -193,6 +234,7 @@ through a plain step doubling the data:
 Written for X_eTaL-FBP, after J. Paul Morrison's *Flow-Based
 Programming* (1994 and 2010): processes that run when they have input,
 bounded connections that suspend a sender, termination when inputs
-close; for loops, the end of stream by quiescence. The scheduler is a
+close; for loops, the end of stream by quiescence; selective receipt
+and a CTRL port taking effect before data (the research's p. 40). The scheduler is a
 deterministic simulation (docs/plan.md, F3):
 a run is repeatable, so a run is a test.

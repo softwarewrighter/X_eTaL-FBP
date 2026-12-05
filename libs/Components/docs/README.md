@@ -95,6 +95,25 @@ Several connections into one input port are already merged by the
 Scheduler, in the order they were made; `co:m_erge` merges several
 ports, and fairly.
 
+## Selective receipt
+
+These choose which input ports they read each tick, and the others
+wait. Each answers a `(selector, stream step)` pair for the
+Scheduler's `sc:s_tartSelective`: the selector says, from the
+process's state, which ports it reads next. Any other component is
+made such a pair, reading every port, by `sc:e_very` (a plain one by
+`sc:e_very sc:p_lain`).
+
+| Component | Ports | What |
+| --------- | ----- | ---- |
+| `co:g_ate open` | IN, CTRL, OUT | a valve: while open it passes on what waits on IN (any kind, as much as there is room for); while shut it reads only CTRL, and what arrives on IN waits, backpressure passing upstream. A data payload on CTRL opens it when not 0.0 and shuts it when 0.0, before the data waiting with it. `open` (1 or 0) is how it starts; once CTRL has closed a shut gate opens, as nothing could shut it again (`error[bad-ports]` for other than two input ports) |
+| `co:a_lternate @` | IN..., OUT | one IP from each input port strictly in turn, reading only the port whose turn it is (unlike `co:m_erge`, which takes what is there); a closed, empty port loses its turn; IPs of any kind, one a tick |
+
+```
+fs := (e_nclose sc:e_very sc:p_lain co:g_enerate (1.0, 1.0, 16, 2.0)) c_at (e_nclose sc:e_very sc:p_lain co:g_enerate (0.0, 1.0, 2, 0.34)) c_at (e_nclose co:g_ate 1) c_at e_nclose sc:e_very sc:p_lain co:c_ollect @
+r := 30 sc:r_un sc:s_tartSelective (n, fs, co:f_resh fs)
+```
+
 A batch is one payload (a number) because payloads are numbers
 (docs/plan.md, F13); a batch carried as a substream is `co:g_roup`.
 
@@ -145,6 +164,14 @@ finished at tick 5
 3.0 9.0 15.0 21.0 27.0
 ```
 
+From `../tests/selective.xtl`, a fast stream (three a tick) and a
+slow one (one every other tick) read in turn:
+
+```
+      4 u:k_ept ar
+1.0 101.0 2.0 102.0 3.0 4.0
+```
+
 ## Demos
 
 - [`demos/pipeline.xtl`](../demos/pipeline.xtl): Generate -> Throttle
@@ -156,12 +183,19 @@ finished at tick 5
   Two sorted streams of amounts merged with a substream per account,
   a fee taken by a plain transform the brackets pass around, and the
   totals per account read from the substreams.
+- [`demos/valve.xtl`](../demos/valve.xtl): selective receipt. A gate
+  shut by its controller at tick 3 and opened at tick 6: while shut it
+  reads only CTRL, the readings wait and their connection fills, the
+  occupancy drawn; then two streams of different rates read strictly
+  in turn by alternate.
 
 ## Provenance
 
 Written for X_eTaL-FBP, after J. Paul Morrison's *Flow-Based
 Programming* (1994 and 2010), whose standard components (generators,
 filters, collators, copiers, splitters, and the grouping of IPs into
-substreams by brackets) these follow, and the
+substreams by brackets) these follow, with selective receipt (a
+process receiving from the port it names) and a CTRL port taking
+effect before data (the research's p. 40), and the
 research's Classical FBP Explorer (Generate -> Transform -> Filter ->
 Collect).

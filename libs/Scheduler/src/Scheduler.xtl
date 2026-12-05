@@ -25,6 +25,18 @@
 ## sc:s_tartStreams runs stream steps, plain ones among them wrapped
 ## by sc:p_lain.
 ##
+## Selective receipt: a process may choose which input ports it reads
+## next, the others waiting. sc:s_tartSelective takes a pair per
+## process, (selector, stream step): the selector, given the process's
+## state, answers a mask of its input ports (1 for each port it will
+## read; a single 1 for every port). The process runs only when a port
+## it selects has input waiting or is closed (or all its inputs are
+## closed); the step sees the other ports empty and open. A port named
+## CTRL takes effect before data: while IPs wait on it, and the
+## process selects it, the process is offered only those. sc:e_very
+## makes a stream step a pair reading every port; sc:s_tart and
+## sc:s_tartStreams make every step one.
+##
 ## Each tick every process has one turn, in process order: it first
 ## delivers any IPs it was blocked on; if none remain held, and it has
 ## input waiting, or all its inputs are closed (a source has none), it
@@ -118,20 +130,35 @@ l:p_lain := { f ->
   }
 }
 
+### Selecting input ports
+
+## The selector reading every input port.
+h:e_veryPort := { s -> 1 r_eshape 1 }
+
+## sc:e_very step: a stream step as a (selector, step) pair for
+## sc:s_tartSelective, reading every input port.
+l:e_very := { f -> (h:e_veryPort, f) }
+
 ### Starting
 
 ## sc:s_tart (network, steps, states): a run at tick 0, a step function
 ## (boxed) and an initial state per process, in process order; every
 ## connection empty. Each step is a plain one, made a stream step by
 ## sc:p_lain. The wrong number of either is error[bad-components].
-l:s_tart := { (n, fs, ss) -> h:s_tart (n, '{ f -> l:p_lain d_isclose f } m_ap fs, ss) }
+l:s_tart := { (n, fs, ss) -> h:s_tart (n, '{ f -> l:e_very l:p_lain d_isclose f } m_ap fs, ss) }
 
 ## sc:s_tartStreams (network, steps, states): as sc:s_tart, but each
 ## step a stream step (it sees and sends kinds; wrap a plain one with
 ## sc:p_lain).
-l:s_tartStreams := { (n, fs, ss) -> h:s_tart (n, fs, ss) }
+l:s_tartStreams := { (n, fs, ss) -> h:s_tart (n, '{ f -> l:e_very d_isclose f } m_ap fs, ss) }
 
-## The run at tick 0, the steps stream steps.
+## sc:s_tartSelective (network, pairs, states): as sc:s_tartStreams,
+## but each process a (selector, stream step) pair, boxed: the selector
+## answers, from the process's state, the input ports it reads next
+## (sc:e_very makes a step a pair reading every port).
+l:s_tartSelective := { (n, fs, ss) -> h:s_tart (n, fs, ss) }
+
+## The run at tick 0, each process a (selector, stream step) pair.
 h:s_tart := { (n, fs, ss) ->
   k := t_ally nw:p_rocesses n
   (t_ally fs) != k ? "bad-components" []S_IGNAL @ f_ormat< "{k} processes need {k} step functions, not {t_ally fs}"
@@ -203,6 +230,36 @@ h:i_nputs := { p sim ->
 h:r_ooms := { p (n, _, _, _, _, qs, _, _, _, _) ->
   cm := nw:c_onnections n
   '{ o -> k := o h:f_ed cm; 0 = t_ally k ? 0; c := d_isclose (f_irst k) s_elect qs; cn:Block = cn:p_olicy c ? cn:r_oom c; h:big } e_ach (p, nw:Out) h:p_orts n
+}
+
+## p h:w_ants run: the input ports process p selects, from its
+## selector and its state: a mask, 1 for each port it reads next (a
+## mask of one entry applies to every port; of another length,
+## error[bad-step]).
+h:w_ants := { p (n, fs, ss, _, _, _, _, _, _, _) ->
+  (sel, _) := d_isclose p s_elect fs
+  m := (sel)_ d_isclose p s_elect ss
+  k := t_ally (p, nw:In) h:p_orts n
+  (1 != t_ally m) & k != t_ally m ? "bad-step" []S_IGNAL @ f_ormat< "process {p} selected {t_ally m} input ports of its {k}"
+  0 != k r_eshape m
+}
+
+## (p, want, avail) h:c_ontrol n: the ports p is offered this tick:
+## when IPs wait on a CTRL port it selects, that port alone; otherwise
+## those it selects.
+h:c_ontrol := { (p, want, avail) n ->
+  (_, (_, pn, _, _), _) := n
+  ctrl := '{ i -> "CTRL" m_atch d_isclose i s_elect pn } e_ach (p, nw:In) h:p_orts n
+  c := want & ctrl & avail > 0
+  c | want & 0 = '+ r_/ 0 c_at c
+}
+
+## p h:i_nPortNames n: the names of p's input ports where mask m is 1,
+## as "IN, CTRL".
+h:i_nPortNames := { (p, m) n ->
+  (_, (_, pn, _, _), _) := n
+  ns := '{ i -> d_isclose i s_elect pn } m_ap m r_eplicate (p, nw:In) h:p_orts n
+  d_isclose '{ e_nclose (d_isclose _l) c_at ", " c_at d_isclose _r } r_/ ns
 }
 
 ### Moving IPs
@@ -279,20 +336,28 @@ h:f_lush := { p (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
 ### Running
 
 ## p h:a_ctivate run: process p run once when it is eligible: input
-## waiting, or all its inputs closed (always, for a source).
+## waiting on a port it selects, or every port it selects closed, or
+## all its inputs closed (always, for a source). It is offered the
+## ports it selects (a CTRL port alone while IPs wait on it); the
+## others look empty and open.
 h:a_ctivate := { p sim ->
   (n, fs, ss, dn, hd, qs, pk, t, tr, oc) := sim
   (pays, kinds, closed, avail) := p h:i_nputs sim
-  n_ot (0 < '+ r_/ avail) | '& r_/ 1 c_at closed ? sim
-  f := d_isclose p s_elect fs
-  (st, used, outs, oks, fin) := (f)_ (d_isclose p s_elect ss, pays, kinds, closed, p h:r_ooms sim)
+  want := (p, p h:w_ants sim, avail) h:c_ontrol n
+  shut := (0 < '+ r_/ 0 c_at want) & '& r_/ 1 c_at closed | n_ot want
+  n_ot (0 < '+ r_/ 0 c_at want & avail > 0) | shut | '& r_/ 1 c_at closed ? sim
+  offer := want * avail
+  pays2 := '{ j -> (j s_elect offer) t_ake d_isclose j s_elect pays } m_ap r_ange t_ally pays
+  kinds2 := '{ j -> (j s_elect offer) t_ake d_isclose j s_elect kinds } m_ap r_ange t_ally kinds
+  (_, f) := d_isclose p s_elect fs
+  (st, used, outs, oks, fin) := (f)_ (d_isclose p s_elect ss, pays2, kinds2, closed & want, p h:r_ooms sim)
   (t_ally used) != t_ally avail ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {t_ally used} counts for {t_ally avail} input ports"
   (t_ally outs) != t_ally (p, nw:Out) h:p_orts n ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {t_ally outs} outputs for {t_ally (p, nw:Out) h:p_orts n} output ports"
   (t_ally oks) != t_ally outs ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered kinds for {t_ally oks} output ports, not {t_ally outs}"
   nk := '{ b -> t_ally d_isclose b } e_ach oks
   np := '{ b -> t_ally d_isclose b } e_ach outs
   n_ot nk m_atch np ? "bad-step" []S_IGNAL @ f_ormat< "process {p} answered {nk} kinds for {np} payloads"
-  0 < '+ r_/ (used < 0) | used > avail ? "bad-step" []S_IGNAL @ f_ormat< "process {p} took {used} IPs where {avail} were waiting"
+  0 < '+ r_/ (used < 0) | used > offer ? "bad-step" []S_IGNAL @ f_ormat< "process {p} took {used} IPs where {offer} were waiting"
   sent := '+ r_/ 0 c_at '{ b -> t_ally d_isclose b } e_ach outs
   paced := (0 = '+ r_/ 0 c_at used) & (0 = sent) & n_ot st m_atch d_isclose p s_elect ss
   ran := tr c_at (1 4 r_eshape t c_at p c_at l:Ran c_at '+ r_/ used) c_at (paced c_at 4) r_eshape t c_at p c_at l:Waited c_at 0
@@ -395,6 +460,13 @@ l:q_ueues := { (_, _, _, _, _, qs, _, _, _, _) -> qs }
 ## sc:p_ackets run: the IP table (the Packets library's).
 l:p_ackets := { (_, _, _, _, _, _, pk, _, _, _) -> pk }
 
+## sc:s_electing run: the input ports each process selects now, a mask
+## per process, boxed (a finished process's too).
+l:s_electing := { sim ->
+  (_, _, _, dn, _, _, _, _, _, _) := sim
+  '{ p -> p h:w_ants sim } m_ap r_ange t_ally dn
+}
+
 ## sc:h_eld run: how many IPs each process holds, blocked.
 l:h_eld := { (_, _, _, _, hd, _, _, _, _, _) -> '{ b -> (_, hi) := d_isclose b; t_ally hi } e_ach hd }
 
@@ -412,10 +484,15 @@ h:w_hy := { p sim ->
   held := p s_elect l:h_eld sim
   0 < held ? @ f_ormat< "{nm} is blocked holding {held} IPs"
   (_, _, _, avail) := p h:i_nputs sim
-  0 < '+ r_/ avail ? @ f_ormat< "{nm} takes none of the {'+ r_/ avail} IPs waiting for it"
+  want := p h:w_ants sim
+  sel := '+ r_/ 0 c_at want * avail
+  0 < sel ? @ f_ormat< "{nm} takes none of the {sel} IPs waiting for it"
   0 < '+ r_/ 0 = p h:r_ooms sim ? @ f_ormat< "{nm} has no room to send"
   0 = t_ally avail ? @ f_ormat< "{nm} is a source that has not finished"
-  @ f_ormat< "{nm} is waiting for input"
+  0 = '+ r_/ 0 c_at want ? @ f_ormat< "{nm} selects none of its input ports"
+  '& r_/ 1 c_at want ? @ f_ormat< "{nm} is waiting for input"
+  ps := (p, want) h:i_nPortNames n
+  @ f_ormat< "{nm} is waiting for input on {ps}"
 }
 
 ## sc:r_eport run: the status, then what each unfinished process waits
