@@ -1,7 +1,7 @@
 number = 9
 slug = "packet-metadata"
 status = "pending"
-description = "X_eTaL-microservices' ask: envelope fields beside the payload (trace id, clas..."
+description = "X_eTaL-microservices' ask, packet metadata, as envelope fields of the standar..."
 role = "production"
 context_files = []
 created_at = "2026-12-01T19:07:42"
