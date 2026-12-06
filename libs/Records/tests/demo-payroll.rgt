@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run ../demos/payroll.xtl"
+exit_code = 0

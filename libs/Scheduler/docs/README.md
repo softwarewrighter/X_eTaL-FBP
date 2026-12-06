@@ -23,7 +23,7 @@ A component is a pure step function, of one type for every process:
 
 | Part | What |
 | ---- | ---- |
-| `state` | the process's own Float vector; its initial value holds the component's parameters (as initial information packets would) |
+| `state` | the process's own value (a Float vector for the standard components; in a run of records, a box of records); its initial value holds the component's parameters (as initial information packets would) |
 | `ins` | the payloads waiting on each input port, a box per port, in the order the ports were declared (several connections into one port are merged, in the order they were made) |
 | `closed` | per input port, 1 when nothing more will arrive on it (every process feeding it has finished and holds nothing) |
 | `room` | per output port, how many IPs it can take without blocking (0 when unconnected; plenty when its connection does not block) |
@@ -85,6 +85,13 @@ its state.
 `sc:s_electing r` gives what each process selects now, and the report
 names it: `alt is waiting for input on B`.
 
+### Payloads of any type
+
+The other starts run Float payloads. `sc:s_tartWith` runs payloads of
+any one type, given an empty column of it: the Records library's
+standard records (`rc:n_one @`), so a network works on X_eTaL data.
+Nothing else about a run changes.
+
 ## How a run goes
 
 - Each tick every process has one turn, in process order. It first
@@ -142,6 +149,7 @@ takes more IPs than are waiting, stops the run with
 | `sc:s_tartStreams (network, steps, states)` | the same, each step a stream step |
 | `sc:p_lain step` | a plain step as a stream step, brackets passing around it |
 | `sc:s_tartSelective (network, pairs, states)` | the same, each process a `(selector, stream step)` pair choosing the input ports it reads |
+| `sc:s_tartWith (network, pairs, states, z)` | the same, for payloads of any type: z a column of the run's payloads (`rc:n_one @` for records, the Records library; only its type counts) |
 | `sc:e_very step` | a stream step as a pair reading every input port |
 | `sc:s_tep r` | one tick |
 | `k sc:r_un r` | ticks until finished or stuck, at most k |

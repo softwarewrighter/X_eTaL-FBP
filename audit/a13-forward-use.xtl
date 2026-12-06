@@ -1,0 +1,17 @@
+#!/usr/bin/env xetal
+# A13 (ask X5, a bug): a definition used before it is written is not
+# generic: its type is fixed by that first use. u:g_en, used at Floats
+# by u:f_l above it, then takes 1 2 as Floats and refuses text;
+# u:g_ood, written before its first use, stays generic. In a library
+# this makes a generic export (Packets' ip:m_ake, the Scheduler's
+# start) Float-only when a Float export above it uses it; the
+# workaround is to write the generic definition first.
+u:f_l := { x -> u:g_en 1.0 c_at x }
+u:g_en := { x -> x c_at x }
+u:g_ood := { x -> x c_at x }
+u:f_2 := { x -> u:g_ood 1.0 c_at x }
+p_rint! u:f_l 2.0
+p_rint! u:f_2 2.0
+p_rint! u:g_ood "ab"
+p_rint! u:g_en 1 2
+p_rint! u:g_en "ab"

@@ -1,0 +1,21 @@
+#!/usr/bin/env xetal
+# Records: a stage written for another tuple does not compile. The
+# employee schema unpacks to (name, dept, salary, v); a filter written
+# for a pair is refused by X_eTaL's type checker, before anything runs.
+# Run with "just run Records schema-wrong-tuple".
+"rc:" u_se< "Records"
+(emp, pack, unpack) := ((("employee", 277800617, ("name" "dept" "salary" "v"), (4 r_eshape 3 3 1 2), (4 r_eshape 0 0 0 1)),
+    '{ (p1, p2, p3, p4) ->
+  1 != t_ally p3 ? "bad-field" []S_IGNAL "field salary of employee holds one value"
+  (1 r_eshape 277800617, ((0 r_eshape 0) c_at 1 c_at 1 c_at 1 c_at (t_ally p4),
+      (0 r_eshape 0) c_at p3, (0 r_eshape 0.0) c_at p4, (0 r_eshape e_nclose "")
+      c_at (e_nclose p1) c_at (e_nclose p2)))
+}, '{ r ->
+  (e, (n, iv, fv, tv)) := r
+  277800617 != f_irst e ? "bad-schema" []S_IGNAL "a record of schema " c_at (f_ormat f_irst e) c_at " where employee (277800617) was expected"
+  ((d_isclose f_irst ('+ r_/ 0 c_at (4 r_eshape 0 0 0 0) * n) d_rop tv), (d_isclose f_irst ('+ r_/ 0 c_at (4 r_eshape 1 0 0 0) * n) d_rop tv),
+    (f_irst ('+ r_/ 0 c_at (4 r_eshape 0 0 0 0) * n) d_rop iv), ((4 s_elect n) t_ake ('+ r_/ 0 c_at (4 r_eshape 0 0 0 0) * n) d_rop fv))
+}))
+staff := e_nclose (pack)_ ("SMITH", "SALES", 50000, 1.5 2.5)
+p_rint! (rc:p_er (unpack, '{ (name, salary) -> salary > 60000 }))_ staff
+

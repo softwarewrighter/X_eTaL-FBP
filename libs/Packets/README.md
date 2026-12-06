@@ -3,7 +3,8 @@
 Information packets (IPs) with identity: a table of every IP's kind,
 payload, owner and creation tick, ownership checked on every move, an
 audit against the connections' contents, and bracket IPs delimiting
-substreams (kinds declared with X_eTaL-libraries' Tags).
+substreams (kinds declared with X_eTaL-libraries' Tags). Payloads are
+Floats, or of any one type (the Records library's records).
 
 ```
 "ip:" u_se< "Packets"

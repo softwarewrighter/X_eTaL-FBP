@@ -115,7 +115,7 @@ Saga 1.
 | 2 | composites (done) | Composite components: a subnetwork with exported ports (`nw:c_omposite`), flattened into the enclosing network before it runs (names qualified, `outer.inner`); a composite inside a composite; the flattened tables validated as any network. |
 | 3 | feedback (done) | Cyclic networks run: a loop whose IPs go round until a condition holds (a counter, a retry), the p. 52 network with its feedback paths run end to end; how a loop ends (end of stream through a cycle) decided and documented. |
 | 4 | selective-receipt (done) | A process choosing which input port to read this tick (the step function says which ports it will take from, the others wait), and control IPs on a `CTRL` port (p. 40) taking effect before data. |
-| 5 | records | The standard record (F17): an envelope naming the body's schema, a body of Int, Float and text fields (scalars or arrays); schemas as a table; pack and unpack to a user's tuple by a macro from the schema's text; Packets, the Scheduler and Components generic in the payload type, a run of Floats unchanged; a stream of one schema; schemas named by a macro, a misfit refused when the program is compiled where the schemas are known (by the macro, or as a type error), else before the run, a wrong record at run time `error[bad-schema]`; an interface change. |
+| 5 | records (done) | The standard record (F17): an envelope naming the body's schema, a body of Int, Float and text fields (scalars or arrays); schemas as a table; pack and unpack to a user's tuple by a macro from the schema's text; Packets, the Scheduler and Components generic in the payload type, a run of Floats unchanged; a stream of one schema; schemas named by a macro, a misfit refused when the program is compiled where the schemas are known (by the macro, or as a type error), else before the run, a wrong record at run time `error[bad-schema]`; an interface change. |
 | 6 | pipes | A new library, Pipes (`pi:`): CMS Pipelines over X_eTaL records. Stages are X_eTaL functions on records (filter, locate, change, take, drop, count, sort, spec, duplicate, join); pipelines are composed by functions and by a macro, `pi:p_ipe<` (`PIPE ... \| stage \| ... ?`, labels for several streams, X_eTaL lambdas inline), checked when the program is compiled, schemas too (a stage that cannot take the schema before it is refused there, naming the stage), expanded to an FBP network the Scheduler runs. A demo on employee records and a page on the live demo. |
 | 7 | deadlock | Deadlock analysis: from a stuck run, the wait-for graph (who waits for whom, through which full or empty connection) and its cycle; from the tables alone, the static risks (a loop of bounded connections, a merge feeding back), as a report and a drawing. |
 | 8 | array-ports | Array ports (`OUT[0..n]`): indexed ports in the notation and the tables; copy and router over an array port; load balancing across n workers as a demo. |
@@ -139,7 +139,13 @@ pairs a step with a selector; Components' `co:g_ate` (a valve worked by
 CTRL) and `co:a_lternate` (ports read strictly in turn) use it, with a
 valve demo. Records and Pipes (steps 5 and 6, F17) were added on
 2026-12-05, ahead of deadlock, since every later step builds on what a
-payload is.
+payload is. Done in step 5: the Records library (`rc:`, the record,
+schemas read at run time or by the macro `rc:s_chema<` with pack and
+unpack, a function on records for components); Packets, the Scheduler
+(`sc:s_tartWith`) and the Components without arithmetic on their state
+generic in the payload; `co:s_upply`; a payroll demo. Stages declaring
+the schemas they take and send move to step 6, where stages are
+composed: until then a misfit is a type error or `error[bad-schema]`.
 ### Saga 3 -- the explorer in the browser (planned)
 
 The live site exists from step 8 (every library's demos run in the

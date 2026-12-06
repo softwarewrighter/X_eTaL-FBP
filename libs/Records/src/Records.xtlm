@@ -1,0 +1,135 @@
+## Records: its macro library -- s_chema<, a schema written as text,
+## with pack and unpack for it. Imported with the functions, under one
+## alias: "rc:" u_se< "Records".
+## A macro is a function from the source text written left and right of
+## its call to the source that replaces the call, run before the program
+## is compiled (X_eTaL MC10). Names with m: are macros; those under h: are
+## private to this file.
+##
+##   (emp, pack, unpack) := @ rc:s_chema< r"employee: name:text dept:text salary:int v:floats"
+##
+## The schema is read by this library's own rc:s_chema when the program
+## is compiled, so a schema it refuses stops the compiler there. pack
+## takes the user's tuple, (name, dept, salary, v), and answers a
+## record; unpack answers the tuple, each field of its own type (a
+## text a Char vector, an int an Int, floats a Float vector, texts a
+## box), so a function written for another tuple does not compile.
+
+"t:" u_se< "Strings"
+"rc:" u_se< "Records.xtl"
+
+### Writing source
+
+## Ints as source: "(3 r_eshape 1 2 3)".
+h:i_nts := { v -> "(" c_at (f_ormat t_ally v) c_at " r_eshape " c_at (h:n_umbers v) c_at ")" }
+
+## Ints as a strand, "0" for none (r_eshape fills from it).
+h:n_umbers := { v -> 0 = t_ally v ? "0"; " " t:j_oin '{ x -> f_ormat x } m_ap v }
+
+## Boxed texts as source: "(e_nclose \"a\")", "(\"a\" \"b\")".
+h:t_exts := { b ->
+  q := '{ x -> "\"" c_at (d_isclose x) c_at "\"" } m_ap b
+  1 = t_ally b ? "(e_nclose " c_at (d_isclose f_irst q) c_at ")"
+  "(" c_at (" " t:j_oin q) c_at ")"
+}
+
+## Parameter k's name, "p3".
+h:p_aram := { k -> "p" c_at f_ormat k }
+
+## The parameters as source: "p1" for one field, "(p1, p2)" for more.
+h:p_arams := { n ->
+  ps := '{ k -> h:p_aram k } m_ap r_ange n
+  1 = n ? d_isclose f_irst ps
+  "(" c_at (", " t:j_oin ps) c_at ")"
+}
+
+## The schema as source: (name, id, fields, bases, arrays).
+h:s_ource := { s ->
+  n := t_ally rc:f_ields s
+  "(\"" c_at (rc:n_ame s) c_at "\", " c_at (f_ormat rc:i_d s) c_at ", " c_at (h:t_exts rc:f_ields s) c_at ", " c_at (h:i_nts rc:b_ases s) c_at ", " c_at (h:i_nts 0 + rc:a_rrays s) c_at ")"
+}
+
+### Pack
+
+## The fields of base type b, as source joined by c_at after an empty
+## pool z: "(0 r_eshape 0) c_at p3".
+h:p_ool := { (s, b, z, one) ->
+  ks := w_here b = rc:b_ases s
+  as := rc:a_rrays s
+  ps := '{ k -> (k s_elect as) ? h:p_aram k; (one)_ h:p_aram k } m_ap ks
+  0 = t_ally ks ? z
+  z c_at " c_at " c_at " c_at " t:j_oin ps
+}
+
+## A guard refusing a scalar int or float field given more or fewer
+## than one value.
+h:o_ne := { (s, k) ->
+  nm := d_isclose k s_elect rc:f_ields s
+  "1 != t_ally " c_at (h:p_aram k) c_at " ? \"bad-field\" []S_IGNAL \"field " c_at nm c_at " of " c_at (rc:n_ame s) c_at " holds one value\"; "
+}
+
+## pack as source: the user's tuple to a record.
+h:p_ack := { s ->
+  n := t_ally rc:f_ields s
+  as := rc:a_rrays s
+  scalars := w_here (n_ot as) & (rc:b_ases s) != rc:Text
+  guards := "" t:j_oin '{ k -> h:o_ne (s, k) } m_ap scalars
+  lens := "(0 r_eshape 0) c_at " c_at " c_at " t:j_oin '{ k -> (k s_elect as) ? "(t_ally " c_at (h:p_aram k) c_at ")"; "1" } m_ap r_ange n
+  same := '{ p -> p }
+  ints := h:p_ool (s, rc:Int, "(0 r_eshape 0)", same)
+  floats := h:p_ool (s, rc:Float, "(0 r_eshape 0.0)", same)
+  texts := h:p_ool (s, rc:Text, "(0 r_eshape e_nclose \"\")", '{ p -> "(e_nclose " c_at p c_at ")" })
+  "'{ " c_at (h:p_arams n) c_at " -> " c_at guards c_at "(1 r_eshape " c_at (f_ormat rc:i_d s) c_at ", (" c_at lens c_at ", " c_at ints c_at ", " c_at floats c_at ", " c_at texts c_at ")) }"
+}
+
+### Unpack
+
+## Field k as source, read from the body's lengths n and its pools iv,
+## fv and tv: where it starts in its pool is the sum of the lengths of
+## the fields of its base type before it.
+h:f_ield := { (s, k) ->
+  bs := rc:b_ases s
+  n := t_ally bs
+  b := k s_elect bs
+  mask := ((r_ange n) < k) & bs = b
+  off := "('+ r_/ 0 c_at " c_at (h:i_nts 0 + mask) c_at " * n)"
+  pool := d_isclose b s_elect "iv" "fv" "tv"
+  from := off c_at " d_rop " c_at pool
+  (k s_elect rc:a_rrays s) ? "((" c_at (f_ormat k) c_at " s_elect n) t_ake " c_at from c_at ")"
+  b = rc:Text ? "(d_isclose f_irst " c_at from c_at ")"
+  "(f_irst " c_at from c_at ")"
+}
+
+## Boxed source texts as a tuple: the one alone, or "(a, b)".
+h:t_uple := { fs -> 1 = t_ally fs ? d_isclose f_irst fs; "(" c_at (", " t:j_oin fs) c_at ")" }
+
+## unpack as source: a record to the user's tuple; a record of another
+## schema is error[bad-schema].
+h:u_npack := { s ->
+  n := t_ally rc:f_ields s
+  fs := '{ k -> h:f_ield (s, k) } m_ap r_ange n
+  tuple := h:t_uple fs
+  id := f_ormat rc:i_d s
+  bad := "\"bad-schema\" []S_IGNAL \"a record of schema \" c_at (f_ormat f_irst e) c_at \" where " c_at (rc:n_ame s) c_at " (" c_at id c_at ") was expected\""
+  "'{ r -> (e, (n, iv, fv, tv)) := r; " c_at id c_at " != f_irst e ? " c_at bad c_at "; " c_at tuple c_at " }"
+}
+
+### The macro
+
+## What reading the schema refused, as "code|message", or "".
+h:r_efused := { t -> '{ @ -> _ := rc:s_chema t; "" } []T_RAP '{ e -> []R_ECOVER ([]E_CODE e) c_at "|" c_at []E_MESSAGE e } }
+
+## @ rc:s_chema< r"name: field:type ...": the tuple (schema, pack,
+## unpack) for the schema the text describes (the types int, ints,
+## float, floats, text, texts). A refusal of rc:s_chema stops the
+## compiler: error[bad-schema], error[bad-name], error[bad-field],
+## error[bad-type], error[duplicate-field].
+## takes: @ text
+## uses: parsed
+m:s_chema< := { @ t ->
+  r := h:r_efused t
+  b := f_irst (w_here r = f_irst "|") c_at 1
+  0 < t_ally r ? (((b - 1) t_ake r) c_at " right") []R_EJECT "schema: " c_at b d_rop r
+  s := rc:s_chema t
+  "(" c_at (h:s_ource s) c_at ", " c_at (h:p_ack s) c_at ", " c_at (h:u_npack s) c_at ")"
+}

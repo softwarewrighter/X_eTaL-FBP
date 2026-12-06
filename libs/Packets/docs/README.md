@@ -46,8 +46,10 @@ group's number or key there); substreams nest.
 | -------- | ---- | ---- |
 | `ip:Data`, `ip:Open`, `ip:Close` | `Int` | the kinds, 1, 2, 3 |
 | `ip:Kinds` | `Box Char` | their names by code: `"data" "open" "close"` |
-| `ip:e_mpty @` | `Unit -> table` | a table with no IPs |
+| `ip:e_mpty @` | `Unit -> table` | a table with no IPs, its payloads Floats |
+| `ip:e_mptyOf z` | `a -> table` | a table with no IPs whose payloads are of z's type (z a column of payloads, a box of records say; only its type counts) |
 | `(kinds, payloads, owner, tick) ip:c_reate t` | `-> table -> (table, Int)` | one new IP per payload, owned by process owner, created at tick; one kind for all or one each; gives the table and the new ids. A non-process owner is `error[not-a-process]`, a kind other than the three `error[bad-kind]` |
+| `(kinds, payloads, owner, tick) ip:m_ake t` | `-> table -> (table, Int)` | the same for a table of any payload type: the payloads, a column of the table's type, kept as they are (`ip:c_reate` makes numbers Floats) |
 | `(ids, from, to) ip:m_ove t` | `-> table -> table` | the IPs passed from owner from to owner to; an IP that does not exist is `error[no-packet]`, a discarded one `error[dropped-packet]`, one from does not own `error[not-owner]` |
 | `(ids, owner) ip:d_iscard t` | `-> table -> table` | the IPs discarded (Morrison's drop): owner 0, for good |
 | `ip:c_ount t` | `table -> Int` | how many IPs have been created |

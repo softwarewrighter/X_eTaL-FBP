@@ -1,0 +1,25 @@
+#!/usr/bin/env xetal
+# Records: what is refused at run time: a schema's text written wrong,
+# a record of another schema unpacked or checked, a scalar given
+# several values, a field read that is not there or of another type.
+# (What the macro refuses stops the compiler: schema-*.xtl.)
+# Run with "just run Records refusals".
+"rc:" u_se< "Records"
+"ch:" u_se< "Check"
+u:n_ame := { (n, _) -> n }
+u:c_ode := { ~t -> '{ @ -> _ := t; "none" } []T_RAP '{ e -> []R_ECOVER []E_CODE e } }
+"no colon" ch:t_est "bad-schema" ch:i_s u:c_ode rc:n_ame rc:s_chema "employee name:text"
+"no field" ch:t_est "bad-schema" ch:i_s u:c_ode rc:n_ame rc:s_chema "employee:"
+"a bad name" ch:t_est "bad-name" ch:i_s u:c_ode rc:n_ame rc:s_chema "2nd: a:int"
+"a field without a type" ch:t_est "bad-field" ch:i_s u:c_ode rc:n_ame rc:s_chema "e: name"
+"an unknown type" ch:t_est "bad-type" ch:i_s u:c_ode rc:n_ame rc:s_chema "e: name:string"
+"a field twice" ch:t_est "duplicate-field" ch:i_s u:c_ode rc:n_ame rc:s_chema "e: a:int a:float"
+(emp, pack, unpack) := @ rc:s_chema< r"employee: name:text salary:int"
+(pay, packP, unpackP) := @ rc:s_chema< r"pay: name:text monthly:float"
+r := (pack)_ ("SMITH", 50000)
+"unpacked as another schema" ch:t_est "bad-schema" ch:i_s u:c_ode u:n_ame (unpackP)_ r
+"checked against another schema" ch:t_est "bad-schema" ch:i_s u:c_ode rc:s_chemaOf pay rc:c_heck r
+"a scalar given two values" ch:t_est "bad-field" ch:i_s u:c_ode rc:s_chemaOf (pack)_ ("SMITH", 1 2)
+"no such field" ch:t_est "no-field" ch:i_s u:c_ode (emp, "age") rc:i_nts r
+"a field of another type" ch:t_est "bad-field" ch:i_s u:c_ode (emp, "name") rc:i_nts r
+(unpackP)_ r

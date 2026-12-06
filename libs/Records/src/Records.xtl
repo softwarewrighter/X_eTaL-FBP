@@ -1,0 +1,196 @@
+## Records: the standard record, so FBP works on X_eTaL data -- an
+## envelope naming the body's schema, and a body of Int, Float and text
+## fields, each a scalar or an array (docs/plan.md, F17).
+## Import it with an alias of your choice: "rc:" u_se< "Records".
+## Put libs/Records/src on XETAL_PATH ("just eval" does); the reference is libs/Records/docs.
+## Names with l: are exported; those under h: are private to this file.
+##
+## X_eTaL's boxes hold one type, so a run's payloads are of one type.
+## Every record is of the same type, whatever it holds:
+##   (envelope, (lengths, ints, floats, texts))
+## envelope an Int vector, its first entry the schema's id (more
+## envelope fields come later); lengths how many values each field
+## has (1 for a scalar); ints, floats and texts the values pooled by
+## base type, field by field in schema order (texts boxed). A schema
+## names the fields, each with its base type and whether it is an
+## array: "employee: name:text dept:text salary:int v:floats". Its id
+## is a hash of that text, so a schema written twice has one id.
+##
+## rc:s_chema reads a schema from text at run time; the macro
+## rc:s_chema< (Records.xtlm) reads it when the program is compiled and
+## writes pack and unpack between a record and the user's own tuple,
+## so a stage is a function on (name, dept, salary, v).
+
+"t:" u_se< "Strings"
+"tg:" u_se< "Tags"
+
+### Base types
+
+@ tg:e_num< "Base: int float text"
+
+## A field's base type: Int 1, Float 2, Text 3; rc:Bases their names.
+l:Int := INT
+l:Float := FLOAT
+l:Text := TEXT
+l:Bases := BASE
+
+## The field types, as written: a base type, or its array (ending in s).
+h:types := "int" "ints" "float" "floats" "text" "texts"
+
+### Schemas
+
+## The letters, digits and _ a schema or field name may use.
+h:nameChars := "abcdefghijklmnopqrstuvwxyz" c_at []A c_at []D c_at "_"
+
+## Whether a name is letters, digits and _, not starting with a digit.
+h:n_ame? := { n -> (0 < t_ally n) & ('& r_/ n m_ember? h:nameChars) & n_ot (f_irst n) m_ember? []D }
+
+## A word "name:type" before and after its colon.
+h:b_efore := { w -> ((f_irst (w_here w = f_irst ":") c_at 1 + t_ally w) - 1) t_ake w }
+h:a_fter := { w -> (f_irst (w_here w = f_irst ":") c_at t_ally w) d_rop w }
+
+## A text's hash: its character codes folded, below 1000000007.
+h:h_ash := { t ->
+  c := []U_CS t
+  (h, _) := (t_ally c) '{ (h, i) -> (((h * 131) + i s_elect c) m_od 1000000007, i + 1) } p_ower (7, 1)
+  h
+}
+
+## A field type, as written, from its base type and whether an array.
+h:t_ypeWord := { (b, a) -> d_isclose (1 + a + 2 * b - 1) s_elect h:types }
+
+## The schema's text, one way of writing it: "employee: name:text v:floats".
+h:c_anonical := { (name, fs, bs, as) ->
+  ws := '{ k -> (d_isclose k s_elect fs) c_at ":" c_at h:t_ypeWord (k s_elect bs, k s_elect as) } m_ap r_ange t_ally fs
+  name c_at ": " c_at " " t:j_oin ws
+}
+
+## rc:s_chema text: the schema "name: field:type field:type ...", the
+## types int, ints, float, floats, text, texts (an s for an array), as
+## (name, id, fields, bases, arrays). Refused: a text without a colon
+## after the name or with no field (error[bad-schema]), a name that is
+## not letters, digits and _ (error[bad-name]), a field not written
+## name:type (error[bad-field]), an unknown type (error[bad-type]), a
+## field named twice (error[duplicate-field]).
+l:s_chema := { t ->
+  c := w_here t = f_irst ":"
+  0 = t_ally c ? "bad-schema" []S_IGNAL "a schema is written name: field:type ..., not " c_at t
+  name := t:t_rim ((f_irst c) - 1) t_ake t
+  0 < t_ally w_here name = f_irst " " ? "bad-schema" []S_IGNAL "a schema starts with its name and a colon, not " c_at t
+  n_ot h:n_ame? name ? "bad-name" []S_IGNAL "a schema's name is letters, digits and _, not " c_at name
+  ws := t:w_ords (f_irst c) d_rop t
+  0 = t_ally ws ? "bad-schema" []S_IGNAL "a schema has at least one field: " c_at t
+  fs := '{ w -> h:b_efore d_isclose w } m_ap ws
+  ts := '{ w -> h:a_fter d_isclose w } m_ap ws
+  colon := '{ w -> 0 < t_ally w_here (d_isclose w) = f_irst ":" } e_ach ws
+  badf := (n_ot colon & '{ b -> h:n_ame? d_isclose b } e_ach fs) r_eplicate ws
+  0 < t_ally badf ? "bad-field" []S_IGNAL "a field is written name:type, its name letters, digits and _, not " c_at d_isclose f_irst badf
+  ti := '{ b -> h:types i_ndexOf e_nclose d_isclose b } e_ach ts
+  badt := (ti > t_ally h:types) r_eplicate ts
+  0 < t_ally badt ? "bad-type" []S_IGNAL "a field's type is int, ints, float, floats, text or texts, not " c_at d_isclose f_irst badt
+  dup := ((fs i_ndexOf fs) != r_ange t_ally fs) r_eplicate fs
+  0 < t_ally dup ? "duplicate-field" []S_IGNAL "a schema names a field once: " c_at d_isclose f_irst dup
+  bs := 1 + (ti - 1) d_iv 2
+  as := 0 = ti m_od 2
+  (name, h:h_ash h:c_anonical (name, fs, bs, as), fs, bs, as)
+}
+
+## rc:n_ame s, rc:i_d s, rc:f_ields s, rc:b_ases s, rc:a_rrays s: a
+## schema's name, id, field names (boxed), each field's base type
+## (rc:Int, rc:Float, rc:Text) and whether it is an array.
+l:n_ame := { (n, _, _, _, _) -> n }
+l:i_d := { (_, i, _, _, _) -> i }
+l:f_ields := { (_, _, f, _, _) -> f }
+l:b_ases := { (_, _, _, b, _) -> b }
+l:a_rrays := { (_, _, _, _, a) -> a }
+
+## rc:d_escribe s: the schema as text, "employee: name:text v:floats".
+l:d_escribe := { (n, _, f, b, a) -> h:c_anonical (n, f, b, a) }
+
+### Records
+
+## rc:e_nvelope r, rc:b_ody r: a record's two parts.
+l:e_nvelope := { (e, _) -> e }
+l:b_ody := { (_, b) -> b }
+
+## rc:s_chemaOf r: the id of the schema a record says it has.
+l:s_chemaOf := { (e, _) -> f_irst e }
+
+## s rc:i_s? r: whether record r has schema s.
+l:i_s? := { s r -> (l:i_d s) = l:s_chemaOf r }
+
+## s rc:c_heck r: record r, when it has schema s; otherwise
+## error[bad-schema].
+l:c_heck := { s r ->
+  n_ot s l:i_s? r ? "bad-schema" []S_IGNAL @ f_ormat< "a record of schema {l:s_chemaOf r} where {l:n_ame s} ({l:i_d s}) was expected"
+  r
+}
+
+## A record of no schema, no fields.
+h:blank := (1 r_eshape 0, (0 r_eshape 0, 0 r_eshape 0, 0 r_eshape 0.0, 0 r_eshape e_nclose ""))
+
+## rc:n_one @: no records, a box of none: the payload column a run of
+## records starts from (the Scheduler's sc:s_tartWith, Components'
+## co:f_reshOf).
+l:n_one := { @ -> 0 r_eshape e_nclose h:blank }
+
+## Where field nm of base type b lies in record r of schema s: its
+## first index in its pool, from 0, and how many values it has
+## (error[no-field] for a field s does not have, error[bad-field] for
+## one of another base type).
+h:s_lot := { (s, nm, b) r ->
+  fs := l:f_ields s
+  k := fs i_ndexOf e_nclose nm
+  k > t_ally fs ? "no-field" []S_IGNAL @ f_ormat< "{l:n_ame s} has no field {nm}"
+  bk := k s_elect l:b_ases s
+  bk != b ? "bad-field" []S_IGNAL @ f_ormat< "{l:n_ame s}'s field {nm} is {h:t_ypeWord (bk, k s_elect l:a_rrays s)}, not {d_isclose b s_elect l:Bases}"
+  (_, (n, _, _, _)) := s l:c_heck r
+  ('+ r_/ 0 c_at (k - 1) t_ake n * b = l:b_ases s, k s_elect n)
+}
+
+## (s, name) rc:i_nts r, rc:f_loats r, rc:t_exts r: field name of
+## record r, which has schema s: its Ints, Floats, or texts (boxed);
+## a scalar field gives one.
+l:i_nts := { (s, nm) r ->
+  (o, c) := (s, nm, l:Int) h:s_lot r
+  (_, (_, iv, _, _)) := r
+  c t_ake o d_rop iv
+}
+l:f_loats := { (s, nm) r ->
+  (o, c) := (s, nm, l:Float) h:s_lot r
+  (_, (_, _, fv, _)) := r
+  c t_ake o d_rop fv
+}
+l:t_exts := { (s, nm) r ->
+  (o, c) := (s, nm, l:Text) h:s_lot r
+  (_, (_, _, _, tv)) := r
+  c t_ake o d_rop tv
+}
+
+## s rc:s_how r: record r, which has schema s, as text: its fields in
+## order, an array's values and a text array's texts with spaces
+## between, "SMITH SALES 50000 1.5 2.5".
+l:s_how := { s r ->
+  fs := l:f_ields s
+  ws := '{ k ->
+    b := k s_elect l:b_ases s
+    nm := d_isclose k s_elect fs
+    b = l:Int ? f_ormat (s, nm) l:i_nts r
+    b = l:Float ? f_ormat (s, nm) l:f_loats r
+    " " t:j_oin (s, nm) l:t_exts r
+  } m_ap r_ange t_ally fs
+  " " t:j_oin ws
+}
+
+### Stages on records
+
+## (unpack, f) rc:p_er: a function of a box of records answering f's
+## answer for each record, unpacked: for co:f_ilter (f answers 1 or 0)
+## or co:r_outer (f answers a port).
+l:p_er := { (u, f) -> '{ b -> '{ r -> (f)_ (u)_ d_isclose r } e_ach b } }
+
+## (unpack, f, pack) rc:l_ift: a function of a box of records answering
+## a box of records, f applied to each unpacked and its answer packed:
+## for co:t_ransform. pack may be another schema's, so the records'
+## shape changes.
+l:l_ift := { (u, f, p) -> '{ b -> '{ r -> (p)_ (f)_ (u)_ d_isclose r } m_ap b } }

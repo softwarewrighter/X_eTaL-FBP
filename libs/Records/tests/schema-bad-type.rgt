@@ -1,0 +1,2 @@
+command = "../../../scripts/xt run schema-bad-type.xtl"
+exit_code = 1

@@ -51,6 +51,11 @@ h:e_nded := { (closed, used, avail) -> (0 < t_ally closed) & ('& r_/ 1 c_at clos
 ## the order given, for the Scheduler's sc:s_tart.
 l:f_resh := { fs -> '{ _u -> h:noPays } m_ap r_ange t_ally fs }
 
+## (steps, z) co:f_reshOf: an empty state of z's type for each step
+## (z is a column of payloads, a box of records say; only its type
+## counts), for a run of sc:s_tartWith whose states hold payloads.
+l:f_reshOf := { (fs, z) -> '{ _u -> 0 t_ake z } m_ap r_ange t_ally fs }
+
 ### Sources and sinks
 
 ## (start, step, count, rate) co:g_enerate: a source sending count
@@ -70,12 +75,25 @@ l:g_enerate := { (start, step, count, rate) ->
   }
 }
 
+## co:s_upply rate: a source sending the payloads its state holds, at
+## most rate a tick (a whole number) and no more than there is room
+## for, in order; it finishes when none are left. Its initial state is
+## what it sends (the IIPs), so it sends payloads of any type: Floats,
+## or records (a box of them). A rate below 1 is error[bad-rate].
+l:s_upply := { rate ->
+  rate < 1 ? "bad-rate" []S_IGNAL @ f_ormat< "a supply sends at least 1 a tick, not {rate}"
+  '{ (s, ins, closed, room) ->
+    k := (t_ally s) m_in rate m_in f_irst room
+    (k d_rop s, 0 r_eshape 0, e_nclose k t_ake s, k = t_ally s)
+  }
+}
+
 ## co:c_ollect @: a sink keeping every payload it takes, in its state,
 ## in the order taken.
 l:c_ollect := { @ ->
   '{ (s, ins, closed, room) ->
     v := d_isclose f_irst ins
-    (s c_at v, 1 r_eshape t_ally v, h:noOuts, h:e_nded (closed, 1 r_eshape t_ally v, 1 r_eshape t_ally v))
+    (s c_at v, 1 r_eshape t_ally v, 0 r_eshape e_nclose 0 t_ake v, h:e_nded (closed, 1 r_eshape t_ally v, 1 r_eshape t_ally v))
   }
 }
 
@@ -182,7 +200,7 @@ l:m_erge := { @ ->
     avail := '{ b -> t_ally d_isclose b } e_ach ins
     port := h:j_oin (e_nclose h:none) c_at '{ j -> (j s_elect avail) r_eshape j } m_ap r_ange np
     turn := h:j_oin (e_nclose h:none) c_at '{ j -> r_ange j s_elect avail } m_ap r_ange np
-    pays := h:j_oin (e_nclose h:noPays) c_at ins
+    pays := h:j_oin (e_nclose 0 t_ake d_isclose f_irst ins) c_at ins
     chosen := ((f_irst room) m_in t_ally pays) t_ake g_rade port + turn * np + 1
     used := '{ j -> '+ r_/ 0 c_at j = chosen s_elect port } e_ach r_ange np
     (s, used, e_nclose chosen s_elect pays, h:e_nded (closed, used, avail))

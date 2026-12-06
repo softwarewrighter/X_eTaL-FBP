@@ -1,0 +1,40 @@
+#!/usr/bin/env xetal
+# Records as payloads: an FBP network over X_eTaL data. Employees are
+# variable-length records (a name, a department, a salary, the hours
+# of each week worked so far, their skills); the schema is written
+# once, as text, and the macro writes pack and unpack, so each stage
+# is an X_eTaL function on the employee's own tuple. Sales staff are
+# kept, given their monthly pay and overtime as another schema, and
+# collected; every IP is accounted for.
+# Run with "just demo Records payroll".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"rc:" u_se< "Records"
+(emp, pack, unpack) := @ rc:s_chema< r"employee: name:text dept:text salary:int hours:ints skills:texts"
+(pay, packP, unpackP) := @ rc:s_chema< r"pay: name:text monthly:float overtime:int skills:int"
+_ := p_rint! rc:d_escribe emp
+_ := p_rint! rc:d_escribe pay
+staff := (e_nclose (pack)_ ("SMITH", "SALES", 50000, 40 44 38, "crm" "excel")) c_at (e_nclose (pack)_ ("JONES", "ENGINEER", 75000, 40 40, e_nclose "rust")) c_at (e_nclose (pack)_ ("DOE", "SALES", 60000, 45 50 47 41, 0 r_eshape e_nclose "")) c_at (e_nclose (pack)_ ("ROE", "SALES", 55000, 1 r_eshape 40, "crm" "negotiation" "spanish")) c_at e_nclose (pack)_ ("POE", "ENGINEER", 82000, 0 r_eshape 0, e_nclose "x_etal")
+_ := p_rint! "in:"
+_ := '{ b -> p_rint! "  " c_at emp rc:s_how d_isclose b } m_ap staff
+n := @ nw:n_etwork< r"
+read: -> OUT
+sales: IN -> OUT
+pay: IN -> OUT
+keep: IN ->
+read.OUT -> sales.IN [2]
+sales.OUT -> pay.IN [2]
+pay.OUT -> keep.IN [2]
+"
+inSales := rc:p_er (unpack, '{ (nm, d, s, h, k) -> "SALES" m_atch d })
+monthly := rc:l_ift (unpack, '{ (nm, d, s, h, k) -> (nm, (f_loat s) / 12.0, '+ r_/ 0 c_at 0 m_ax h - 40, t_ally k) }, packP)
+fs := (e_nclose co:s_upply 1) c_at (e_nclose co:f_ilter inSales) c_at (e_nclose co:t_ransform monthly) c_at e_nclose co:c_ollect @
+ps := '{ f -> sc:e_very sc:p_lain d_isclose f } m_ap fs
+ss := (e_nclose staff) c_at co:f_reshOf (3 t_ake fs, rc:n_one @)
+r := 30 sc:r_un sc:s_tartWith (n, ps, ss, rc:n_one @)
+_ := '{ b -> p_rint! d_isclose b } m_ap sc:e_vents r
+_ := p_rint! sc:s_tatus r
+_ := p_rint! "out (name, monthly pay, overtime hours, skills):"
+_ := '{ b -> p_rint! "  " c_at pay rc:s_how d_isclose b } m_ap d_isclose 4 s_elect sc:s_tates r
+_ := p_rint! @ f_ormat< "IPs accounted for: {0 = t_ally sc:a_udit r}"

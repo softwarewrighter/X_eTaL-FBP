@@ -1,0 +1,5 @@
+error[type-mismatch]: expected a tuple of 4, found a tuple of 2
+ --> schema-wrong-tuple.xtl:9:10
+  |
+9 | p_rint! (rc:p_er (unpack, '{ (name, salary) -> salary > 60000 }))_ staff
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -26,4 +26,5 @@ r := co:r_outer '{ v -> 3 + 0 * f_loor 0.0 + v }
 "a route to port 3 of 2" ch:t_est "bad-route" ch:i_s u:c_ode t_ally u:u_sed (r)_ (none, e_nclose 1.0 2.0, open, 9 9)
 (_, ga) := co:g_ate 1
 "a gate with one input port" ch:t_est "bad-ports" ch:i_s u:c_ode t_ally u:u_sedS (ga)_ (none, e_nclose 1.0 2.0, e_nclose 1 1, open, 1 r_eshape 9)
+"a supply sending none a tick" ch:t_est "bad-rate" ch:i_s u:c_ode t_ally co:f_resh e_nclose co:s_upply 0
 (r)_ (none, e_nclose 1.0 2.0, open, 9 9)

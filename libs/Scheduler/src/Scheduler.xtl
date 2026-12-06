@@ -86,7 +86,6 @@ l:Waited := 5
 
 ## No ids; room enough for anything.
 h:none := 0 r_eshape 0
-h:noPays := 0 r_eshape 0.0
 h:big := 1000000000
 
 ## A box of boxed vectors joined into one vector, after a first box.
@@ -106,7 +105,7 @@ h:p_assOn := { (s, ins, ks, lead, room) ->
   r := 'm_in r_/ h:big c_at room
   take := 0 m_ax lead m_in r - ('+ s_\ lead) - lead
   bk := h:j_oin (e_nclose h:none) c_at '{ j -> (j s_elect take) t_ake d_isclose j s_elect ks } m_ap r_ange t_ally ks
-  bp := h:j_oin (e_nclose h:noPays) c_at '{ j -> (j s_elect take) t_ake d_isclose j s_elect ins } m_ap r_ange t_ally ins
+  bp := h:j_oin (e_nclose 0 t_ake d_isclose f_irst ins) c_at '{ j -> (j s_elect take) t_ake d_isclose j s_elect ins } m_ap r_ange t_ally ins
   (s, take, (t_ally room) r_eshape e_nclose bp, (t_ally room) r_eshape e_nclose bk, 0)
 }
 
@@ -141,33 +140,41 @@ l:e_very := { f -> (h:e_veryPort, f) }
 
 ### Starting
 
-## sc:s_tart (network, steps, states): a run at tick 0, a step function
-## (boxed) and an initial state per process, in process order; every
-## connection empty. Each step is a plain one, made a stream step by
-## sc:p_lain. The wrong number of either is error[bad-components].
-l:s_tart := { (n, fs, ss) -> h:s_tart (n, '{ f -> l:e_very l:p_lain d_isclose f } m_ap fs, ss) }
-
-## sc:s_tartStreams (network, steps, states): as sc:s_tart, but each
-## step a stream step (it sees and sends kinds; wrap a plain one with
-## sc:p_lain).
-l:s_tartStreams := { (n, fs, ss) -> h:s_tart (n, '{ f -> l:e_very d_isclose f } m_ap fs, ss) }
-
-## sc:s_tartSelective (network, pairs, states): as sc:s_tartStreams,
-## but each process a (selector, stream step) pair, boxed: the selector
-## answers, from the process's state, the input ports it reads next
-## (sc:e_very makes a step a pair reading every port).
-l:s_tartSelective := { (n, fs, ss) -> h:s_tart (n, fs, ss) }
-
-## The run at tick 0, each process a (selector, stream step) pair.
-h:s_tart := { (n, fs, ss) ->
+## The run at tick 0, each process a (selector, stream step) pair, the
+## IP table pk empty. (Defined before the starts that use it at Floats:
+## X_eTaL keeps a definition generic only for uses after it, X5.)
+h:s_tart := { (n, fs, ss, pk) ->
   k := t_ally nw:p_rocesses n
   (t_ally fs) != k ? "bad-components" []S_IGNAL @ f_ormat< "{k} processes need {k} step functions, not {t_ally fs}"
   (t_ally ss) != k ? "bad-components" []S_IGNAL @ f_ormat< "{k} processes need {k} initial states, not {t_ally ss}"
   cm := nw:c_onnections n
   qs := '{ r -> cn:n_ew ((5 s_elect r s_elect cm), 6 s_elect r s_elect cm) } m_ap r_ange t_ally cm
   hd := '{ _u -> (h:none, h:none) } m_ap r_ange k
-  (n, fs, ss, k r_eshape 0, hd, qs, ip:e_mpty @, 0, 0 4 r_eshape 0, (0 c_at t_ally cm) r_eshape 0)
+  (n, fs, ss, k r_eshape 0, hd, qs, pk, 0, 0 4 r_eshape 0, (0 c_at t_ally cm) r_eshape 0)
 }
+
+## sc:s_tart (network, steps, states): a run at tick 0, a step function
+## (boxed) and an initial state per process, in process order; every
+## connection empty. Each step is a plain one, made a stream step by
+## sc:p_lain. The wrong number of either is error[bad-components].
+l:s_tart := { (n, fs, ss) -> h:s_tart (n, '{ f -> l:e_very l:p_lain d_isclose f } m_ap fs, ss, ip:e_mpty @) }
+
+## sc:s_tartStreams (network, steps, states): as sc:s_tart, but each
+## step a stream step (it sees and sends kinds; wrap a plain one with
+## sc:p_lain).
+l:s_tartStreams := { (n, fs, ss) -> h:s_tart (n, '{ f -> l:e_very d_isclose f } m_ap fs, ss, ip:e_mpty @) }
+
+## sc:s_tartSelective (network, pairs, states): as sc:s_tartStreams,
+## but each process a (selector, stream step) pair, boxed: the selector
+## answers, from the process's state, the input ports it reads next
+## (sc:e_very makes a step a pair reading every port).
+l:s_tartSelective := { (n, fs, ss) -> h:s_tart (n, fs, ss, ip:e_mpty @) }
+
+## sc:s_tartWith (network, pairs, states, z): as sc:s_tartSelective,
+## for payloads of any type: z is a column of payloads of the run's
+## type (only its type counts: a box of records, say), and every
+## payload sent is one of that type.
+l:s_tartWith := { (n, fs, ss, z) -> h:s_tart (n, fs, ss, ip:e_mptyOf z) }
 
 ### Ports
 
@@ -218,7 +225,7 @@ h:i_nputs := { p sim ->
   (n, _, _, _, _, qs, pk, _, _, _) := sim
   cm := nw:c_onnections n
   ins := (p, nw:In) h:p_orts n
-  pays := '{ i -> h:j_oin (e_nclose h:noPays) c_at '{ r -> (cn:c_ontents d_isclose r s_elect qs) ip:p_ayloads pk } m_ap i h:f_eeding cm } m_ap ins
+  pays := '{ i -> h:j_oin (e_nclose (0 r_eshape 0) ip:p_ayloads pk) c_at '{ r -> (cn:c_ontents d_isclose r s_elect qs) ip:p_ayloads pk } m_ap i h:f_eeding cm } m_ap ins
   kinds := '{ i -> h:j_oin (e_nclose h:none) c_at '{ r -> (cn:c_ontents d_isclose r s_elect qs) ip:k_inds pk } m_ap i h:f_eeding cm } m_ap ins
   dr := h:d_rained? sim
   closed := '{ i -> '& r_/ 1 c_at '{ r -> q := 1 s_elect r s_elect cm; (q h:q_uiet sim) | dr & (q, p) h:l_oop? n } e_ach i h:f_eeding cm } e_ach ins
@@ -319,7 +326,7 @@ h:e_mit := { (p, outs, oks) sim ->
 ## delivered on port.
 h:s_endNew := { (p, port, v, ks) (n, fs, ss, dn, hd, qs, pk, t, tr, oc) ->
   0 = t_ally v ? (n, fs, ss, dn, hd, qs, pk, t, tr, oc)
-  (pk2, ids) := (ks, v, p, t) ip:c_reate pk
+  (pk2, ids) := (ks, v, p, t) ip:m_ake pk
   (p, port, ids) h:d_eliver (n, fs, ss, dn, hd, qs, pk2, t, tr, oc)
 }
 

@@ -1,0 +1,5 @@
+error[bad-type]: schema: a field's type is int, ints, float, floats, text or texts, not string
+ --> schema-bad-type.xtl:6:38
+  |
+6 | (emp, pack, unpack) := @ rc:s_chema< r"employee: name:string salary:int"
+  |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

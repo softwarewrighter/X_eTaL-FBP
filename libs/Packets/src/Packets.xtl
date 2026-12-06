@@ -39,8 +39,13 @@ h:none := 0 r_eshape 0
 
 ### The table
 
-## ip:e_mpty @: a table with no IPs.
+## ip:e_mpty @: a table with no IPs, its payloads Floats.
 l:e_mpty := { @ -> (h:none, 0 r_eshape 0.0, h:none, h:none) }
+
+## ip:e_mptyOf z: a table with no IPs whose payloads are of z's type:
+## z is any column of payloads (a Float vector, or a box of records),
+## and only its type counts.
+l:e_mptyOf := { z -> (h:none, 0 t_ake z, h:none, h:none) }
 
 ## ip:c_ount t: how many IPs have been created.
 l:c_ount := { (k, _, _, _) -> t_ally k }
@@ -57,19 +62,26 @@ h:w_ho := { w ->
 
 ### Creating, moving, discarding
 
-## (kinds, payloads, owner, tick) ip:c_reate t: (t, ids), one new IP
-## per payload, owned by process owner, created at tick; kinds is one
-## kind for all or one per payload. The owner must be a process
-## (error[not-a-process]); a kind is checked here, where an IP enters,
-## and nowhere after: one not ip:Data, ip:Open or ip:Close is
-## error[bad-kind].
-l:c_reate := { (kinds, pays, owner, tick) (k, p, o, b) ->
+## (kinds, payloads, owner, tick) ip:m_ake t: (t, ids), one new IP
+## per payload, owned by process owner, created at tick, for a table of
+## any payload type (ip:e_mptyOf): the payloads, a column of the
+## table's type, are kept as they are. kinds is one kind for all or
+## one per payload. The owner must be a process (error[not-a-process]);
+## a kind is checked here, where an IP enters, and nowhere after: one
+## not ip:Data, ip:Open or ip:Close is error[bad-kind]. (Defined before
+## ip:c_reate, which uses it at Floats: X_eTaL keeps a definition
+## generic only for uses after it, docs/xetal-asks.md X5.)
+l:m_ake := { (kinds, pays, owner, tick) (k, p, o, b) ->
   owner < 1 ? "not-a-process" []S_IGNAL @ f_ormat< "IPs are created by a process, not {h:w_ho owner}"
   0 < '+ r_/ 0 c_at (kinds < 1) | kinds > t_ally KIND ? "bad-kind" []S_IGNAL @ f_ormat< "a kind is 1 to {t_ally KIND} (ip:Data, ip:Open, ip:Close), not {kinds}"
   n := t_ally pays
   ids := (t_ally k) + r_ange n
-  ((k c_at n r_eshape kinds, p c_at f_loat pays, o c_at n r_eshape owner, b c_at n r_eshape tick), ids)
+  ((k c_at n r_eshape kinds, p c_at pays, o c_at n r_eshape owner, b c_at n r_eshape tick), ids)
 }
+
+## (kinds, payloads, owner, tick) ip:c_reate t: as ip:m_ake, for a
+## table of Floats (ip:e_mpty), numbers made Floats.
+l:c_reate := { (kinds, pays, owner, tick) t -> (kinds, f_loat pays, owner, tick) l:m_ake t }
 
 ## The first id of ids where bad is 1, as text.
 h:f_irstOf := { bad ids -> f_ormat f_irst bad r_eplicate ids }

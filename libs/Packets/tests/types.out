@@ -3,8 +3,10 @@ l:Open : Int
 l:Close : Int
 l:Kinds : Box Char
 l:e_mpty : Unit -> (Int, Float, Int, Int)
+l:e_mptyOf : a -> (Int, a, Int, Int)
 l:c_ount : (Any b, Any c, Any d) => (a, b, c, d) -> Int
 l:a_tConnection : Num a => a -> a
+l:m_ake : Num b => (Int, a, b, c) -> (Int, a, b, c) -> ((Int, a, b, c), Int)
 l:c_reate : (Num a, Num b) => (Int, a, b, c) -> (Int, Float, b, c) -> ((Int, Float, b, c), Int)
 l:m_ove : (Num a, Any b, Any c, Any d) => (Int, a, a) -> (b, c, a, d) -> (b, c, a, d)
 l:d_iscard : (Num a, Any b, Any c, Any d) => (Int, a) -> (b, c, a, d) -> (b, c, a, d)

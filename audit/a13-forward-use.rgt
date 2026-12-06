@@ -1,0 +1,2 @@
+command = "../scripts/xt run a13-forward-use.xtl"
+exit_code = 1

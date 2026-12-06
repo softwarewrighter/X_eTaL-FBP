@@ -5,7 +5,9 @@ copy, merge, router, batch and throttle; for substreams group,
 group by key, ungroup and collate; reading ports selectively, gate
 (a valve worked by its CTRL port) and alternate; each a step function the
 Scheduler runs, made from its parameters, so a network needs no
-hand-written step functions.
+hand-written step functions. Supply (a source sending what its state
+holds), filter, transform, copy, merge, router and collect take
+payloads of any type, records of the Records library too.
 
 ```
 "co:" u_se< "Components"

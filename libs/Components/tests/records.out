@@ -1,0 +1,14 @@
+finished at tick 2
+ok: every process finished
+SMITH SALES 51000 1.5 2.5
+JONES ENGINEER 75000 3.0
+DOE SALES 61000 
+ROE ENGINEER 80000 2.0 2.0
+ok: four employees kept
+ok: sales raised, others not
+SMITH 4250.0
+JONES 6250.0
+DOE 5083.333333333333
+ROE 6666.666666666667
+ok: each a pay record
+ok: every IP accounted for

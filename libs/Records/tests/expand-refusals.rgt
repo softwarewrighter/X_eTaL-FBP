@@ -1,0 +1,2 @@
+command = "../../../scripts/xt expand refusals.xtl"
+exit_code = 0

@@ -1,0 +1,5 @@
+error[bad-schema]: a record of schema 789162867 where pay (421399456) was expected
+  --> refusals.xtl:18:26
+   |
+18 | (pay, packP, unpackP) := @ rc:s_chema< r"pay: name:text monthly:float"
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

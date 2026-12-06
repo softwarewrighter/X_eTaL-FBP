@@ -1,0 +1,6 @@
+error[type-mismatch]: expected Float, found Char
+  --> a13-forward-use.xtl:17:9
+   |
+17 | p_rint! u:g_en "ab"
+   |         ^^^^^^^^^^^
+   |                ---- a string: a vector of Char

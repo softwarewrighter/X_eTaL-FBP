@@ -1,0 +1,11 @@
+ok: no colon
+ok: no field
+ok: a bad name
+ok: a field without a type
+ok: an unknown type
+ok: a field twice
+ok: unpacked as another schema
+ok: checked against another schema
+ok: a scalar given two values
+ok: no such field
+ok: a field of another type

@@ -1,0 +1,7 @@
+#!/usr/bin/env xetal
+# Records: a schema the macro refuses stops the compiler at the text:
+# string is not a type (int, ints, float, floats, text, texts).
+# Run with "just run Records schema-bad-type".
+"rc:" u_se< "Records"
+(emp, pack, unpack) := @ rc:s_chema< r"employee: name:string salary:int"
+p_rint! rc:d_escribe emp

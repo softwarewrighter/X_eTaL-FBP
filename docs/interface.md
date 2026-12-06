@@ -50,6 +50,7 @@ creation ticks; IP i is row i.
 | Name | Takes and gives |
 | ---- | --------------- |
 | `ip:e_mpty @`, `ip:c_ount` | a table with no IPs; how many |
+| `ip:e_mptyOf z`, `(kinds, payloads, owner, tick) ip:m_ake t` | a table whose payloads are of z's type (a box of records, say); IPs made in it, payloads kept as they are |
 | `(kinds, payloads, owner, tick) ip:c_reate t` | `(t, ids)`: new IPs, owned by a process |
 | `ip:m_ove`, `(ids, owner) ip:d_iscard t`, `ip:a_tConnection c` | ownership moved and checked (an IP is in one place at a time, and is sent or discarded, never lost; a connection is an owner too, its code negated) |
 | `ip:k_inds`, `ip:p_ayloads`, `ip:o_wners`, `ip:b_orn`, `ip:o_wnedBy`, `ip:a_live`, `ip:d_escribe` | reading |
@@ -159,6 +160,7 @@ is. A mask of another length is `error[bad-step]`.
 | `sc:s_tart (network, steps, states)` | a run at tick 0: a boxed step function and an initial state per process, in process order |
 | `sc:s_tartStreams (network, steps, states)`, `sc:p_lain step` | the same with stream steps; a plain step as a stream step |
 | `sc:s_tartSelective (network, pairs, states)`, `sc:e_very step` | the same with a `(selector, stream step)` pair per process; a stream step as a pair reading every port |
+| `sc:s_tartWith (network, pairs, states, z)` | the same for payloads of any one type, z an empty column of it (`rc:n_one @` for records) |
 | `sc:s_electing run` | the input ports each process selects now, a mask each, boxed |
 | `sc:s_tep run`, `k sc:r_un run` | one tick; ticks until finished or stuck, at most k |
 | `sc:f_inished?`, `sc:s_tuck?`, `sc:s_tatus`, `sc:r_eport` | where it stands; what each unfinished process waits for |
@@ -196,7 +198,30 @@ Each is made from its parameters and answers a step function;
 | `co:g_roup n`, `co:g_roupBy f`, `co:u_ngroup @` | stream steps: every n payloads, or each run of one key, between brackets carrying the group's number or key; the brackets dropped |
 | `co:c_ollate f` | a stream step: sorted streams merged on a key, a substream per key (Morrison's Collate) |
 | `co:k_eep @`, `co:k_ept state` | a stream sink keeping kinds and payloads; what it kept, `(kinds, payloads)` |
+| `co:s_upply rate`, `(steps, z) co:f_reshOf` | a source sending the payloads its state holds, of any type; empty states of z's type. Supply, filter, transform, copy, merge, router and collect take payloads of any type; the others take Floats |
 | `co:g_ate open`, `co:a_lternate @` | selective, each a `(selector, stream step)` pair: a valve on IN worked by CTRL (0.0 shuts, other opens; while shut only CTRL is read); one IP from each input port strictly in turn |
+
+## Records (`rc:`): changing
+
+The standard record (docs/plan.md F17): every payload of a run is of
+one type, `(envelope, (lengths, ints, floats, texts))`, the envelope an
+Int vector whose first entry is the schema's id, the body's fields
+Int, Float or text, scalars or arrays, pooled by base type. Changing:
+the envelope gains fields (step 9: trace id, class, deadline,
+idempotency key) and schemas become port contracts (step 10), so read
+a record only through these functions and pack and unpack.
+
+| Name | Takes and gives |
+| ---- | --------------- |
+| `@ rc:s_chema< r"employee: name:text salary:int v:floats"` | `(schema, pack, unpack)`, the schema read when the program is compiled (refusals stop the compiler); pack takes the tuple, unpack gives it, each field typed |
+| `rc:s_chema text` | the same schema read at run time |
+| `rc:n_ame`, `rc:i_d`, `rc:f_ields`, `rc:b_ases`, `rc:a_rrays`, `rc:d_escribe` | reading a schema; `rc:Int`, `rc:Float`, `rc:Text`, `rc:Bases` the base types |
+| `rc:s_chemaOf`, `rc:i_s?`, `rc:c_heck`, `rc:i_nts`, `rc:f_loats`, `rc:t_exts`, `rc:s_how`, `rc:e_nvelope`, `rc:b_ody` | reading a record |
+| `rc:n_one @`, `rc:p_er`, `rc:l_ift` | no records (a run's empty column); a function on records for filter and router, for transform |
+
+A schema's id is a hash of its text, so it is the same wherever the
+schema is read. A record of another schema unpacked is
+`error[bad-schema]`.
 
 ## Not part of the interface
 
@@ -219,6 +244,16 @@ and its pin are its own, moved between its steps with its owner's
 agreement.
 
 ### Interface changes
+
+- PENDING (2026-12-06): records; added, nothing to do. A new library,
+  Records (`rc:`, the standard record and its schemas; it imports
+  X_eTaL-libraries' Strings and Tags). Packets adds `ip:e_mptyOf`,
+  `ip:m_ake`; the Scheduler `sc:s_tartWith`; Components `co:s_upply`,
+  `co:f_reshOf`, and filter, transform, copy, merge, router and collect
+  now take payloads of any type. A run of Floats is unchanged; the
+  inferred types of the generic exports show a type variable where
+  they showed Float. A run's layout (internal) now holds an IP table of
+  the run's payload type.
 
 - 0f4bf33 (2026-12-05): selective receipt; added, and a change of
   behavior for a process with a port named `CTRL`. The Scheduler adds

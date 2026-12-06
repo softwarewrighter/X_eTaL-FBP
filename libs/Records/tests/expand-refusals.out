@@ -1,0 +1,43 @@
+#!/usr/bin/env xetal
+# Records: what is refused at run time: a schema's text written wrong,
+# a record of another schema unpacked or checked, a scalar given
+# several values, a field read that is not there or of another type.
+# (What the macro refuses stops the compiler: schema-*.xtl.)
+# Run with "just run Records refusals".
+"rc:" u_se< "Records"
+"ch:" u_se< "Check"
+u:n_ame := { (n, _) -> n }
+u:c_ode := { ~t -> '{ @ -> _ := t; "none" } []T_RAP '{ e -> []R_ECOVER []E_CODE e } }
+"no colon" ch:t_est "bad-schema" ch:i_s u:c_ode rc:n_ame rc:s_chema "employee name:text"
+"no field" ch:t_est "bad-schema" ch:i_s u:c_ode rc:n_ame rc:s_chema "employee:"
+"a bad name" ch:t_est "bad-name" ch:i_s u:c_ode rc:n_ame rc:s_chema "2nd: a:int"
+"a field without a type" ch:t_est "bad-field" ch:i_s u:c_ode rc:n_ame rc:s_chema "e: name"
+"an unknown type" ch:t_est "bad-type" ch:i_s u:c_ode rc:n_ame rc:s_chema "e: name:string"
+"a field twice" ch:t_est "duplicate-field" ch:i_s u:c_ode rc:n_ame rc:s_chema "e: a:int a:float"
+(emp, pack, unpack) := ((("employee", 789162867, ("name" "salary"), (2 r_eshape 3 1), (2 r_eshape 0 0)),
+    '{ (p1, p2) ->
+  1 != t_ally p2 ? "bad-field" []S_IGNAL "field salary of employee holds one value"
+  (1 r_eshape 789162867, ((0 r_eshape 0) c_at 1 c_at 1, (0 r_eshape 0) c_at p2,
+      (0 r_eshape 0.0), (0 r_eshape e_nclose "") c_at (e_nclose p1)))
+}, '{ r ->
+  (e, (n, iv, fv, tv)) := r
+  789162867 != f_irst e ? "bad-schema" []S_IGNAL "a record of schema " c_at (f_ormat f_irst e) c_at " where employee (789162867) was expected"
+  ((d_isclose f_irst ('+ r_/ 0 c_at (2 r_eshape 0 0) * n) d_rop tv), (f_irst ('+ r_/ 0 c_at (2 r_eshape 0 0) * n) d_rop iv))
+}))
+(pay, packP, unpackP) := ((("pay", 421399456, ("name" "monthly"), (2 r_eshape 3 2), (2 r_eshape 0 0)), '{ (p1, p2) ->
+  1 != t_ally p2 ? "bad-field" []S_IGNAL "field monthly of pay holds one value"
+  (1 r_eshape 421399456, ((0 r_eshape 0) c_at 1 c_at 1, (0 r_eshape 0), (0 r_eshape 0.0)
+      c_at p2, (0 r_eshape e_nclose "") c_at (e_nclose p1)))
+}, '{ r ->
+  (e, (n, iv, fv, tv)) := r
+  421399456 != f_irst e ? "bad-schema" []S_IGNAL "a record of schema " c_at (f_ormat f_irst e) c_at " where pay (421399456) was expected"
+  ((d_isclose f_irst ('+ r_/ 0 c_at (2 r_eshape 0 0) * n) d_rop tv), (f_irst ('+ r_/ 0 c_at (2 r_eshape 0 0) * n) d_rop fv))
+}))
+r := (pack)_ ("SMITH", 50000)
+"unpacked as another schema" ch:t_est "bad-schema" ch:i_s u:c_ode u:n_ame (unpackP)_ r
+"checked against another schema" ch:t_est "bad-schema" ch:i_s u:c_ode rc:s_chemaOf pay rc:c_heck r
+"a scalar given two values" ch:t_est "bad-field" ch:i_s u:c_ode rc:s_chemaOf (pack)_ ("SMITH", 1 2)
+"no such field" ch:t_est "no-field" ch:i_s u:c_ode (emp, "age") rc:i_nts r
+"a field of another type" ch:t_est "bad-field" ch:i_s u:c_ode (emp, "name") rc:i_nts r
+(unpackP)_ r
+

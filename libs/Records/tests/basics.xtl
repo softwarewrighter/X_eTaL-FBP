@@ -1,0 +1,52 @@
+#!/usr/bin/env xetal
+# Records: schemas read from text, at run time and when the program is
+# compiled; records packed from the user's tuple and unpacked again;
+# fields read by name; functions on records for components.
+# Run with "just run Records basics".
+"rc:" u_se< "Records"
+"ch:" u_se< "Check"
+# a schema read at run time
+s := rc:s_chema "employee:  name:text dept:text salary:int v:floats"
+rc:d_escribe s
+"its name" ch:t_est "employee" ch:i_s rc:n_ame s
+"four fields" ch:t_est 4 ch:i_s t_ally rc:f_ields s
+"base types" ch:t_est (rc:Text c_at rc:Text c_at rc:Int c_at rc:Float) ch:i_s rc:b_ases s
+"one array" ch:t_est 0 0 0 1 ch:i_s 0 + rc:a_rrays s
+# the same schema by the macro: the same id
+(emp, pack, unpack) := @ rc:s_chema< r"employee: name:text dept:text salary:int v:floats"
+"one id however it is read" ch:t_est (rc:i_d s) ch:i_s rc:i_d emp
+"another schema, another id" ch:t_est 0 ch:i_s (rc:i_d s) = rc:i_d rc:s_chema "employee: name:text salary:int"
+# a record and back: each field of its own type
+r := (pack)_ ("SMITH", "SALES", 50000, 1.5 2.5)
+(n, d, sal, v) := (unpack)_ r
+"name back" ch:t_est "SMITH" ch:i_s n
+"salary back" ch:t_est 50000 ch:i_s sal
+"floats back" ch:t_est 1.5 2.5 ch:i_s v
+"its schema" ch:t_est (rc:i_d emp) ch:i_s rc:s_chemaOf r
+emp rc:s_how r
+# variable length: no floats, three
+q := (pack)_ ("DOE", "SALES", 60000, 0 r_eshape 0.0)
+(_, _, _, vq) := (unpack)_ q
+"an empty array" ch:t_est 0 ch:i_s t_ally vq
+emp rc:s_how (pack)_ ("JONES", "ENGINEER", 75000, 3.0 4.0 5.0)
+# fields read by name, at run time
+"ints by name" ch:t_est 50000 ch:i_s f_irst (emp, "salary") rc:i_nts r
+"floats by name" ch:t_est 1.5 2.5 ch:i_s (emp, "v") rc:f_loats r
+"a text by name" ch:t_est "SALES" ch:i_s d_isclose f_irst (emp, "dept") rc:t_exts r
+# text arrays, and a schema of one field
+(tg, packT, unpackT) := @ rc:s_chema< r"tagged: id:int tags:texts weights:ints"
+t := (packT)_ (7, "red" "green" "blue", 3 1 2)
+(i, ws, ks) := (unpackT)_ t
+"three texts back" ch:t_est 3 ch:i_s t_ally ws
+"the second" ch:t_est "green" ch:i_s d_isclose 2 s_elect ws
+tg rc:s_how t
+(one, packO, unpackO) := @ rc:s_chema< r"count: n:int"
+"one field, no tuple" ch:t_est 42 ch:i_s (unpackO)_ (packO)_ 42
+# for components: a function on each record of a box, and records
+# changed into another schema's
+staff := (e_nclose r) c_at (e_nclose q) c_at e_nclose (pack)_ ("JONES", "ENGINEER", 75000, 1 r_eshape 3.0)
+"in sales" ch:t_est 1 1 0 ch:i_s (rc:p_er (unpack, '{ (n, d, s, v) -> "SALES" m_atch d }))_ staff
+(pay, packP, unpackP) := @ rc:s_chema< r"pay: name:text monthly:float"
+monthly := (rc:l_ift (unpack, '{ (n, d, s, v) -> (n, (f_loat s) / 12.0) }, packP))_ staff
+_ := '{ b -> p_rint! pay rc:s_how d_isclose b } m_ap monthly
+"a pay record" ch:t_est 1 1 1 ch:i_s '{ b -> pay rc:i_s? d_isclose b } e_ach monthly

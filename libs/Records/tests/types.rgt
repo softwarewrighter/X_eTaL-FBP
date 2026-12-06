@@ -1,0 +1,2 @@
+command = "../../../scripts/xt type ../src/Records.xtl"
+exit_code = 0

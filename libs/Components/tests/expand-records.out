@@ -1,0 +1,59 @@
+#!/usr/bin/env xetal
+# Components: records as payloads (Records' standard record). Every
+# component that does not do arithmetic on its state takes payloads of
+# any type: supply sends the records its state holds, a router splits
+# them by department, a transform raises sales, merge joins the two,
+# copy sends each twice, one copy collected as it is and one changed
+# into another schema (pay) and collected; every IP accounted for.
+# Run with "just run Components records".
+"nw:" u_se< "Networks"
+"sc:" u_se< "Scheduler"
+"co:" u_se< "Components"
+"rc:" u_se< "Records"
+"ch:" u_se< "Check"
+u:s_ort := { v -> (g_rade v) s_elect v }
+(emp, pack, unpack) := ((("employee", 277800617, ("name" "dept" "salary" "v"), (4 r_eshape 3 3 1 2), (4 r_eshape 0 0 0 1)),
+    '{ (p1, p2, p3, p4) ->
+  1 != t_ally p3 ? "bad-field" []S_IGNAL "field salary of employee holds one value"
+  (1 r_eshape 277800617, ((0 r_eshape 0) c_at 1 c_at 1 c_at 1 c_at (t_ally p4),
+      (0 r_eshape 0) c_at p3, (0 r_eshape 0.0) c_at p4, (0 r_eshape e_nclose "")
+      c_at (e_nclose p1) c_at (e_nclose p2)))
+}, '{ r ->
+  (e, (n, iv, fv, tv)) := r
+  277800617 != f_irst e ? "bad-schema" []S_IGNAL "a record of schema " c_at (f_ormat f_irst e) c_at " where employee (277800617) was expected"
+  ((d_isclose f_irst ('+ r_/ 0 c_at (4 r_eshape 0 0 0 0) * n) d_rop tv), (d_isclose f_irst ('+ r_/ 0 c_at (4 r_eshape 1 0 0 0) * n) d_rop tv),
+    (f_irst ('+ r_/ 0 c_at (4 r_eshape 0 0 0 0) * n) d_rop iv), ((4 s_elect n) t_ake ('+ r_/ 0 c_at (4 r_eshape 0 0 0 0) * n) d_rop fv))
+}))
+(pay, packP, unpackP) := ((("pay", 421399456, ("name" "monthly"), (2 r_eshape 3 2), (2 r_eshape 0 0)), '{ (p1, p2) ->
+  1 != t_ally p2 ? "bad-field" []S_IGNAL "field monthly of pay holds one value"
+  (1 r_eshape 421399456, ((0 r_eshape 0) c_at 1 c_at 1, (0 r_eshape 0), (0 r_eshape 0.0)
+      c_at p2, (0 r_eshape e_nclose "") c_at (e_nclose p1)))
+}, '{ r ->
+  (e, (n, iv, fv, tv)) := r
+  421399456 != f_irst e ? "bad-schema" []S_IGNAL "a record of schema " c_at (f_ormat f_irst e) c_at " where pay (421399456) was expected"
+  ((d_isclose f_irst ('+ r_/ 0 c_at (2 r_eshape 0 0) * n) d_rop tv), (f_irst ('+ r_/ 0 c_at (2 r_eshape 0 0) * n) d_rop fv))
+}))
+staff := (e_nclose (pack)_ ("SMITH", "SALES", 50000, 1.5 2.5)) c_at (e_nclose (pack)_ ("JONES", "ENGINEER", 75000, 1 r_eshape 3.0)) c_at (e_nclose (pack)_ ("DOE", "SALES", 60000, 0 r_eshape 0.0)) c_at e_nclose (pack)_ ("ROE", "ENGINEER", 80000, 2.0 2.0)
+n := ((("read" "route" "raise" "join" "split" "keep" "monthly" "pays"), ((16 r_eshape 1 2 2 2 3 3 4 4 4 5 5 5 6 7 7 8),
+      ("OUT" "IN" "SALES" "OTHER" "IN" "OUT" "A" "B" "OUT" "IN" "A" "B" "IN"
+        "IN" "OUT" "IN"), (16 r_eshape 2 1 2 2 1 2 1 1 2 1 2 2 1 1 2 1), (1 = (16 r_eshape 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0))),
+    (8 6 r_eshape 1 1 2 2 2 1 2 3 3 5 2 1 2 4 4 8 2 1 3 6 4 7 2 1 4 9 5 10 2 1 5
+      11 6 13 2 1 5 12 7 14 2 1 7 15 8 16 2 1)))
+dept := rc:p_er (unpack, '{ (nm, d, s, v) -> ("SALES" m_atch d) ? 1; 2 })
+up := rc:l_ift (unpack, '{ (nm, d, s, v) -> (nm, d, s + 1000, v) }, pack)
+mo := rc:l_ift (unpack, '{ (nm, d, s, v) -> (nm, (f_loat s) / 12.0) }, packP)
+fs := (e_nclose co:s_upply 2) c_at (e_nclose co:r_outer dept) c_at (e_nclose co:t_ransform up) c_at (e_nclose co:m_erge @) c_at (e_nclose co:c_opy @) c_at (e_nclose co:c_ollect @) c_at (e_nclose co:t_ransform mo) c_at e_nclose co:c_ollect @
+ps := '{ f -> sc:e_very sc:p_lain d_isclose f } m_ap fs
+ss := (e_nclose staff) c_at co:f_reshOf (7 t_ake fs, rc:n_one @)
+r := 50 sc:r_un sc:s_tartWith (n, ps, ss, rc:n_one @)
+sc:s_tatus r
+"every process finished" ch:t_est 1 ch:i_s sc:f_inished? r
+kept := d_isclose 6 s_elect sc:s_tates r
+_ := '{ b -> p_rint! emp rc:s_how d_isclose b } m_ap kept
+"four employees kept" ch:t_est 4 ch:i_s t_ally kept
+"sales raised, others not" ch:t_est 51000 61000 75000 80000 ch:i_s u:s_ort '{ b -> f_irst (emp, "salary") rc:i_nts d_isclose b } e_ach kept
+paid := d_isclose 8 s_elect sc:s_tates r
+_ := '{ b -> p_rint! pay rc:s_how d_isclose b } m_ap paid
+"each a pay record" ch:t_est 1 1 1 1 ch:i_s '{ b -> pay rc:i_s? d_isclose b } e_ach paid
+"every IP accounted for" ch:t_est 0 ch:i_s t_ally sc:a_udit r
+

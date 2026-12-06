@@ -1,0 +1,23 @@
+l:Int : Int
+l:Float : Int
+l:Text : Int
+l:Bases : Box Char
+l:s_chema : Char -> (Char, Int, Box Char, Int, Int)
+l:n_ame : (Any a, Any b, Any c, Any d, Any e) => (a, b, c, d, e) -> a
+l:i_d : (Any a, Any b, Any c, Any d, Any e) => (a, b, c, d, e) -> b
+l:f_ields : (Any a, Any b, Any c, Any d, Any e) => (a, b, c, d, e) -> c
+l:b_ases : (Any a, Any b, Any c, Any d, Any e) => (a, b, c, d, e) -> d
+l:a_rrays : (Any a, Any b, Any c, Any d, Any e) => (a, b, c, d, e) -> e
+l:d_escribe : Any a => (Char, a, Box Char, Int, Int) -> Char
+l:e_nvelope : (Any a, Any b) => (a, b) -> a
+l:b_ody : (Any a, Any b) => (a, b) -> b
+l:s_chemaOf : Any b => (a, b) -> a
+l:i_s? : (Any a, Eq b, Any c, Any d, Any e, Any f, Truthy g) => (a, b, c, d, e) -> (b, f) -> g
+l:c_heck : (Eq b, Any c, Any d, Any e) => (a, b, c, d, e) -> (b, Never) -> (b, Never)
+l:n_one : Unit -> Box (Int, (Int, Int, Float, Box Char))
+l:i_nts : (Eq b, Eq c) => ((a, b, Box c, Int, Int), c) -> (b, Never) -> d
+l:f_loats : (Eq b, Eq c) => ((a, b, Box c, Int, Int), c) -> (b, Never) -> d
+l:t_exts : (Eq b, Eq c) => ((a, b, Box c, Int, Int), c) -> (b, Never) -> d
+l:s_how : (Eq b, Eq c) => (a, b, Box c, Int, Int) -> (b, Never) -> Char
+l:p_er : (Any a, Any b) => (a -> b, b -> c) -> Box a -> c
+l:l_ift : (Any a, Any b, Any c, Any d) => (a -> b, b -> c, c -> d) -> Box a -> Box d

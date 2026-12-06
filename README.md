@@ -37,6 +37,7 @@ repeatable, so a run is a test and its trace can be replayed.
 | [Networks](libs/Networks/README.md) | `nw:` | networks as data: processes with named ports and bounded connections as tables, checked while built, validated, and analyzed (adjacency, feedback loops, sources, sinks, reachability); or written as text, `gateway.OUT -> validate.IN [64]`, read by the macro `nw:n_etwork<` when the program is compiled; composite components flattened into it |
 | [Scheduler](libs/Scheduler/README.md) | `sc:` | runs a network: components as pure step functions, tick by tick, every IP accounted for, every event traced; finished, or stuck with a report |
 | [Components](libs/Components/README.md) | `co:` | the standard components: generate, transform, filter, collect, copy, merge, router, batch, throttle, for substreams group, ungroup and collate, and gate and alternate, which read their ports selectively; made from their parameters |
+| [Records](libs/Records/README.md) | `rc:` | the standard record, so networks work on X_eTaL data: an envelope naming the body's schema, a body of Int, Float and text fields (scalars or arrays); a schema written as text, read by the macro `rc:s_chema<`, which writes pack and unpack to the record's own tuple |
 | [Explorer](libs/Explorer/README.md) | `ex:` | the Classical FBP Explorer: Generate -> Transform -> Filter -> Collect with rates and capacities to vary, its occupancy per tick as a table and a chart, its trace |
 
 ```
@@ -66,7 +67,9 @@ process and flattened before the network runs. Feedback loops
 run and end when they drain; the research's order-processing network
 (p. 52) runs end to end. A process can choose which input ports it
 reads next, the others waiting, and control IPs on a CTRL port take
-effect before data. The
+effect before data. Payloads can be X_eTaL data: standard records of
+Int, Float and text fields, of variable length, whose schema is
+written as text and checked when the program is compiled. The
 [live demo](https://softwarewrighter.github.io/X_eTaL-FBP/) runs every
 library's demos in the browser. [`docs/plan.md`](docs/plan.md) has the architecture
 decisions and the roadmap, [`docs/xetal-asks.md`](docs/xetal-asks.md)

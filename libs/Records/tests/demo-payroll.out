@@ -1,0 +1,47 @@
+employee: name:text dept:text salary:int hours:ints skills:texts
+pay: name:text monthly:float overtime:int skills:int
+in:
+  SMITH SALES 50000 40 44 38 crm excel
+  JONES ENGINEER 75000 40 40 rust
+  DOE SALES 60000 45 50 47 41 
+  ROE SALES 55000 40 crm negotiation spanish
+  POE ENGINEER 82000  x_etal
+tick 1: read ran, taking 0
+tick 1: read sent 1
+tick 1: sales ran, taking 1
+tick 1: sales sent 1
+tick 1: pay ran, taking 1
+tick 1: pay sent 1
+tick 1: keep ran, taking 1
+tick 2: read ran, taking 0
+tick 2: read sent 1
+tick 2: sales ran, taking 1
+tick 3: read ran, taking 0
+tick 3: read sent 1
+tick 3: sales ran, taking 1
+tick 3: sales sent 1
+tick 3: pay ran, taking 1
+tick 3: pay sent 1
+tick 3: keep ran, taking 1
+tick 4: read ran, taking 0
+tick 4: read sent 1
+tick 4: sales ran, taking 1
+tick 4: sales sent 1
+tick 4: pay ran, taking 1
+tick 4: pay sent 1
+tick 4: keep ran, taking 1
+tick 5: read ran, taking 0
+tick 5: read sent 1
+tick 5: read finished
+tick 5: sales ran, taking 1
+tick 5: sales finished
+tick 5: pay ran, taking 0
+tick 5: pay finished
+tick 5: keep ran, taking 0
+tick 5: keep finished
+finished at tick 5
+out (name, monthly pay, overtime hours, skills):
+  SMITH 4166.666666666667 4 2
+  DOE 5000.0 23 0
+  ROE 4583.333333333333 0 3
+IPs accounted for: 1

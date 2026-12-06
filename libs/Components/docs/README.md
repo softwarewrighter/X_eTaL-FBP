@@ -55,6 +55,19 @@ How the components behave together:
 | `co:m_erge @` | IN..., OUT | the payloads waiting on every input port sent on one output, fairly: one from each port in turn |
 | `co:r_outer f` | IN, OUT... | each payload sent on the output port `f` numbers for it (1 the process's first output port); taken in order while their ports have room (`error[bad-route]` for a port out of range, `error[bad-function]` for the wrong number of answers) |
 | `co:f_resh steps` | | an empty initial state for each step function, for `sc:s_tart` |
+| `co:s_upply rate` | OUT | a source sending the payloads its state holds (its initial state is what it sends), at most `rate` a tick (a whole number), never more than there is room for; then finishes. Payloads of any type: Floats, or records (`error[bad-rate]` below 1) |
+| `(steps, z) co:f_reshOf` | | an empty state of z's type for each step (z a column of payloads, `rc:n_one @` for records), for `sc:s_tartWith` |
+
+## Payloads of any type
+
+Supply, filter, transform, copy, merge, router and collect do no
+arithmetic on their state, so they take payloads of any type: records
+of the Records library (an envelope naming a schema, a body of Int,
+Float and text fields) run through them on the Scheduler's
+`sc:s_tartWith`, a function on records written with `rc:p_er` (for
+filter and router) or `rc:l_ift` (for transform). The others keep
+numbers in their state (generate's count, throttle's credit, a gate's
+setting, the substream components' groups) and take Floats.
 
 ## Substreams
 
@@ -170,6 +183,17 @@ slow one (one every other tick) read in turn:
 ```
       4 u:k_ept ar
 1.0 101.0 2.0 102.0 3.0 4.0
+```
+
+From `../tests/records.xtl`, employees routed by department, sales
+raised, merged, copied, and one copy changed into pay records:
+
+```
+      _ := '{ b -> p_rint! pay rc:s_how d_isclose b } m_ap paid
+SMITH 4250.0
+JONES 6250.0
+DOE 5083.333333333333
+ROE 6666.666666666667
 ```
 
 ## Demos
