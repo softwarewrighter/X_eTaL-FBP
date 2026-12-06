@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>X_eTaL-FBP</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  
+<script type="module">
+import init, * as bindings from '/X_eTaL-FBP/xetal-fbp-site-2b291d8075e85ec0.js';
+const wasm = await init({ module_or_path: '/X_eTaL-FBP/xetal-fbp-site-2b291d8075e85ec0_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+  
+  
+  <link rel="stylesheet" href="/X_eTaL-FBP/style-b225a0b4ee3ece90.css" integrity="sha384-oRjlCWM9yqTm7P9zQXUazasrWcPslzL7ZwM0q4IhwqjfZe8x+5dkQGgix1IgFCX2"/>
+  <!-- JuliaMono (style.css), from jsDelivr, nothing redistributed here. -->
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/cormullion/juliamono@v0.63.2/webfonts/JuliaMono-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+<link rel="modulepreload" href="/X_eTaL-FBP/xetal-fbp-site-2b291d8075e85ec0.js" crossorigin="anonymous" integrity="sha384-kgk4dMJdRcuh9eaObg8OZBDjxEkHP+irsK42wkoNysj9PTnahdzHUJ/LnU1mKU8j"><link rel="preload" href="/X_eTaL-FBP/xetal-fbp-site-2b291d8075e85ec0_bg.wasm" crossorigin="anonymous" integrity="sha384-cSnGPKv20Yl0a4VY9I3Cj/E/uuajEx6wKmTI62cr/49EZROJbnGy3vvVjSFO6RYd" as="fetch" type="application/wasm"></head>
+<body></body>
+</html>
