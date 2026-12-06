@@ -245,7 +245,7 @@ agreement.
 
 ### Interface changes
 
-- PENDING (2026-12-06): records; added, nothing to do. A new library,
+- 7f4d1cd (2026-12-06): records; added, nothing to do. A new library,
   Records (`rc:`, the standard record and its schemas; it imports
   X_eTaL-libraries' Strings and Tags). Packets adds `ip:e_mptyOf`,
   `ip:m_ake`; the Scheduler `sc:s_tartWith`; Components `co:s_upply`,

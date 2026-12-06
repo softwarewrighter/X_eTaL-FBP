@@ -1,8 +1,9 @@
 number = 5
 slug = "records"
-status = "in-progress"
+status = "completed"
 description = "Records (F17): the standard record. A payload is one record type for every ru..."
 role = "production"
 context_files = []
 created_at = "2026-12-05T11:16:49"
-commits = []
+completed_at = "2026-12-06T13:37:24"
+commits = ["7f4d1cd28439a0058207d94c809760866fde1eed"]
